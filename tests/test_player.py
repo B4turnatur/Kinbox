@@ -48,8 +48,9 @@ with tempfile.TemporaryDirectory() as d:
     assert [(ch["title"], ch["start"]) for ch in x["chapters"]] == [("Anfang", 0), ("Schluss", 3)], x
     assert [s["lang"] for s in x["subs"]] == ["eng", "de"], x
     assert all("src" not in s for s in x["subs"]), x                     # keine Dateinamen nach außen
+    assert len({s["v"] for s in x["subs"]}) == 2 and x["online"] is False, x   # „v“ = Zwischenspeicher-Marke je Spur
     x = c.get("/api/library/plain/extras", headers=kid).get_json()
-    assert x == {"chapters": [], "subs": []}, x
+    assert x == {"chapters": [], "subs": [], "online": False}, x
 
     r = c.get("/api/library/film/subs/0", headers=kid)
     assert r.status_code == 200 and r.mimetype == "text/vtt" and r.data.startswith(b"WEBVTT") and b"Hello inside" in r.data, r.data
@@ -84,5 +85,75 @@ with tempfile.TemporaryDirectory() as d:
     c.post("/api/library/pos", json={"id": "fam", "pos": 9}, headers=kid)
     p = server.USERS[k["id"]]["pos"]
     assert len(p) == server.POS_MAX and "alt0" not in p and p["fam"] == 9 and list(p)[-1] == "fam", len(p)
+
+    # ---- Untertitel nachträglich vom Original holen ------------------------------------------------
+    import shutil
+    yt = d / "yt.mp4"; shutil.copy(plain, yt)
+    entry("yt", yt, k["id"]); server.LIB["yt"]["url"] = "https://www.youtube.com/watch?v=abc"
+    entry("ytfam", plain, a["id"], shared=True); server.LIB["ytfam"]["url"] = "https://www.youtube.com/watch?v=fam"
+    calls = []
+
+    def fake_run(cmd, timeout, **kw):
+        calls.append(cmd)
+        if "--print" in cmd:
+            info = {"language": "en",
+                    "subtitles": {"de": [{"ext": "vtt", "name": "Deutsch"}], "live_chat": [{"ext": "json"}], "../x": []},
+                    "automatic_captions": {"en-orig": [{"name": "English (Original)"}], "de": [{"name": "German"}],
+                                           "de-en": [{"name": "German from English"}]}}
+            return subprocess.CompletedProcess(cmd, 0, stdout=(json.dumps(info) + "\n").encode(), stderr=b"")
+        if "--sub-langs" in cmd:
+            lang, out = cmd[cmd.index("--sub-langs") + 1], Path(cmd[cmd.index("-P") + 1])
+            if lang == "fail":
+                return subprocess.CompletedProcess(cmd, 1, stdout=b"", stderr=b"ERROR: kaputt")
+            (out / f"sub.{lang}.vtt").write_text(f"WEBVTT\n\n00:00.000 --> 00:01.000\nonline {lang}\n", "utf-8")
+            return subprocess.CompletedProcess(cmd, 0, stdout=b"", stderr=b"")
+        raise AssertionError(cmd)
+    import json
+    real_run, server.run_tool = server.run_tool, fake_run
+
+    x = c.get("/api/library/yt/extras", headers=kid).get_json()
+    assert x == {"chapters": [], "subs": [], "online": True}, x
+    o = c.get("/api/library/yt/subs/online", headers=kid).get_json()
+    assert [s["lang"] for s in o["manual"]] == ["de"] and o["manual"][0]["name"] == "Deutsch", o
+    assert [s["lang"] for s in o["auto"]] == ["en-orig", "de"] and o["orig"] == "en", o      # „de-en“, live_chat, „../x“ raus
+    c.get("/api/library/yt/subs/online", headers=kid)
+    assert sum("--print" in cmd for cmd in calls) == 1, calls                                  # 10 Minuten gemerkt
+    assert c.get("/api/library/plain/subs/online", headers=kid).status_code == 400            # kein Original-Link
+    assert c.get("/api/library/yt/subs/online", headers=opa).status_code == 404               # fremd + privat
+
+    for bad in ({"lang": "fr"}, {"lang": "de-en", "auto": True}, {"lang": "../../x"}, {"lang": "live_chat"}, {"lang": 5}, {}):
+        assert c.post("/api/library/yt/subs/online", json=bad, headers=kid).status_code == 400, bad
+    assert c.post("/api/library/yt/subs/online", json={"lang": "de"}, headers=opa).status_code == 404
+    r = c.post("/api/library/yt/subs/online", json={"lang": "de"}, headers=kid)
+    assert r.status_code == 200, r.get_json()
+    x = r.get_json()
+    assert [s["lang"] for s in x["subs"]] == ["de"] and x["added"] == 0, x
+    assert (d / "yt.de.vtt").exists()
+    v_de = x["subs"][0]["v"]
+    x = c.post("/api/library/yt/subs/online", json={"lang": "de", "auto": True}, headers=kid).get_json()
+    langs = [s["lang"] for s in x["subs"]]
+    assert sorted(langs) == ["de", "de.auto"] and langs[x["added"]] == "de.auto", x           # überschreibt nicht „de“
+    assert x["subs"][langs.index("de")]["v"] == v_de and len({s["v"] for s in x["subs"]}) == 2, x   # Spur „verrutscht“ → neue Marke
+    cmd = calls[-1]
+    assert "--write-auto-subs" in cmd and cmd[-2:] == ["--", "https://www.youtube.com/watch?v=abc"], cmd
+    r = c.get("/api/library/yt/subs/1", headers=kid)
+    assert r.status_code == 200 and b"online de" in r.data, r.data
+    # fehlgeschlagen → verständlicher Fehler, nichts angelegt
+    server.ONLINE_SUBS[server.LIB["yt"]["url"]][1]["manual"].append({"lang": "fail", "name": ""})
+    r = c.post("/api/library/yt/subs/online", json={"lang": "fail"}, headers=kid)
+    assert r.status_code == 502 and "kaputt" in r.get_json()["error"], r.get_json()
+    # geteiltes Video der Familie: Zuschauer darf Untertitel dazuholen
+    assert c.post("/api/library/ytfam/subs/online", json={"lang": "de"}, headers=kid).status_code == 200
+    server.run_tool = real_run
+
+    # Löschen nimmt die Untertitel daneben mit – aber nur, wenn keine andere Datei gleichen Namens sie noch braucht
+    twin = d / "yt.mp3"; twin.write_bytes(b"x")
+    server.LIB["twin"] = {"id": "twin", "path": str(twin), "name": twin.name, "title": "t", "owner": k["id"], "added": 1,
+                          "size": 1, "kind": "audio"}
+    assert server.lib_delete("yt") and not yt.exists() and (d / "yt.de.vtt").exists()
+    shutil.copy(plain, yt); entry("yt", yt, k["id"])
+    assert server.lib_delete("twin")
+    assert server.lib_delete("yt") and not (d / "yt.de.vtt").exists() and not (d / "yt.de.auto.vtt").exists()
+    assert (d / "film.de.srt").exists() and (d / "filmriss.srt").exists()
 
 print("test_player ok")

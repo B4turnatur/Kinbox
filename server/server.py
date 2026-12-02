@@ -22,12 +22,13 @@ import tempfile
 import threading
 import time
 import uuid
+import zlib
 from collections import deque
 from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "3.22.0"
+APP_VERSION = "3.23.0"
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno
@@ -1530,6 +1531,19 @@ def _remove_empty_dirs(p: Path):
         d = d.parent
 
 
+def drop_sidecar_subs(p: Path):
+    """„Titel.de.srt“ & Co. neben einem gelöschten Video – sonst bleiben sie verwaist im Ordner liegen."""
+    try:
+        near = [f for f in p.parent.iterdir() if f.name.startswith(p.stem + ".") and f.suffix.lower() in SUB_EXT and f.is_file()]
+    except OSError:
+        return
+    for f in near:
+        try:
+            f.unlink()
+        except OSError:
+            pass
+
+
 def lib_delete(eid: str, reason: str = "") -> bool:
     with LIB_LOCK:
         e = LIB.get(eid)
@@ -1541,9 +1555,12 @@ def lib_delete(eid: str, reason: str = "") -> bool:
                 p.unlink()
         except OSError:
             return False       # z. B. unter Windows noch geöffnet – später erneut versuchen
-        _remove_empty_dirs(p)
         LIB.pop(eid, None)
         _PATH_INDEX.pop(_pkey(e["path"]), None)
+        if e.get("kind") == "video" and not any(Path(x["path"]).parent == p.parent and Path(x["path"]).stem == p.stem
+                                                for x in LIB.values()):
+            drop_sidecar_subs(p)
+        _remove_empty_dirs(p)
         for ext in (".jpg", ".none", ".strip.jpg", ".strip.none"):
             (THUMB_DIR / (eid + ext)).unlink(missing_ok=True)
         if reason:
@@ -3386,7 +3403,8 @@ def media_extras(e: dict) -> dict:
                 continue
             if s.get("codec_name") in TEXT_SUBS:
                 tags = s.get("tags") or {}
-                subs.append({"src": n, "lang": str(tags.get("language") or "")[:20], "label": str(tags.get("title") or "")[:60]})
+                subs.append({"src": n, "lang": str(tags.get("language") or "")[:20], "label": str(tags.get("title") or "")[:60],
+                             "v": zlib.crc32(f"{n}|{key[1]}".encode())})
             n += 1
         if e.get("kind") == "video":
             try:
@@ -3394,7 +3412,12 @@ def media_extras(e: dict) -> dict:
             except OSError:
                 near = []
             for f in near[:20]:
-                subs.append({"src": f.name, "lang": f.name[len(p.stem) + 1:-len(f.suffix)].strip(".")[:20], "label": ""})
+                try:
+                    ver = zlib.crc32(f"{f.name}|{f.stat().st_mtime}".encode())
+                except OSError:
+                    continue
+                # „v“ ändert sich, wenn eine Datei dazukommt/ersetzt wird → Browser nimmt nicht die alte Spur aus dem Zwischenspeicher
+                subs.append({"src": f.name, "lang": f.name[len(p.stem) + 1:-len(f.suffix)].strip(".")[:20], "label": "", "v": ver})
     x = {"chapters": chapters if len(chapters) > 1 else [], "subs": subs}
     if len(EXTRAS_CACHE) > 500:
         EXTRAS_CACHE.clear()
@@ -3404,8 +3427,13 @@ def media_extras(e: dict) -> dict:
 
 @app.get("/api/library/<eid>/extras")
 def library_extras(eid):
-    x = media_extras(_entry(eid))
-    return jsonify(chapters=x["chapters"], subs=[{"lang": s["lang"], "label": s["label"]} for s in x["subs"]])
+    e = _entry(eid)
+    return jsonify(_extras_public(e, media_extras(e)))
+
+
+def _extras_public(e: dict, x: dict) -> dict:
+    return {"chapters": x["chapters"], "subs": [{"lang": s["lang"], "label": s["label"], "v": s["v"]} for s in x["subs"]],
+            "online": bool(_sub_source(e))}
 
 
 @app.get("/api/library/<eid>/subs/<int:idx>")
@@ -3416,7 +3444,7 @@ def library_subs(eid, idx):
     if not 0 <= idx < len(subs):
         abort(404)
     p, src = Path(e["path"]), subs[idx]["src"]
-    key = (eid, idx, (EXTRAS_CACHE.get(eid) or [None])[0])
+    key = (eid, subs[idx]["v"])
     vtt = VTT_CACHE.get(key)
     if vtt is None:
         inp = ["-i", str(p), "-map", f"0:s:{src}"] if isinstance(src, int) else ["-i", str(p.parent / src)]
@@ -3434,6 +3462,145 @@ def library_subs(eid, idx):
     resp = Response(vtt, mimetype="text/vtt")
     resp.headers["Cache-Control"] = "private, max-age=3600"
     return resp
+
+
+# Untertitel nachträglich aus dem Internet holen (über den Original-Link) – landen als „Titel.<sprache>.vtt“
+# neben dem Video und erscheinen damit wie mitgeladene Untertitel im Player.
+ONLINE_SUBS: dict[str, tuple] = {}      # Link → (Zeit, {"manual": […], "auto": […], "orig": Sprache})
+ONLINE_SUBS_TTL = 600
+SUBS_SEM = threading.BoundedSemaphore(2)    # höchstens zwei yt-dlp-Abfragen gleichzeitig
+SUB_LANG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,30}$")
+
+
+def _sub_source(e: dict) -> str:
+    """Original-Link, über den sich Untertitel abfragen lassen ('' = keiner)."""
+    url = str(e.get("url") or "")
+    if e.get("kind") != "video" or e.get("album") or not re.match(r"https?://", url) or not _refresh_single(url):
+        return ""
+    return url
+
+
+def _sub_langs(d, auto: bool) -> list[dict]:
+    out = []
+    for k, fmts in (d if isinstance(d, dict) else {}).items():
+        if not isinstance(k, str) or not SUB_LANG_RE.match(k) or k == "live_chat":
+            continue
+        if auto and "-" in k and not k.endswith("-orig"):     # YouTube: Übersetzungs-Varianten („de-en“) weglassen
+            continue
+        name = next((f.get("name") for f in (fmts if isinstance(fmts, list) else []) if isinstance(f, dict) and f.get("name")), "")
+        out.append({"lang": k, "name": str(name)[:60]})
+    return out[:250]
+
+
+def _ytdlp_subs(url: str, owner: dict | None, extra: list[str], tmp: Path) -> subprocess.CompletedProcess:
+    cmd = ytdlp_base() + ["--no-warnings", "--ignore-config", "--no-playlist", "-I", "1"] + extra
+    if SETTINGS.get("ffmpeg_location"):
+        cmd += ["--ffmpeg-location", SETTINGS["ffmpeg_location"]]
+    cmd += cookie_args(tmp, url, owner) + list(SETTINGS.get("extra_args") or []) + site_args(url) + ["--", url]
+    return run_tool(cmd, timeout=90, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+
+
+def _ytdlp_fail(r: subprocess.CompletedProcess) -> str:
+    lines = r.stderr.decode("utf-8", "replace").strip().splitlines()
+    msg = next((l for l in reversed(lines) if l.startswith("ERROR:")), lines[-1] if lines else "")
+    return explain(msg) or msg[:300] or "Untertitel konnten nicht abgefragt werden"
+
+
+def online_subs(url: str, owner: dict | None) -> tuple[dict | None, str]:
+    hit = ONLINE_SUBS.get(url)
+    if hit and time.time() - hit[0] < ONLINE_SUBS_TTL:
+        return hit[1], ""
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            r = _ytdlp_subs(url, owner, ["--skip-download", "--print", "%(.{subtitles,automatic_captions,language})j"], Path(tmp))
+    except subprocess.TimeoutExpired:
+        return None, "Zeitüberschreitung – bitte später nochmal versuchen"
+    except OSError as ex:
+        return None, str(ex)
+    if r.returncode != 0:
+        return None, _ytdlp_fail(r)
+    try:
+        meta = json.loads(r.stdout.decode("utf-8", "replace").strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        meta = None
+    if not isinstance(meta, dict):
+        return None, "Untertitel konnten nicht abgefragt werden"
+    res = {"manual": _sub_langs(meta.get("subtitles"), False), "auto": _sub_langs(meta.get("automatic_captions"), True),
+           "orig": str(meta.get("language") or "")[:20]}
+    if len(ONLINE_SUBS) > 200:
+        ONLINE_SUBS.clear()
+    ONLINE_SUBS[url] = (time.time(), res)
+    return res, ""
+
+
+def _forget_extras(eid: str):
+    EXTRAS_CACHE.pop(eid, None)
+    for k in [k for k in VTT_CACHE if k[0] == eid]:
+        VTT_CACHE.pop(k, None)
+
+
+@app.get("/api/library/<eid>/subs/online")
+def library_subs_online(eid):
+    """Welche Untertitel gibt es beim Original? (vom Ersteller + automatisch erstellte)"""
+    e = _entry(eid)
+    url = _sub_source(e)
+    if not url:
+        return err("Für dieses Video gibt es keinen Original-Link")
+    if not SUBS_SEM.acquire(timeout=30):
+        return err("Gerade werden schon Untertitel geladen – bitte kurz warten", 429)
+    try:
+        res, msg = online_subs(url, USERS.get(e.get("owner") or ""))
+    finally:
+        SUBS_SEM.release()
+    return jsonify(res) if res is not None else err(msg, 502)
+
+
+@app.post("/api/library/<eid>/subs/online")
+def library_subs_fetch(eid):
+    """{lang, auto}: diese Sprache vom Original laden und neben dem Video speichern. Wer das Video sehen darf, darf auch
+    Untertitel dazuholen – das Video selbst bleibt unverändert."""
+    e = _entry(eid)
+    url = _sub_source(e)
+    if not url:
+        return err("Für dieses Video gibt es keinen Original-Link")
+    body = json_body()
+    lang, auto = str(body.get("lang") or ""), body.get("auto") is True
+    if not SUB_LANG_RE.match(lang) or lang == "live_chat":
+        return err("Ungültige Sprache")
+    if not SUBS_SEM.acquire(timeout=30):
+        return err("Gerade werden schon Untertitel geladen – bitte kurz warten", 429)
+    try:
+        owner = USERS.get(e.get("owner") or "")
+        res, msg = online_subs(url, owner)
+        if res is None:
+            return err(msg, 502)
+        if not any(x["lang"] == lang for x in res["auto" if auto else "manual"]):
+            return err("Diese Sprache gibt es dort nicht")
+        p = Path(e["path"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            try:
+                r = _ytdlp_subs(url, owner, ["--skip-download", "--write-auto-subs" if auto else "--write-subs",
+                                             "--sub-langs", lang, "--sub-format", "vtt/srt/best", "--convert-subs", "vtt",
+                                             "-P", str(tmp), "-o", "sub.%(ext)s"], tmp)
+            except subprocess.TimeoutExpired:
+                return err("Zeitüberschreitung – bitte später nochmal versuchen", 502)
+            except OSError as ex:
+                return err(str(ex), 502)
+            got = [f for f in tmp.glob("sub.*") if f.suffix.lower() in SUB_EXT and f.stat().st_size > 0]
+            if not got:
+                return err(_ytdlp_fail(r) if r.returncode else "Keine Untertitel bekommen", 502)
+            # automatische bekommen „.auto“ – sonst überschreiben sie die vom Ersteller in derselben Sprache
+            dest = p.parent / f"{p.stem}.{lang}{'.auto' if auto else ''}{got[0].suffix.lower()}"
+            try:
+                shutil.move(str(got[0]), dest)
+            except OSError as ex:
+                return err(str(ex), 500)
+    finally:
+        SUBS_SEM.release()
+    _forget_extras(e["id"])
+    x = media_extras(e)
+    return jsonify({**_extras_public(e, x), "added": next((i for i, s in enumerate(x["subs"]) if s["src"] == dest.name), -1)})
 
 
 @app.post("/api/library/pos")

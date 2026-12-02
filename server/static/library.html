@@ -333,6 +333,91 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .chapters .chip b { font-weight: 600; color: var(--muted); margin-right: 5px; font-variant-numeric: tabular-nums; }
 .flip .i { transform: scaleX(-1); }
 body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; border-radius: min(14px, var(--round)); }
+
+/* ---- Player: Kapitelmarken, Restzeit, Untertitel-Anzeige, Rückmeldung, Einstellungsmenü */
+.pseek { position: relative; }
+.pmarks { position: absolute; inset: 0; pointer-events: none; }
+.pmarks i { position: absolute; top: 5px; height: 8px; width: 3px; margin-left: -1.5px; border-radius: 1px; background: rgba(16,16,22,.9); }
+.pmarks .ab { position: absolute; top: 4px; height: 10px; min-width: 3px; border-radius: 3px; background: rgba(255,214,74,.5); box-shadow: 0 0 0 1px rgba(255,214,74,.9); }
+.ptime { cursor: pointer; border-radius: 6px; }
+.ptime:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pchap { min-width: 0; font-size: 12.5px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptip-ch { max-width: 220px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptip-ch:empty { display: none; }
+#pCC { position: relative; }
+#pCC.on::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 5px; height: 3px; border-radius: 2px; background: var(--accent); }
+#pSet .i { transition: transform .3s; }
+#pSet[aria-expanded=true] .i { transform: rotate(60deg); }
+@media (max-width: 440px) { .rng.vol { display: none; } .pchap { display: none; } }
+/* Untertitel: Kinbox zeichnet sie selbst – Größe folgt dem sichtbaren Bild, Zoom vergrößert sie nicht mit */
+.psub { position: absolute; left: 0; width: 100%; bottom: 8%; z-index: 1; box-sizing: border-box; padding: 0 3%; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: .12em; text-align: center; transition: transform .25s; }
+.stage:not(.idle) .psub.low { transform: translateY(calc(-1 * var(--lift, 0px))); }
+.stage.audio .psub { display: none; }
+.psub .cue { display: inline; white-space: pre-line; line-height: 1.4; padding: .06em .42em; border-radius: .2em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; overflow-wrap: anywhere;
+  font-family: var(--sf); font-size: var(--ss, 20px); font-weight: var(--sw, 500); color: var(--sc, #fff); background: var(--sbg); text-shadow: var(--sh); }
+.psub .two .cue { font-size: calc(var(--ss, 20px) * .8); color: var(--sc2, #ffe58a); }
+@media (prefers-reduced-motion: reduce) { .psub { transition: none; } }
+/* kurze Rückmeldung in der Bildmitte (Spulen, Lautstärke, Tempo …) */
+.pflash { position: absolute; left: 50%; top: 50%; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+  pointer-events: none; white-space: nowrap; color: #fff; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums;
+  background: rgba(16,16,22,.78); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  opacity: 0; transform: translate(-50%, -50%) scale(.92); transition: opacity .35s, transform .35s; }
+.pflash.on { opacity: 1; transform: translate(-50%, -50%); transition: opacity .08s, transform .14s cubic-bezier(.2,.8,.2,1); }
+.pflash.l { left: 20%; } .pflash.r { left: 80%; }
+.pflash .i { width: 20px; height: 20px; }
+/* Einstellungsmenü (Zahnrad): schwebt über der Leiste, auf dem Handy als Blatt von unten */
+.pmenu { position: fixed; z-index: 20; width: 320px; max-width: calc(100vw - 16px); max-height: 70vh; overflow: auto; overscroll-behavior: contain; box-sizing: border-box;
+  padding: 6px; color: #fff; font-size: 14px; border-radius: min(14px, var(--round)); border: 1px solid rgba(255,255,255,.13);
+  background: rgba(18,18,24,.93); backdrop-filter: blur(24px) saturate(1.2); -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  box-shadow: 0 18px 50px rgba(0,0,0,.55); scrollbar-width: thin; transform-origin: 100% 100%; animation: pmenu .16s cubic-bezier(.2,.8,.2,1); }
+.pmenu.sheet { left: 8px !important; right: 8px !important; bottom: 8px !important; width: auto; max-width: none; max-height: 72vh; transform-origin: 50% 100%; }
+@keyframes pmenu { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .pmenu { animation: none; } }
+.mi { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 9px; cursor: pointer; }
+.mi:hover { background: rgba(255,255,255,.09); }
+.mi:focus-visible, .mchip:focus-visible, .msw:focus-visible, .mstep:focus-visible, .msearch:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mi > .i { width: 19px; height: 19px; flex: none; opacity: .88; }
+.mi .ml { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mi .mv { max-width: 48%; color: rgba(255,255,255,.62); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mi .mc { width: 14px; height: 14px; flex: none; opacity: .55; transform: scaleX(-1); }
+.mi .mtick { width: 18px; height: 18px; flex: none; color: var(--accent); visibility: hidden; }
+.mi[aria-checked=true] .mtick { visibility: visible; }
+.mi[aria-checked=true] .ml { font-weight: 600; }
+.mi .sw { position: relative; width: 36px; height: 21px; flex: none; border-radius: 999px; background: rgba(255,255,255,.25); transition: background .15s; }
+.mi .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.mi[aria-checked=true] .sw { background: var(--accent); }
+.mi[aria-checked=true] .sw::after { transform: translateX(15px); }
+.mi:disabled { opacity: .45; cursor: default; }
+.mhead { position: sticky; top: -6px; z-index: 1; display: flex; align-items: center; gap: 4px; margin: -6px -6px 4px; padding: 6px; font-weight: 600;
+  background: rgba(18,18,24,.96); border-bottom: 1px solid rgba(255,255,255,.1); }
+.mhead .mi { width: auto; flex: 1; min-height: 36px; padding: 6px 8px; }
+.mhead .mi .i { transform: none; }
+.mhead .mlink { all: unset; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.75); cursor: pointer; }
+.mhead .mlink:hover, .mhead .mlink:focus-visible { background: rgba(255,255,255,.1); color: #fff; }
+.msec { padding: 10px 10px 4px; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+.mrow { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 4px 10px; }
+.mrow > span { flex: 1; min-width: 0; }
+.mrow .rng { flex: 1.5; }
+.mrow output { min-width: 50px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.78); }
+.mchips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 10px 8px; }
+.mchip { all: unset; box-sizing: border-box; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); font-size: 13px; cursor: pointer; }
+.mchip:hover { background: rgba(255,255,255,.1); }
+.mchip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.msw { all: unset; box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); cursor: pointer; }
+.msw[aria-pressed=true] { box-shadow: 0 0 0 2px rgba(18,18,24,1), 0 0 0 4px #fff; border-color: transparent; }
+.mstep { all: unset; width: 34px; height: 32px; display: grid; place-items: center; border-radius: 8px; font-size: 18px; cursor: pointer; background: rgba(255,255,255,.1); }
+.mstep:hover { background: rgba(255,255,255,.18); }
+.mnote { padding: 6px 10px 10px; font-size: 12.5px; line-height: 1.45; color: rgba(255,255,255,.66); }
+.mnote.err { color: #ffb4a8; }
+.msearch { all: unset; box-sizing: border-box; display: block; width: calc(100% - 20px); margin: 4px 10px 6px; padding: 8px 11px; border-radius: 8px; font-size: 13.5px; background: rgba(255,255,255,.1); }
+.msearch::placeholder { color: rgba(255,255,255,.5); }
+.mspin { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: -3px; margin-right: 6px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.25); border-top-color: var(--accent); animation: pspin .8s linear infinite; }
+.mkeys { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; align-items: center; padding: 6px 10px 10px; font-size: 13px; }
+.mkeys kbd { justify-self: start; padding: 3px 7px; border-radius: 6px; white-space: nowrap; font: 600 12px/1.3 ui-monospace, Consolas, monospace;
+  background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.22); border-bottom-width: 2px; }
 </style>
 </head>
 <body>
@@ -416,20 +501,25 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
   <button class="close" id="closePlayer" aria-label="Schließen"><svg class="i"><use href="/static/icons.svg#x"/></svg></button>
   <div class="stage" id="stage">
     <div class="media" id="media"></div>
+    <div class="psub" id="pSub" hidden aria-hidden="true" translate="no"></div>
+    <div class="pflash" id="pFlash" aria-hidden="true"></div>
     <button class="pzoom" id="pZoom" hidden aria-label="Zoom zurücksetzen" title="Zoom zurücksetzen (Z)"><span id="pZoomVal">100 %</span><svg class="i"><use href="/static/icons.svg#x"/></svg></button>
     <button class="pbig" id="pBig" aria-label="Wiedergabe" tabindex="-1"><svg class="i"><use href="/static/icons.svg#play"/></svg></button>
     <div class="pctl" id="pCtl" hidden>
-      <div class="ptip" id="pTip"><div class="ptip-in"><div class="ptip-img" id="pTipImg"></div><span id="pTipTime">0:00</span></div></div>
-      <input type="range" class="rng" id="pSeek" min="0" max="1000" value="0" step="1" aria-label="Position">
+      <div class="ptip" id="pTip"><div class="ptip-in"><div class="ptip-img" id="pTipImg"></div><span class="ptip-ch" id="pTipChap" translate="no"></span><span id="pTipTime">0:00</span></div></div>
+      <div class="pseek"><input type="range" class="rng" id="pSeek" min="0" max="1000" value="0" step="1" aria-label="Position"><div class="pmarks" id="pMarks"></div></div>
       <div class="pctl-row">
         <button class="pc" id="pPlay" aria-label="Wiedergabe" title="Wiedergabe (Leertaste)"><svg class="i"><use href="/static/icons.svg#play"/></svg></button>
         <button class="pc" id="pMute" aria-label="Ton aus" title="Ton aus (M)"><svg class="i"><use href="/static/icons.svg#volume"/></svg></button>
         <input type="range" class="rng vol" id="pVol" min="0" max="100" value="100" step="1" aria-label="Lautstärke">
-        <span class="ptime" id="pTime">0:00 / 0:00</span>
-        <span class="grow"></span>
+        <span class="ptime" id="pTime" role="button" tabindex="0" title="Restzeit anzeigen">0:00 / 0:00</span>
+        <span class="grow pchap" id="pChap" translate="no"></span>
+        <button class="pc" id="pCC" aria-label="Untertitel" title="Untertitel (C)" aria-pressed="false"><svg class="i"><use href="/static/icons.svg#captions"/></svg></button>
+        <button class="pc" id="pSet" aria-label="Player-Einstellungen" title="Einstellungen" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="/static/icons.svg#settings"/></svg></button>
         <button class="pc" id="pFull" aria-label="Vollbild" title="Vollbild (F)"><svg class="i"><use href="/static/icons.svg#fullscreen"/></svg></button>
       </div>
     </div>
+    <div class="pmenu" id="pMenu" hidden role="dialog" aria-label="Player-Einstellungen"></div>
   </div>
   <div class="dlg-body">
     <div class="ptop"><h2 id="pTitle"></h2>
@@ -976,14 +1066,14 @@ function drawTime(m, preview) {
   if (preview == null && !seek.matches(":active")) seek.value = d ? Math.round(cur / d * 1000) : 0;
   let b = 0; for (let i = 0; i < m.buffered.length; i++) if (m.buffered.start(i) <= m.currentTime + 1) b = Math.max(b, m.buffered.end(i));
   seek.style.setProperty("--p", (d ? cur / d * 100 : 0) + "%"); seek.style.setProperty("--b", (d ? Math.min(b / d, 1) * 100 : 0) + "%");
-  $("#pTime").textContent = `${clock(cur)} / ${clock(d)}`;
+  $("#pTime").textContent = showLeft && d ? `−${clock(Math.max(0, d - cur))} / ${clock(d)}` : `${clock(cur)} / ${clock(d)}`;
 }
 // Leiste blendet sich bei laufendem Video nach kurzer Ruhe aus; Maus bewegen, tippen oder eine Taste holt sie zurück
 let idleT, overCtl = false, tapWoke = false;
 function wake() {
   const s = $("#stage"), m = mediaEl();
   s.classList.remove("idle"); clearTimeout(idleT);
-  if (m?.tagName === "VIDEO" && !m.paused) idleT = setTimeout(() => overCtl ? wake() : s.classList.add("idle"), 2600);
+  if (m?.tagName === "VIDEO" && !m.paused && !menuShown()) idleT = setTimeout(() => overCtl ? wake() : s.classList.add("idle"), 2600);
 }
 // Steuerung an das gerade geöffnete Video/Lied hängen (Listener enden mit mediaAC wie alle anderen)
 function bindControls(el, signal) {
@@ -1001,13 +1091,24 @@ function bindControls(el, signal) {
   el.addEventListener("play", state, { signal }); el.addEventListener("pause", state, { signal });
   for (const ev of ["timeupdate", "durationchange", "progress", "seeked", "loadedmetadata"]) el.addEventListener(ev, () => drawTime(el), { signal });
   el.addEventListener("volumechange", () => {      // auch Taste M und Regler am Gerät – immer merken
+    if (fading) return drawVol(el);                 // Schlaf-Timer blendet aus – das ist keine neue Lautstärke
     vol = el.volume; muted = el.muted;
     store.set("kinbox_vol", vol === 1 ? "" : String(Math.round(vol * 100) / 100)); store.set("kinbox_muted", muted ? "1" : "");
     drawVol(el);
   }, { signal });
   for (const ev of ["waiting", "seeking", "loadstart"]) el.addEventListener(ev, () => s.classList.add("wait"), { signal });
   for (const ev of ["playing", "canplay", "seeked", "error", "pause"]) el.addEventListener(ev, () => s.classList.remove("wait"), { signal });
-  if (el.tagName === "VIDEO") el.addEventListener("dblclick", toggleFull, { signal });
+  if (el.tagName === "VIDEO") {
+    el.addEventListener("dblclick", () => { if (lastPtr === "mouse") toggleFull(); }, { signal });   // Doppeltipp am Handy = spulen
+    el.addEventListener("play", subLoop, { signal });
+    for (const ev of ["seeked", "timeupdate", "pause"]) el.addEventListener(ev, () => drawSub(), { signal });
+    el.addEventListener("loadedmetadata", placeSubs, { signal });
+    // iPhone-Vollbild zeigt nur die Untertitel des Browsers
+    el.addEventListener("webkitbeginfullscreen", () => { if (subOn >= 0) subs[subOn].el.track.mode = "showing"; }, { signal });
+    el.addEventListener("webkitendfullscreen", setModes, { signal });
+  }
+  el.addEventListener("timeupdate", () => { if (ab.b != null && el.currentTime >= ab.b) el.currentTime = ab.a; }, { signal });
+  for (const ev of ["durationchange", "loadedmetadata"]) el.addEventListener(ev, drawMarks, { signal });
   state(); drawVol(el); drawTime(el);
 }
 $("#pPlay").addEventListener("click", togglePlay);
@@ -1044,6 +1145,7 @@ function showTip(f) {
   const m = mediaEl(), tip = $("#pTip"); if (!m || !isFinite(m.duration) || !m.duration) return;
   f = Math.max(0, Math.min(1, f));
   $("#pTipTime").textContent = clock(f * m.duration);
+  $("#pTipChap").textContent = chapterAt(f * m.duration)?.title || "";
   if (strip) {
     const k = innerWidth < 520 ? .7 : 1, w = strip.w * k, h = strip.h * k, i = Math.min(STRIP.n - 1, Math.round(f * STRIP.n)), box = $("#pTipImg").style;
     box.width = w + "px"; box.height = h + "px";
@@ -1065,11 +1167,28 @@ const hideTip = () => $("#pTip").classList.remove("on");
   for (const name of ["change", "touchend", "blur"]) seek.addEventListener(name, hideTip);
 }
 $("#stage").addEventListener("pointermove", wake);
-$("#stage").addEventListener("pointerdown", (ev) => { tapWoke = ev.pointerType !== "mouse" && $("#stage").classList.contains("idle"); wake(); });
+$("#stage").addEventListener("pointerdown", (ev) => { lastPtr = ev.pointerType; tapWoke = ev.pointerType !== "mouse" && $("#stage").classList.contains("idle"); wake(); });
 $("#pCtl").addEventListener("pointerenter", (ev) => { overCtl = ev.pointerType === "mouse"; });
 $("#pCtl").addEventListener("pointerleave", () => { overCtl = false; });
-// Klick aufs Video = Play/Pause; am Handy holt der erste Tipp nur die Leiste zurück
-$("#media").addEventListener("click", (ev) => { if (ev.target.tagName === "VIDEO" && !tapWoke && !zMoved) togglePlay(); });
+// Klick aufs Video = Play/Pause; am Handy holt der erste Tipp nur die Leiste zurück, Doppeltipp links/rechts spult 10 s
+let lastPtr = "mouse", tapAt = 0, tapSide = 0, tapSum = 0, tapT = 0;
+$("#media").addEventListener("click", (ev) => {
+  if (ev.target.tagName !== "VIDEO" || zMoved) return;
+  if (menuEat) { menuEat = false; return; }
+  if (lastPtr === "mouse") { if (!tapWoke) togglePlay(); return; }
+  const r = $("#stage").getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, now = Date.now(), m = mediaEl();
+  const side = x < .35 ? -1 : x > .65 ? 1 : 0;
+  if (side && side === tapSide && now - tapAt < 400 && m) {     // mehrmals tippen = weiter spulen
+    clearTimeout(tapT); tapAt = now; tapSum += 10;
+    m.currentTime = Math.max(0, Math.min(isFinite(m.duration) ? m.duration : Infinity, m.currentTime + side * 10));
+    flash((side < 0 ? "−" : "+") + tapSum + " s", null, side < 0 ? "l" : "r"); wake();
+    return;
+  }
+  tapAt = now; tapSide = side; tapSum = 0;
+  if (tapWoke) return;
+  clearTimeout(tapT);
+  if (side) tapT = setTimeout(togglePlay, 300); else togglePlay();     // kurz warten: kommt noch ein zweiter Tipp?
+});
 // ------------------------------------------------------------------------
 // Zoom: Mausrad bzw. zwei Finger zoomen zur Stelle hin (1–6×), gezoomt per Ziehen verschieben
 // ------------------------------------------------------------------------
@@ -1084,7 +1203,9 @@ function zoomApply(v = $("#media video")) {
       const o = (box - pic) / 2 * zs;
       return pic * zs <= box ? (box - pic * zs) / 2 - o : Math.min(-o, Math.max(box - o - pic * zs, z));
     };
-    zx = fit(zx, w, Math.min(w, h * ar)); zy = fit(zy, h, Math.min(h, w / ar));
+    // Player gerade erst geöffnet (Dialog noch zu, 0 × 0): nicht begrenzen – sonst wird zx/zy NaN und Zoomen geht nicht mehr
+    if (w && h && ar) { zx = fit(zx, w, Math.min(w, h * ar)); zy = fit(zy, h, Math.min(h, w / ar)); }
+    if (!isFinite(zx) || !isFinite(zy)) zx = zy = 0;
     v.style.transform = zs === 1 ? "" : `translate(${zx}px,${zy}px) scale(${zs})`;
   }
   $("#stage").classList.toggle("zoomed", zs > 1);
@@ -1139,6 +1260,7 @@ function openPlayer(e) {
   // Musik → Musik: dasselbe <audio> behalten und nur die Quelle tauschen – so läuft es im Hintergrund/Sperrbildschirm weiter
   const keep = e.kind === "audio" && current?.kind === "audio" && $("#playerDlg").open ? $("#media audio") : null;
   stopMedia(keep ? "keep" : "");
+  closeMenu();
   current = e;
   const signal = (mediaAC = new AbortController()).signal;
   if (keep) {
@@ -1178,13 +1300,20 @@ function openPlayer(e) {
   }, { signal });
   el?.addEventListener("timeupdate", () => { if (Math.abs(el.currentTime - (pos[e.id] || 0)) >= 3) savePos(e, el); markChapter(el); }, { signal });
   el?.addEventListener("pause", () => savePos(e, el, true), { signal });
-  el?.addEventListener("ended", () => { savePos(e, null, true); const n = neighbor(1); if (n && n.kind !== "image" && (autoplay || (e.kind === "audio" && n.kind === "audio"))) openPlayer(n); }, { signal });
+  el?.addEventListener("ended", () => {
+    if (ab.b != null) { el.currentTime = ab.a; el.play().catch(() => {}); return; }
+    savePos(e, null, true);
+    if (sleep?.video) { sleepOff(); toast("Schlaf-Timer: Wiedergabe angehalten"); return; }
+    const n = neighbor(1); if (n && n.kind !== "image" && (autoplay || (e.kind === "audio" && n.kind === "audio"))) openPlayer(n); }, { signal });
   bindControls(el, signal);
   loadStrip(e, signal);
   drawNav();
   $("#pSpeed").hidden = $("#pAuto").hidden = !el; $("#pPip").hidden = !(v && document.pictureInPictureEnabled);
   if (el) setRate(v ? rate : 1, false);   // gemerktes Tempo nur für Videos – Musik startet normal
   loadExtras(e, el); setSession(e, el);
+  // pro Video neu: Wiederholen, A–B; Untertitel-Stil (Profil kann gewechselt haben), Bild + Ton wie eingestellt
+  ab = { a: null, b: null }; loopOn = false; if (el) el.loop = false;
+  loadSubStyle(); applySubStyle(); applyPic(); applySound();
   if (!$("#playerDlg").open) $("#playerDlg").showModal();
   $("#playerDlg").scrollTop = 0;
   el?.focus();   // Tastenkürzel sofort nutzbar (sonst hat „Schließen“ den Fokus)
@@ -1221,8 +1350,8 @@ addEventListener("pagehide", () => {
 });
 
 // Tempo (für Videos gemerkt), Bild-in-Bild
-const RATES = [1, 1.25, 1.5, 1.75, 2, 0.5, 0.75];
-let rate = RATES.includes(+store.get("kinbox_rate")) ? +store.get("kinbox_rate") : 1;
+const RATES = [1, 1.25, 1.5, 1.75, 2, 0.5, 0.75], SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+let rate = SPEEDS.includes(+store.get("kinbox_rate")) ? +store.get("kinbox_rate") : 1;
 function setRate(r, remember = true) {
   const el = mediaEl(); if (!el) return;
   el.defaultPlaybackRate = el.playbackRate = r;
@@ -1248,33 +1377,180 @@ function togglePip() {
 }
 $("#pPip").addEventListener("click", togglePip);
 
-// Kapitel + Untertitel der Datei nachladen (eingebettet oder als Datei daneben)
+// ------------------------------------------------------------------------
+// Kapitel + Untertitel. Die Untertitel zeichnet Kinbox selbst (die Spuren laufen „versteckt“ mit): so lassen sich
+// Schrift, Größe, Farben, Position, Verzögerung und eine zweite Sprache einstellen – und beim Zoomen bleiben sie
+// unten im Bild lesbar, statt mitvergrößert oder abgeschnitten zu werden.
+// ------------------------------------------------------------------------
 let chapters = [], chapterNow = -1;
-async function loadExtras(e, el) {
-  chapters = []; chapterNow = -1;
-  $("#pChapters").hidden = true; $("#pChapters").innerHTML = "";
+let subs = [], subOn = -1, sub2 = -1, subLast = -1, subOnline = false, subDelay = 0, subShown = "", subRaf = 0;
+const subDelays = new Map();          // Verzögerung pro Video (gilt bis zum Neuladen der Seite)
+const ISO3 = { eng: "en", ger: "de", deu: "de", fre: "fr", fra: "fr", spa: "es", ita: "it", tur: "tr", por: "pt", rus: "ru", jpn: "ja",
+  kor: "ko", chi: "zh", zho: "zh", ara: "ar", pol: "pl", dut: "nl", nld: "nl", swe: "sv", dan: "da", nor: "no", fin: "fi", gre: "el",
+  ell: "el", heb: "he", hin: "hi", ukr: "uk", cze: "cs", ces: "cs", hun: "hu", rum: "ro", ron: "ro", per: "fa", fas: "fa", kur: "ku" };
+const uiLang = () => globalThis.LANG === "en" ? "en" : "de";
+let langNames = null; try { langNames = new Intl.DisplayNames([uiLang()], { type: "language" }); } catch {}
+const langBase = (code) => { const c = String(code || "").toLowerCase().replace(/[._-](auto|orig)$/, "").split(/[._-]/)[0]; return ISO3[c] || c; };
+function langName(code) {
+  const raw = String(code || ""), auto = /[.-]auto$/i.test(raw), orig = /-orig$/i.test(raw);
+  const c = raw.replace(/[.-](auto|orig)$/i, ""), base = langBase(c);
+  let n = ""; try { n = langNames && c ? langNames.of(ISO3[c.toLowerCase()] || c.replace(/_/g, "-")) : ""; } catch {}
+  if (!n || n.toLowerCase() === c.toLowerCase()) try { n = langNames && base ? langNames.of(base) : ""; } catch {}
+  if (!n || n.toLowerCase() === base) n = raw;
+  return n.charAt(0).toUpperCase() + n.slice(1) + (auto ? " · " + t("automatisch") : orig ? " · " + t("Original") : "");
+}
+const fmtNum = (n, k) => n.toLocaleString(uiLang() === "de" ? "de-DE" : "en-US", { minimumFractionDigits: k, maximumFractionDigits: k });
+const fmtDelay = (d) => (d > 0 ? "+" : d < 0 ? "−" : "") + fmtNum(Math.abs(d), 1) + " s";
+
+// Aussehen der Untertitel – pro Profil auf diesem Gerät gemerkt
+const SUB_FONTS = { std: ["Standard", 'system-ui, "Segoe UI", Roboto, Arial, sans-serif'], read: ["Gut lesbar", 'Verdana, Tahoma, "DejaVu Sans", sans-serif'],
+  serif: ["Serifen", 'Georgia, "Times New Roman", serif'], mono: ["Schreibmaschine", '"Cascadia Mono", Consolas, "Courier New", monospace'],
+  round: ["Verspielt", '"Comic Sans MS", "Comic Neue", "Chalkboard SE", "Segoe Print", cursive'],
+  narrow: ["Schmal", '"Arial Narrow", "Roboto Condensed", "Helvetica Neue", sans-serif-condensed, sans-serif'] };
+const SUB_COLORS = { "#ffffff": "Weiß", "#ffe14d": "Gelb", "#7dff7a": "Grün", "#6fe6ff": "Türkis", "#ff9ad9": "Rosa", accent: "Designfarbe" };
+const SUB_BGS = { none: ["Kein", 0], soft: ["Leicht", .35], half: ["Halb", .6], full: ["Voll", .92] };
+const SUB_EDGES = { none: ["Kein", "none"], outline: ["Kontur", "0 0 .1em #000, -.05em -.05em 0 #000, .05em -.05em 0 #000, -.05em .05em 0 #000, .05em .05em 0 #000"],
+  shadow: ["Schatten", "0 .06em .2em rgba(0,0,0,.95), 0 0 .08em rgba(0,0,0,.9)"], raised: ["Erhaben", ".04em .04em 0 #000, .08em .08em 0 #222, .1em .12em .14em rgba(0,0,0,.6)"] };
+const SUB_DEF = { font: "std", size: 100, bold: false, color: "#ffffff", bg: "half", edge: "shadow", pos: "bottom", gap: 6 };
+const subKey = () => "kinbox_substyle_" + (me?.id || "");
+let subStyle = { ...SUB_DEF };
+function loadSubStyle() {
+  let s = {}; try { s = JSON.parse(store.get(subKey()) || "{}") || {}; } catch {}
+  const pick = (k, ok) => ok(s[k]) ? s[k] : SUB_DEF[k];
+  subStyle = { font: pick("font", (v) => v in SUB_FONTS), size: pick("size", (v) => v >= 50 && v <= 300), bold: s.bold === true,
+    color: pick("color", (v) => v in SUB_COLORS), bg: pick("bg", (v) => v in SUB_BGS), edge: pick("edge", (v) => v in SUB_EDGES),
+    pos: pick("pos", (v) => v === "top" || v === "bottom"), gap: pick("gap", (v) => v >= 0 && v <= 30) };
+}
+function saveSubStyle() {
+  const same = Object.keys(SUB_DEF).every((k) => subStyle[k] === SUB_DEF[k]);
+  store.set(subKey(), same ? "" : JSON.stringify(subStyle));
+  applySubStyle();
+}
+function applySubStyle() {
+  const s = subStyle, st = $("#pSub").style;
+  st.setProperty("--sf", SUB_FONTS[s.font][1]);
+  st.setProperty("--sc", s.color === "accent" ? "var(--accent)" : s.color);
+  st.setProperty("--sbg", `rgba(8,8,10,${SUB_BGS[s.bg][1]})`);
+  st.setProperty("--sw", s.bold ? "700" : "500");
+  st.setProperty("--sh", SUB_EDGES[s.edge][1]);
+  drawSub(true);
+}
+// Lage + Schriftgröße am sichtbaren Bild ausrichten (nicht am gezoomten): Vollbild = größer, Handy = kleiner
+function placeSubs() {
+  const v = $("#media video"), box = $("#pSub"); if (!v || box.hidden) return;
+  const W = v.offsetWidth, H = v.offsetHeight; if (!W || !H) return;
+  const ar = v.videoWidth / v.videoHeight || W / H, w = Math.min(W, H * ar), h = Math.min(H, W / ar);
+  const left = v.offsetLeft + (W - w) / 2, top = v.offsetTop + (H - h) / 2, S = $("#stage").clientHeight, st = box.style;
+  // Hochkant-Videos: Zeilen dürfen über die schwarzen Ränder hinausgehen, sonst passt kaum ein Wort in eine Zeile
+  const bw = Math.min($("#stage").clientWidth - 12, Math.max(w, h * .9));
+  const fs = Math.max(11, Math.min(h / 24, bw / 22) * subStyle.size / 100), gap = h * subStyle.gap / 100, low = subStyle.pos !== "top";
+  st.left = Math.max(6, left + w / 2 - bw / 2) + "px"; st.width = bw + "px"; st.setProperty("--ss", fs.toFixed(1) + "px");
+  box.classList.toggle("low", low);
+  if (low) { st.top = "auto"; st.bottom = Math.max(4, S - top - h + gap) + "px"; }
+  else { st.bottom = "auto"; st.top = Math.max(4, top + gap) + "px"; }
+  // eingeblendete Leiste: Untertitel rutschen darüber (wie bei YouTube), sonst wären sie verdeckt
+  st.setProperty("--lift", low ? Math.max(0, $("#pCtl").offsetHeight + 18 - (S - top - h + gap)) + "px" : "0px");
+}
+function cuesAt(k, tm, cls, out) {
+  const cues = k >= 0 ? subs[k]?.el.track.cues : null; if (!cues) return;
+  for (let i = 0; i < cues.length; i++) { const q = cues[i]; if (q.startTime <= tm && q.endTime > tm) out.push([q, cls]); }
+}
+function drawSub(force) {
+  const box = $("#pSub"), v = $("#media video");
+  const lines = [];
+  if (v) { const tm = v.currentTime - subDelay; cuesAt(sub2, tm, "two", lines); cuesAt(subOn, tm, "", lines); }
+  const preview = v && !lines.length && menuPage === "style";
+  const key = preview ? "\u0001" : lines.map(([q, c]) => c + q.startTime + "|" + q.text).join("\n");
+  if (key === subShown && !force) return;
+  subShown = key;
+  box.textContent = "";
+  for (const [q, cls] of preview ? [[null, ""]] : lines) {
+    const row = document.createElement("div"), cue = document.createElement("span");
+    row.className = "cl" + (cls ? " " + cls : ""); row.setAttribute("translate", "no"); cue.className = "cue";
+    if (!q) cue.textContent = t("So sehen deine Untertitel aus");
+    else try { cue.append(q.getCueAsHTML()); } catch { cue.textContent = q.text; }
+    row.append(cue); box.append(row);
+  }
+  box.hidden = !preview && !lines.length;
+  placeSubs();
+}
+function subLoop() {
+  cancelAnimationFrame(subRaf);
+  const v = $("#media video");
+  drawSub();
+  if (v && !v.paused && (subOn >= 0 || sub2 >= 0)) subRaf = requestAnimationFrame(subLoop);
+}
+function drawCC() {
+  const b = $("#pCC"), v = $("#media video");
+  b.hidden = !v;
+  b.classList.toggle("on", subOn >= 0); b.setAttribute("aria-pressed", subOn >= 0);
+  b.title = subOn >= 0 ? `${t("Untertitel")}: ${subs[subOn].label} (C)` : t("Untertitel") + " (C)";
+}
+function setModes() { subs.forEach((s, k) => { s.el.track.mode = k === subOn || k === sub2 ? "hidden" : "disabled"; }); }
+function setSub(i, remember = true) {
+  subOn = i >= 0 && i < subs.length ? i : -1;
+  if (subOn >= 0) subLast = subOn;
+  if (sub2 === subOn || subOn < 0) sub2 = -1;
+  setModes();
+  if (remember) store.set("kinbox_subs", subOn >= 0 ? subs[subOn].lang : "");
+  drawCC(); subLoop();
+}
+function setSub2(i, remember = true) {
+  sub2 = i >= 0 && i < subs.length && i !== subOn && subOn >= 0 ? i : -1;
+  setModes();
+  if (remember) store.set("kinbox_subs2", sub2 >= 0 ? subs[sub2].lang : "");
+  subLoop();
+}
+function findSub(lang) {
+  if (!lang) return -1;
+  const i = subs.findIndex((s) => s.lang === lang);
+  return i >= 0 ? i : subs.findIndex((s) => langBase(s.lang) === langBase(lang));
+}
+function setDelay(d) {
+  subDelay = Math.round(Math.max(-60, Math.min(60, d)) * 10) / 10;
+  if (current) subDelays.set(current.id, subDelay);
+  drawSub(true);
+  flash(`${t("Untertitel")} ${fmtDelay(subDelay)}`, "captions");
+}
+function subSize(dir) {
+  subStyle.size = Math.max(50, Math.min(300, subStyle.size + dir * 10)); saveSubStyle();
+  flash(`${t("Untertitel")} ${subStyle.size} %`, "captions");
+}
+async function loadExtras(e, el, pick) {
+  chapters = []; chapterNow = -1; subs = []; subOn = sub2 = subLast = -1; subOnline = false;
+  subDelay = subDelays.get(e.id) || 0;
+  $("#pChapters").hidden = true; $("#pChapters").innerHTML = ""; $("#pChap").textContent = "";
+  drawMarks(); drawCC(); drawSub(true);
   if (!el) return;
   let x; try { x = await api(`/api/library/${e.id}/extras`); } catch { return; }
   if (current !== e || mediaEl() !== el) return;   // inzwischen etwas anderes geöffnet
-  if (el.tagName === "VIDEO" && x.subs.length) {
-    const want = store.get("kinbox_subs"); let done = false;
+  setExtras(e, el, x, pick);
+}
+function setExtras(e, el, x, pick) {
+  el.querySelectorAll("track").forEach((tr) => tr.remove());
+  subs = []; subOn = sub2 = -1;
+  if (el.tagName === "VIDEO") {
+    subOnline = !!x.online;
     x.subs.forEach((sub, i) => {
-      const tr = document.createElement("track");
-      tr.kind = "subtitles"; tr.src = fileUrl(e.id, "subs/" + i); tr.srclang = sub.lang;
-      tr.label = [sub.label, sub.lang].filter(Boolean).join(" · ") || t("Untertitel") + " " + (i + 1);
-      el.append(tr);
-      // „default“ wirkt bei nachträglich angehängten Spuren nicht zuverlässig → direkt einschalten
-      if (want && !done && sub.lang === want) { tr.default = done = true; tr.track.mode = "showing"; }
+      const tr = document.createElement("track"), name = langName(sub.lang);
+      tr.kind = "subtitles"; tr.src = fileUrl(e.id, "subs/" + i) + "&v=" + sub.v; tr.srclang = langBase(sub.lang);
+      tr.label = [sub.label, sub.label && sub.label.toLowerCase().includes(langBase(sub.lang)) ? "" : name].filter(Boolean).join(" · ") || t("Untertitel") + " " + (i + 1);
+      tr.addEventListener("load", () => drawSub(true));
+      el.append(tr); tr.track.mode = "disabled";
+      subs.push({ el: tr, lang: sub.lang, label: tr.label });
     });
-    // Wahl merken: beim nächsten Video dieselbe Sprache wieder einschalten
-    el.textTracks.addEventListener("change", () => { const on = [...el.textTracks].find((y) => y.mode === "showing"); store.set("kinbox_subs", on ? on.language : ""); });
+    // eben geladene Spur bzw. die gemerkte Sprache einschalten
+    setSub(pick >= 0 ? pick : findSub(store.get("kinbox_subs")), pick >= 0);
+    if (subOn >= 0) setSub2(findSub(store.get("kinbox_subs2")), false);
   }
   chapters = x.chapters;
   if (chapters.length) {
     $("#pChapters").innerHTML = chapters.map((c, i) => `<button class="chip" data-i="${i}" title="${esc(c.title)}"><b>${fmtDur(c.start) || "0:00"}</b>${esc(c.title || t("Kapitel") + " " + (i + 1))}</button>`).join("");
     $("#pChapters").hidden = false;
-    markChapter(el);
+    chapterNow = -2; markChapter(el);
   }
+  drawMarks(); drawCC();
+  if (menuShown()) drawMenu();
 }
 function markChapter(el) {
   if (!chapters.length) return;
@@ -1284,16 +1560,388 @@ function markChapter(el) {
   const row = $("#pChapters");
   [...row.children].forEach((c, k) => c.classList.toggle("active", k === i));
   if (i >= 0) row.scrollLeft = row.children[i].offsetLeft - 40;
+  $("#pChap").textContent = i >= 0 ? chapters[i].title || "" : "";
 }
+const chapterAt = (sec) => { let c = null; for (const x of chapters) if (x.start <= sec) c = x; return c; };
 $("#pChapters").addEventListener("click", (ev) => {
   const b = ev.target.closest(".chip"), el = mediaEl(); if (!b || !el) return;
   el.currentTime = chapters[+b.dataset.i].start; el.play().catch(() => {});
 });
 function toggleSubs() {
-  const el = $("#media video"), all = el ? [...el.textTracks] : []; if (!all.length) return;
-  const on = all.find((y) => y.mode === "showing"), want = store.get("kinbox_subs");
-  if (on) on.mode = "disabled"; else (all.find((y) => y.language === want) || all[0]).mode = "showing";
+  if (!$("#media video")) return;
+  if (!subs.length) return openMenu("subs");      // keine da → Menü zeigt „aus dem Internet holen“
+  if (subOn >= 0) setSub(-1);
+  else setSub(subLast >= 0 ? subLast : Math.max(0, findSub(uiLang())));
+  flash(subOn >= 0 ? subs[subOn].label : t("Untertitel aus"), "captions");
 }
+$("#pCC").addEventListener("click", toggleSubs);
+
+// Seekleiste: Kapitelmarken + A–B-Bereich
+let ab = { a: null, b: null }, loopOn = false;
+function drawMarks() {
+  const m = mediaEl(), d = m && isFinite(m.duration) ? m.duration : 0;
+  let h = "";
+  if (d) {
+    for (const c of chapters) if (c.start > .5 && c.start < d - .5) h += `<i style="left:${(c.start / d * 100).toFixed(3)}%"></i>`;
+    if (ab.a != null) h += `<b class="ab" style="left:${(ab.a / d * 100).toFixed(3)}%;width:${ab.b != null ? ((ab.b - ab.a) / d * 100).toFixed(3) : 0}%"></b>`;
+  }
+  $("#pMarks").innerHTML = h;
+}
+function abStep() {
+  const el = mediaEl(); if (!el) return;
+  if (ab.a == null) { ab.a = el.currentTime; flash(`A ${clock(ab.a)}`, "refresh"); }
+  else if (ab.b == null) {
+    if (el.currentTime < ab.a + .5) { toast("Das Ende muss nach dem Start liegen", true); return; }
+    ab.b = el.currentTime; el.currentTime = ab.a; el.play().catch(() => {});
+    flash(`${clock(ab.a)} – ${clock(ab.b)}`, "refresh");
+  } else { ab = { a: null, b: null }; flash("A–B-Wiederholung aus", "refresh"); }
+  drawMarks(); if (menuShown()) drawMenu();
+}
+function toggleLoop() {
+  const el = mediaEl(); if (!el) return;
+  loopOn = el.loop = !loopOn;
+  flash(loopOn ? "Wiederholen: an" : "Wiederholen: aus", "refresh");
+  if (menuShown()) drawMenu();
+}
+
+// kurze Rückmeldung in der Bildmitte
+let flashT = 0;
+function flash(text, icon, side) {
+  const f = $("#pFlash");
+  f.innerHTML = (icon ? ic(icon) : "") + `<span>${esc(text)}</span>`;
+  f.className = "pflash on" + (side ? " " + side : "");
+  clearTimeout(flashT); flashT = setTimeout(() => f.classList.remove("on"), 700);
+}
+
+// Bild: Helligkeit, Kontrast, Sättigung (gilt bis zum Neuladen der Seite)
+const pic = { bri: 100, con: 100, sat: 100 };
+const picChanged = () => pic.bri !== 100 || pic.con !== 100 || pic.sat !== 100;
+function applyPic() {
+  const v = $("#media video"); if (!v) return;
+  v.style.filter = picChanged() ? `brightness(${pic.bri}%) contrast(${pic.con}%) saturate(${pic.sat}%)` : "";
+}
+// Ton: Verstärkung über 100 % und Nachtmodus (leise Stellen lauter, laute leiser) – erst bei Bedarf über Web Audio
+let actx = null, boost = 1, night = false;
+const graphs = new WeakMap();
+function applySound() {
+  const el = mediaEl(); if (!el) return;
+  let g = graphs.get(el);
+  if (!g && (boost !== 1 || night)) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const src = actx.createMediaElementSource(el), comp = actx.createDynamicsCompressor(), gain = actx.createGain();
+      src.connect(comp); comp.connect(gain); gain.connect(actx.destination);
+      g = { comp, gain }; graphs.set(el, g);
+    } catch { toast("Dieser Browser kann den Ton nicht verstärken", true); boost = 1; night = false; return; }
+  }
+  if (!g) return;
+  actx.resume?.().catch(() => {});
+  const c = g.comp;
+  c.threshold.value = night ? -42 : 0; c.knee.value = night ? 24 : 0; c.ratio.value = night ? 8 : 1;
+  c.attack.value = .004; c.release.value = .3;
+  g.gain.gain.value = boost * (night ? 2.4 : 1);
+}
+
+// Schlaf-Timer: nach X Minuten (oder am Ende des Videos) sanft leiser werden und anhalten
+let sleep = null, sleepT = 0, fading = false;
+function sleepOff() { clearTimeout(sleepT); sleep = null; }
+function setSleep(v) {
+  sleepOff();
+  if (v === "video") sleep = { video: true };
+  else if (+v > 0) { sleep = { until: Date.now() + v * 60000 }; sleepT = setTimeout(sleepNow, v * 60000); }
+  flash(sleep ? `${t("Schlaf-Timer")}: ${t(sleepLabel())}` : t("Schlaf-Timer aus"), "moon");
+}
+const sleepLabel = () => !sleep ? "Aus" : sleep.video ? "Ende dieses Videos" : `noch ${Math.max(1, Math.ceil((sleep.until - Date.now()) / 60000))} min`;
+function sleepNow() {
+  sleep = null;
+  const el = held?.el || mediaEl(); if (!el || el.paused) return;
+  const v0 = el.volume, t0 = Date.now(); fading = true;
+  const it = setInterval(() => {             // setInterval statt requestAnimationFrame: läuft auch bei gesperrtem Handy
+    const k = (Date.now() - t0) / 8000;
+    if (k < 1 && !el.paused) { el.volume = v0 * (1 - k); return; }
+    clearInterval(it); el.pause(); el.volume = v0;
+    setTimeout(() => { fading = false; }, 400);
+    toast("Schlaf-Timer: Wiedergabe angehalten");
+  }, 200);
+}
+
+// Standbild als PNG speichern
+function snapshot() {
+  const v = $("#media video"); if (!v || !v.videoWidth) return;
+  const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+  const g = c.getContext("2d"); if (picChanged()) g.filter = v.style.filter;
+  g.drawImage(v, 0, 0);
+  const at = clock(v.currentTime).replace(/:/g, "-"), name = (current?.title || "Kinbox").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_").slice(0, 80);
+  c.toBlob((b) => {
+    if (!b) return toast("Standbild ging nicht", true);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${name} ${at}.png`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    flash("Standbild gespeichert", "image");
+  }, "image/png");
+}
+
+// Tempo
+const rateLabel = (r) => r === 1 ? "Normal" : fmtNum(r, r * 100 % 10 ? 2 : r % 1 ? 1 : 0) + "×";
+function stepRate(dir) {
+  const el = mediaEl(); if (!el) return;
+  let i = SPEEDS.indexOf(el.playbackRate); if (i < 0) i = SPEEDS.indexOf(1);
+  setRate(SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, i + dir))]); flash(rateLabel(el.playbackRate), "bolt");
+}
+
+// ------------------------------------------------------------------------
+// Einstellungsmenü (Zahnrad): Seiten main → Untertitel, Stil, Tempo, Bild, Ton, Schlaf-Timer, Tasten
+// ------------------------------------------------------------------------
+let menuPage = "", menuStack = [], menuEat = false, online = null;
+const menuShown = () => !$("#pMenu").hidden;
+const chev = `<svg class="i mc"><use href="/static/icons.svg#back"/></svg>`;
+const mTick = `<svg class="i mtick"><use href="/static/icons.svg#check"/></svg>`;
+const mGo = (page, icon, label, val) => `<button class="mi" data-go="${page}">${ic(icon)}<span class="ml">${esc(label)}</span>${val != null ? `<span class="mv">${esc(val)}</span>` : ""}${chev}</button>`;
+const mAct = (act, icon, label, val, v = "") => `<button class="mi" data-act="${act}" data-v="${esc(v)}">${ic(icon)}<span class="ml">${esc(label)}</span>${val != null ? `<span class="mv">${esc(val)}</span>` : ""}</button>`;
+const mTog = (act, icon, label, on) => `<button class="mi" role="switch" aria-checked="${on}" data-act="${act}">${ic(icon)}<span class="ml">${esc(label)}</span><span class="sw"></span></button>`;
+const mRadio = (act, v, label, on, raw) => `<button class="mi" role="menuitemradio" aria-checked="${on}" data-act="${act}" data-v="${esc(v)}">${mTick}<span class="ml"${raw ? ' translate="no"' : ""}>${esc(label)}</span></button>`;
+const mHead = (title, extra = "") => `<div class="mhead"><button class="mi" data-back aria-label="Zurück"><svg class="i"><use href="/static/icons.svg#back"/></svg><span class="ml">${esc(title)}</span></button>${extra}</div>`;
+const mRange = (set, label, min, max, step, val, out) => `<label class="mrow"><span>${esc(label)}</span><input type="range" class="rng" data-set="${set}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${esc(label)}"><output>${esc(out)}</output></label>`;
+const mChips = (act, opts, cur) => `<div class="mchips">${Object.entries(opts).map(([k, v]) => `<button class="mchip" data-act="${act}" data-v="${esc(k)}" aria-pressed="${k === cur}"${act === "font" ? ` style="font-family:${esc(SUB_FONTS[k][1])}"` : ""}>${esc(Array.isArray(v) ? v[0] : v)}</button>`).join("")}</div>`;
+const RANGE_OUT = { size: (v) => v + " %", gap: (v) => v + " %", bri: (v) => v + " %", con: (v) => v + " %", sat: (v) => v + " %", boost: (v) => v + " %" };
+const KEYS = [["Leertaste / K", "Wiedergabe / Pause"], ["← / →", "5 s zurück / vor"], ["J / L", "10 s zurück / vor"], [", / .", "Einzelbild zurück / vor"],
+  ["0 – 9", "Zu 0 % … 90 % springen"], ["↑ / ↓", "Lauter / leiser"], ["M", "Ton aus / an"], ["F", "Vollbild"], ["C", "Untertitel an / aus"],
+  ["+ / −", "Untertitel größer / kleiner"], ["G / H", "Untertitel früher / später"], ["S", "Geschwindigkeit wechseln"], ["< / >", "Langsamer / schneller"],
+  ["R", "Wiederholen"], ["B", "A–B-Wiederholung"], ["Z", "Zoom zurücksetzen"], ["I", "Bild-in-Bild"], ["A", "Automatisch weiter"],
+  ["N / P", "Nächstes / Vorheriges"], ["?", "Diese Hilfe"], ["Mausrad", "Zoomen"], ["Doppelklick", "Vollbild"], ["Doppeltipp links / rechts", "10 s zurück / vor"]];
+
+const PAGES = {
+  main() {
+    const v = !!$("#media video"), el = mediaEl();
+    return (v ? mGo("subs", "captions", "Untertitel", subOn >= 0 ? subs[subOn].label : subs.length ? "Aus" : subOnline ? "Holen …" : "Keine")
+      + mGo("style", "palette", "Untertitel-Stil") : "")
+      + mGo("speed", "bolt", "Geschwindigkeit", rateLabel(el?.playbackRate || 1))
+      + (v ? mGo("picture", "sliders", "Bild", picChanged() ? "Angepasst" : "Standard") : "")
+      + mGo("sound", "volume", "Ton", boost !== 1 ? Math.round(boost * 100) + " %" + (night ? " · " + t("Nachtmodus") : "") : night ? "Nachtmodus" : "Standard")
+      + mTog("loop", "refresh", "Wiederholen", loopOn)
+      + mAct("ab", "swap", "A–B-Wiederholung", ab.a == null ? "Start setzen" : ab.b == null ? "Ende setzen" : `${clock(ab.a)}–${clock(ab.b)} ✕`)
+      + mGo("sleep", "moon", "Schlaf-Timer", sleepLabel())
+      + (v ? mAct("snap", "image", "Standbild speichern") : "")
+      + mGo("keys", "key", "Tastenkürzel");
+  },
+  subs() {
+    let h = mHead("Untertitel") + mRadio("sub", -1, "Aus", subOn < 0);
+    subs.forEach((s, i) => { h += mRadio("sub", i, s.label, i === subOn, true); });
+    if (!subs.length) h += `<div class="mnote">${esc(t(subOnline ? "Dieses Video hat noch keine Untertitel – du kannst sie vom Original holen." : "Dieses Video hat keine Untertitel. Tipp: beim Herunterladen unter „Mehr Optionen“ Untertitel einschalten."))}</div>`;
+    if (subOnline) h += mGo("online", "download", "Weitere Sprachen aus dem Internet");
+    if (subs.length > 1) h += mGo("subs2", "chat", "Zweite Sprache", sub2 >= 0 ? subs[sub2].label : "Aus");
+    if (subs.length) h += `<div class="mrow"><span>${esc(t("Verzögerung"))}</span><button class="mstep" data-act="delay" data-v="-0.1" aria-label="${esc(t("Früher"))}">−</button><output>${esc(fmtDelay(subDelay))}</output><button class="mstep" data-act="delay" data-v="0.1" aria-label="${esc(t("Später"))}">+</button></div>`
+      + (subDelay ? mAct("delay0", "reset", "Verzögerung zurücksetzen") : "")
+      + mGo("style", "palette", "Untertitel-Stil");
+    return h;
+  },
+  subs2() {
+    let h = mHead("Zweite Sprache") + mRadio("sub2", -1, "Aus", sub2 < 0);
+    subs.forEach((s, i) => { if (i !== subOn) h += mRadio("sub2", i, s.label, i === sub2, true); });
+    return h + `<div class="mnote">${esc(t("Erscheint kleiner über den normalen Untertiteln – praktisch zum Sprachenlernen."))}</div>`;
+  },
+  online() {
+    const h = mHead("Untertitel aus dem Internet");
+    if (!online || online.id !== current?.id || online.loading) {
+      if (!online || online.id !== current?.id) fetchOnline();
+      return h + `<div class="mnote"><span class="mspin"></span>${esc(t("Frage beim Original nach …"))}</div>`;
+    }
+    if (online.error) return h + `<div class="mnote err">${esc(online.error)}</div>` + mAct("retry", "refresh", "Nochmal versuchen");
+    const n = online.data.manual.length + online.data.auto.length;
+    if (!n) return h + `<div class="mnote">${esc(t("Das Original hat keine Untertitel."))}</div>`;
+    return h + (n > 10 ? `<input class="msearch" id="mFind" type="search" placeholder="${esc(t("Sprache suchen …"))}" aria-label="${esc(t("Sprache suchen …"))}" value="${esc(online.q || "")}">` : "")
+      + `<div id="mList">${onlineList()}</div>`
+      + (online.err2 ? `<div class="mnote err">${esc(online.err2)}</div>` : "")
+      + `<div class="mnote">${esc(t("Wird neben dem Video gespeichert und ist danach für alle da, die es sehen dürfen."))}</div>`;
+  },
+  style() {
+    const s = subStyle;
+    return mHead("Untertitel-Stil", `<button class="mlink" data-act="styleReset">${esc(t("Zurücksetzen"))}</button>`)
+      + `<div class="msec">${esc(t("Schrift"))}</div>` + mChips("font", SUB_FONTS, s.font)
+      + mRange("size", "Größe", 50, 300, 10, s.size, s.size + " %")
+      + mTog("bold", "pencil", "Fett", s.bold)
+      + `<div class="msec">${esc(t("Textfarbe"))}</div><div class="mchips">${Object.entries(SUB_COLORS).map(([k, n]) => `<button class="msw" data-act="color" data-v="${k}" aria-pressed="${k === s.color}" aria-label="${esc(t(n))}" title="${esc(t(n))}" style="background:${k === "accent" ? "var(--accent)" : k}"></button>`).join("")}</div>`
+      + `<div class="msec">${esc(t("Hintergrund"))}</div>` + mChips("bg", SUB_BGS, s.bg)
+      + `<div class="msec">${esc(t("Rand"))}</div>` + mChips("edge", SUB_EDGES, s.edge)
+      + `<div class="msec">${esc(t("Position"))}</div>` + mChips("pos", { bottom: "Unten", top: "Oben" }, s.pos)
+      + mRange("gap", "Abstand zum Rand", 0, 30, 1, s.gap, s.gap + " %")
+      + `<div class="mnote">${esc(t("Gilt für dein Profil auf diesem Gerät. Die Größe passt sich dem Bild an – im Vollbild werden die Untertitel größer, beim Zoomen bleiben sie lesbar."))}</div>`;
+  },
+  speed() {
+    const r = mediaEl()?.playbackRate || 1;
+    return mHead("Geschwindigkeit") + SPEEDS.map((x) => mRadio("rate", x, rateLabel(x), x === r)).join("");
+  },
+  picture() {
+    return mHead("Bild", `<button class="mlink" data-act="picReset">${esc(t("Zurücksetzen"))}</button>`)
+      + mRange("bri", "Helligkeit", 50, 160, 5, pic.bri, pic.bri + " %")
+      + mRange("con", "Kontrast", 50, 160, 5, pic.con, pic.con + " %")
+      + mRange("sat", "Sättigung", 0, 200, 5, pic.sat, pic.sat + " %")
+      + `<div class="mnote">${esc(t("Gilt für alle Videos, bis die Seite neu geladen wird."))}</div>`;
+  },
+  sound() {
+    return mHead("Ton")
+      + mRange("boost", "Verstärkung", 100, 300, 10, Math.round(boost * 100), Math.round(boost * 100) + " %")
+      + mTog("night", "moon", "Nachtmodus", night)
+      + `<div class="mnote">${esc(t("Verstärkung hilft bei sehr leisen Videos (über 200 % kann es verzerren). Nachtmodus macht leise Stellen lauter und laute leiser – gut für abends."))}</div>`;
+  },
+  sleep() {
+    const cur = !sleep ? "0" : sleep.video ? "video" : "";
+    return mHead("Schlaf-Timer") + mRadio("sleep", "0", "Aus", cur === "0")
+      + [15, 30, 45, 60, 90].map((m) => mRadio("sleep", m, `${m} min`, false)).join("")
+      + mRadio("sleep", "video", "Ende dieses Videos", cur === "video")
+      + (sleep && !sleep.video ? `<div class="mnote">${esc(t("Hält an in"))} ${esc(sleepLabel().replace(/^noch /, ""))}</div>` : "")
+      + `<div class="mnote">${esc(t("Zum Schluss wird der Ton sanft leiser."))}</div>`;
+  },
+  keys() {
+    return mHead("Tastenkürzel") + `<div class="mkeys">${KEYS.map(([k, d]) => `<kbd>${esc(k)}</kbd><span>${esc(d)}</span>`).join("")}</div>`;
+  },
+};
+function onlineList() {
+  const d = online.data, q = (online.q || "").trim().toLowerCase(), have = new Set(subs.map((s) => s.lang));
+  const prio = (l) => { const b = langBase(l); return b === uiLang() ? 0 : /-orig$/.test(l) || b === langBase(d.orig) ? 1 : b === "en" ? 2 : 3; };
+  const list = (arr, auto) => arr.map((x) => ({ ...x, auto, label: langName(x.lang) }))
+    .filter((x) => !q || x.label.toLowerCase().includes(q) || x.lang.toLowerCase().includes(q) || x.name.toLowerCase().includes(q))
+    .sort((a, b) => prio(a.lang) - prio(b.lang) || a.label.localeCompare(b.label));
+  const row = (x) => {
+    const file = x.lang + (x.auto ? ".auto" : ""), busy = online.busy === (x.auto ? "a:" : "m:") + x.lang;
+    return `<button class="mi" data-act="fetch" data-v="${esc(x.lang)}" data-auto="${x.auto ? 1 : 0}"${online.busy && !busy ? " disabled" : ""}>${busy ? '<span class="mspin"></span>' : ic(have.has(file) ? "check" : "download")}<span class="ml" translate="no">${esc(x.label)}</span></button>`;
+  };
+  const m = list(d.manual, false), a = list(d.auto, true);
+  return (m.length ? `<div class="msec">${esc(t("Vom Ersteller"))}</div>` + m.map(row).join("") : "")
+    + (a.length ? `<div class="msec">${esc(t("Automatisch erstellt"))}</div>` + a.map(row).join("") : "")
+    + (!m.length && !a.length ? `<div class="mnote">${esc(t("Nichts gefunden"))}</div>` : "");
+}
+async function fetchOnline() {
+  const e = current; online = { id: e.id, loading: true };
+  let data = null, error = "";
+  try { data = await api(`/api/library/${e.id}/subs/online`); } catch (ex) { error = ex.message; }
+  if (online?.id !== e.id) return;
+  online = { id: e.id, data, error };
+  if (menuPage === "online") drawMenu();
+}
+async function fetchSub(lang, auto) {
+  const e = current, el = $("#media video"); if (!e || !el || online?.busy) return;
+  const i = subs.findIndex((s) => s.lang === lang + (auto ? ".auto" : ""));
+  if (i >= 0) { setSub(i); flash(subs[i].label, "captions"); return backMenu(); }
+  online.busy = (auto ? "a:" : "m:") + lang; online.err2 = ""; drawMenu();
+  let x = null;
+  try { x = await api(`/api/library/${e.id}/subs/online`, { method: "POST", body: JSON.stringify({ lang, auto }) }); }
+  catch (ex) { if (online?.id === e.id) online.err2 = ex.message; toast(ex.message, true); }
+  if (online?.id === e.id) online.busy = "";
+  if (current !== e || mediaEl() !== el) return;
+  if (!x) { if (menuPage === "online") drawMenu(); return; }
+  setExtras(e, el, x, x.added);
+  flash(subs[subOn]?.label || t("Untertitel"), "captions");
+  if (menuPage === "online") backMenu();
+}
+
+function placeMenu() {
+  const m = $("#pMenu"); if (m.hidden) return;
+  const narrow = innerWidth < 560 || innerHeight < 420;
+  m.classList.toggle("sheet", narrow);
+  if (narrow) { m.style.right = m.style.bottom = m.style.top = m.style.maxHeight = ""; return; }
+  // über der Leiste – außer darunter ist deutlich mehr Platz (Player weit nach oben gescrollt)
+  const b = $("#pSet").getBoundingClientRect(), c = $("#pCtl").getBoundingClientRect();
+  const above = c.top - 16, below = innerHeight - c.bottom - 16, up = above >= 320 || above >= below;
+  m.style.right = Math.max(8, innerWidth - b.right - 6) + "px";
+  m.style.bottom = up ? Math.max(8, innerHeight - c.top + 8) + "px" : "auto";
+  m.style.top = up ? "auto" : c.bottom + 8 + "px";
+  m.style.maxHeight = Math.max(180, Math.min(innerHeight * .8, up ? above : below)) + "px";
+  m.style.transformOrigin = up ? "100% 100%" : "100% 0";
+}
+function drawMenu(fresh) {
+  const m = $("#pMenu"), y = m.scrollTop, f = document.activeElement;
+  const sel = f && m.contains(f) ? ["data-go", "data-act", "data-set", "data-v", "id"].filter((a) => f.hasAttribute(a))
+    .map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join("") : "";
+  m.innerHTML = (PAGES[menuPage] || PAGES.main)();
+  m.querySelectorAll("input.rng").forEach(fillRange);
+  if (fresh) {
+    m.scrollTop = 0;
+    (m.querySelector('.mi[aria-checked="true"]:not([role=switch])') || m.querySelector(".mi:not([data-back]), .mchip, .msearch, .mi"))?.focus({ preventScroll: true });
+  } else {
+    m.scrollTop = y;
+    if (sel) (m.querySelector(sel) || m.querySelector(".mi"))?.focus({ preventScroll: true });
+  }
+  placeMenu(); drawSub(true);
+}
+function openMenu(page = "main") {
+  menuStack = page === "main" ? [] : ["main"]; menuPage = page;
+  $("#pMenu").hidden = false; $("#pSet").setAttribute("aria-expanded", "true");
+  drawMenu(true); wake();
+}
+function closeMenu(focusBack) {
+  if (!menuShown()) return;
+  $("#pMenu").hidden = true; menuPage = ""; $("#pSet").setAttribute("aria-expanded", "false");
+  drawSub(true); wake();
+  if (focusBack) $("#pSet").focus({ preventScroll: true });
+}
+function goMenu(page) { menuStack.push(menuPage); menuPage = page; drawMenu(true); }
+function backMenu() { if (!menuStack.length) return closeMenu(true); menuPage = menuStack.pop(); drawMenu(true); }
+const fillRange = (r) => r.style.setProperty("--p", (r.value - r.min) / (r.max - r.min) * 100 + "%");
+$("#pSet").addEventListener("click", () => menuShown() ? closeMenu() : openMenu());
+$("#pMenu").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.go) return goMenu(b.dataset.go);
+  if (b.hasAttribute("data-back")) return backMenu();
+  const v = b.dataset.v, el = mediaEl();
+  switch (b.dataset.act) {
+    case "sub": setSub(+v); break;
+    case "sub2": setSub2(+v); break;
+    case "delay": setDelay(subDelay + +v); break;
+    case "delay0": setDelay(0); break;
+    case "retry": online = null; break;
+    case "fetch": return fetchSub(v, b.dataset.auto === "1");
+    case "font": case "bg": case "edge": case "pos": case "color": subStyle[b.dataset.act] = v; saveSubStyle(); break;
+    case "bold": subStyle.bold = !subStyle.bold; saveSubStyle(); break;
+    case "styleReset": subStyle = { ...SUB_DEF }; saveSubStyle(); break;
+    case "rate": setRate(+v); break;
+    case "picReset": pic.bri = pic.con = pic.sat = 100; applyPic(); break;
+    case "night": night = !night; applySound(); break;
+    case "loop": toggleLoop(); return;
+    case "ab": abStep(); return;
+    case "sleep": setSleep(v); break;
+    case "snap": closeMenu(); return snapshot();
+    default: return;
+  }
+  drawMenu();
+});
+$("#pMenu").addEventListener("input", (ev) => {
+  const r = ev.target;
+  if (r.id === "mFind") { online.q = r.value; $("#mList").innerHTML = onlineList(); return; }
+  const k = r.dataset.set; if (!k) return;
+  const v = +r.value;
+  fillRange(r); r.parentElement.querySelector("output").textContent = RANGE_OUT[k](v);
+  if (k === "size" || k === "gap") { subStyle[k] = v; saveSubStyle(); }
+  else if (k === "boost") { boost = v / 100; applySound(); }
+  else { pic[k] = v; applyPic(); }
+});
+$("#pMenu").addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); return closeMenu(true); }
+  if ((ev.key === "ArrowLeft" || ev.key === "Backspace") && !ev.target.matches("input")) { ev.preventDefault(); return backMenu(); }
+  if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !ev.target.matches("input.rng")) {
+    const all = $$("#pMenu button:not(:disabled), #pMenu input"), i = all.indexOf(ev.target);
+    ev.preventDefault(); all[(i + (ev.key === "ArrowDown" ? 1 : -1) + all.length) % all.length]?.focus();
+  }
+});
+// Klick/Tipp außerhalb schließt das Menü – ein Tipp aufs Video schließt dann nur das Menü (kein Play/Pause)
+document.addEventListener("pointerdown", (ev) => {
+  menuEat = false;
+  if (!menuShown() || ev.target.closest("#pMenu, #pSet")) return;
+  closeMenu(); menuEat = !!ev.target.closest("#media");
+}, true);
+$("#playerDlg").addEventListener("cancel", (ev) => { if (menuShown()) { ev.preventDefault(); closeMenu(true); } });
+$("#playerDlg").addEventListener("scroll", placeMenu, { passive: true });
+addEventListener("resize", () => { placeMenu(); placeSubs(); });
+new ResizeObserver(() => placeSubs()).observe($("#stage"));
+// Restzeit statt Laufzeit (Klick auf die Zeit)
+let showLeft = store.get("kinbox_left") === "1";
+function toggleLeft() { showLeft = !showLeft; store.set("kinbox_left", showLeft ? "1" : ""); const m = mediaEl(); if (m) drawTime(m); }
+$("#pTime").addEventListener("click", toggleLeft);
+$("#pTime").addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); toggleLeft(); } });
+// Mausrad über dem Lautstärkeregler
+$("#pVol").addEventListener("wheel", (ev) => {
+  const m = mediaEl(); if (!m) return;
+  ev.preventDefault(); setVolume((m.muted ? 0 : m.volume) + (ev.deltaY < 0 ? .05 : -.05));
+}, { passive: false });
 // Sperrbildschirm / Kopfhörer / Tastatur-Medientasten: Titel, Bild, Vor/Zurück
 function setSession(e, el) {
   if (!("mediaSession" in navigator) || !el) return;
@@ -1343,8 +1991,9 @@ function drawNav() {
 $("#pPrev").addEventListener("click", () => openPlayer(neighbor(-1)));
 $("#pNext").addEventListener("click", () => openPlayer(neighbor(1)));
 // Tasten: Leertaste/K Pause · ←/→ 5 s · J/L 10 s · M Ton · F Vollbild · Z Zoom zurück · S Tempo · C Untertitel · I Bild-in-Bild · N/P Nächstes/Vorheriges (Bilder: ←/→)
+// · ,/. Einzelbild · 0–9 Sprung · </> Tempo · +/− Untertitelgröße · G/H Verzögerung · R Wiederholen · B A–B · ? Hilfe (Liste: KEYS)
 $("#playerDlg").addEventListener("keydown", (ev) => {
-  if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest("input:not([type=range]), select, textarea")) return;
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest("input:not([type=range]), select, textarea, #pMenu")) return;
   wake();
   const m = mediaEl(), k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
   let n;
@@ -1353,11 +2002,24 @@ $("#playerDlg").addEventListener("keydown", (ev) => {
   else if (!m) return;
   else if (k === " " && ev.target.closest("button, a, video, audio")) return;   // Knopf drücken bzw. Browser schaltet selbst um
   else if (k === "k" || k === " ") m.paused ? m.play().catch(() => {}) : m.pause();
-  else if (k === "ArrowLeft" || k === "j") m.currentTime = Math.max(0, m.currentTime - (k === "j" ? 10 : 5));
-  else if (k === "ArrowRight" || k === "l") m.currentTime += k === "l" ? 10 : 5;
-  else if (k === "m") toggleMute();
-  else if (k === "ArrowUp" || k === "ArrowDown") setVolume((m.muted ? 0 : m.volume) + (k === "ArrowUp" ? .05 : -.05));
-  else if (k === "s") nextRate();
+  else if (k === "ArrowLeft" || k === "j") { const s = k === "j" ? 10 : 5; m.currentTime = Math.max(0, m.currentTime - s); flash(`−${s} s`, null, "l"); }
+  else if (k === "ArrowRight" || k === "l") { const s = k === "l" ? 10 : 5; m.currentTime += s; flash(`+${s} s`, null, "r"); }
+  else if (k === "m") { toggleMute(); flash(m.muted ? t("Ton aus") : Math.round(m.volume * 100) + " %", m.muted ? "mute" : "volume"); }
+  else if (k === "ArrowUp" || k === "ArrowDown") {
+    setVolume((m.muted ? 0 : m.volume) + (k === "ArrowUp" ? .05 : -.05));
+    flash(Math.round(m.muted ? 0 : m.volume * 100) + " %", m.muted ? "mute" : "volume");
+  }
+  else if (k === "s") { nextRate(); flash(rateLabel(m.playbackRate), "bolt"); }
+  else if (k === "<" || k === ">") stepRate(k === ">" ? 1 : -1);
+  else if (k === "," || k === ".") { m.pause(); m.currentTime = Math.max(0, m.currentTime + (k === "." ? 1 : -1) / 30); }
+  else if (/^[0-9]$/.test(k) && isFinite(m.duration)) m.currentTime = m.duration * +k / 10;
+  else if (k === "Home") m.currentTime = 0;
+  else if (k === "End" && isFinite(m.duration)) m.currentTime = Math.max(0, m.duration - .2);
+  else if ((k === "+" || k === "-") && m.tagName === "VIDEO") subSize(k === "+" ? 1 : -1);
+  else if ((k === "g" || k === "h") && subOn >= 0) setDelay(subDelay + (k === "h" ? .1 : -.1));
+  else if (k === "r") toggleLoop();
+  else if (k === "b") abStep();
+  else if (k === "?") openMenu("keys");
   else if (k === "c") toggleSubs();
   else if (k === "i") togglePip();
   else if (k === "a") toggleAuto();
@@ -1374,6 +2036,7 @@ function closePlayer() { $("#playerDlg").close(); }
 $("#closePlayer").addEventListener("click", closePlayer);
 $("#playerDlg").addEventListener("close", () => {
   if ($("#playerDlg").open) return;   // „close“ kam verspätet, der Player ist schon wieder offen – nicht das Neue stoppen
+  closeMenu();
   stopMedia("close"); redrawCard(current.id);   // Fortschrittsbalken dieser Karte aktualisieren
   if (!$("#albumDlg").open) $(`#grid [data-id="${CSS.escape(current.id)}"]`)?.focus();
 });

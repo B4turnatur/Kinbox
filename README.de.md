@@ -212,6 +212,10 @@ yt-dlp kann über 1.000 Seiten – Popup und Rechtsklick-Menü funktionieren üb
 
 Im Browser `http://<IP-des-Servers>:8765` öffnen (oder in der Erweiterung auf 📚).
 
+- **Startseite:** große Bühne mit dem zuletzt angefangenen oder neuesten Video (läuft kurz stumm an) und Reihen zum Stöbern – Weiterschauen, Neu bei dir, Clips, Von der Familie, Favoriten, deine Sammlungen, Musik. **Überrasch mich** startet ein zufälliges Video
+- **Clips:** Hochkant-Videos (bis 10 Minuten) bildschirmfüllend zum Wischen. Tippen = Pause, Doppeltipp = Favorit, ↑/↓ am PC; auf Wunsch automatisch weiter
+- **Mini-Player:** Knopf ⌄ im Player (Taste O) – Video oder Musik läuft unten in der Ecke weiter, während du stöberst
+- **Karten-Vorschau:** mit der Maus über eine Karte fahren und durchs Video blättern. **Umgebungslicht:** der Hintergrund des Players nimmt die Farben des Bildes an (abschaltbar unter ⚙ im Player)
 - Alle Downloads mit Vorschaubild, Suche, Filter und Sortierung; direkt abspielen
 - **⬇ Auf dieses Gerät** lädt die Datei aufs Handy/den PC · **📌 Behalten** schützt vor dem Aufräumen
 - **Organisieren:** ⭐ Favoriten und eigene **Sammlungen** (z. B. „Kinderlieder“) – pro Person, auch mit geteilten Dateien der Familie; Dateien bleiben dabei, wo sie sind. **Umbenennen** (auf Wunsch samt Dateiname). **Auswählen** → mehrere Dateien auf einmal zur Sammlung, als Favorit, teilen, behalten, aufs Gerät laden oder löschen

@@ -418,6 +418,135 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
 .mkeys { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; align-items: center; padding: 6px 10px 10px; font-size: 13px; }
 .mkeys kbd { justify-self: start; padding: 3px 7px; border-radius: 6px; white-space: nowrap; font: 600 12px/1.3 ui-monospace, Consolas, monospace;
   background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.22); border-bottom-width: 2px; }
+/* ---- Startseite: Bühne + Reihen (Klasse at-home auf <body>, solange nicht gesucht wird) */
+html, body { overflow-x: clip; }
+::selection { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+:focus-visible { outline-color: var(--accent); }
+.scopes { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.scopes button { flex: none; white-space: nowrap; }
+.at-home :is(#kinds, #sort, #site, #selBtn, #colls, #ownerFilter, #grid) { display: none; }
+body:not(.at-home) :is(#hero, #home) { display: none; }
+.at-home main { padding-top: 0; }
+.at-home #jobs:not(:empty) { margin: 18px 0 0; }
+.hero { position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: clamp(340px, 54vh, 540px); overflow: hidden; color: #fff; background: #0b0b0f; isolation: isolate; cursor: pointer; }
+.hero-bg { position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); object-fit: cover; filter: blur(46px) saturate(1.25) brightness(.5); z-index: -3; }
+/* Querformat füllt die rechte Seite und läuft nach links aus; Hochkant steht als ganzes Bild rechts */
+.hero-pic { position: absolute; z-index: -2; top: 0; right: 0; height: 100%; overflow: hidden; width: min(76%, 1180px); -webkit-mask: linear-gradient(90deg, transparent, #000 46%); mask: linear-gradient(90deg, transparent, #000 46%); }
+.hero-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-pic video { opacity: 0; transition: opacity .9s; }
+.hero-pic video.on { opacity: 1; }
+.hero.tall .hero-pic { -webkit-mask: none; mask: none; width: auto; aspect-ratio: 9/16; top: 26px; height: calc(100% - 52px); right: max(16px, calc(50vw - 560px)); border-radius: min(16px, var(--round)); overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+.hero::after { content: ""; position: absolute; inset: 0 0 -1px; z-index: -1; background: linear-gradient(0deg, rgba(8,8,12,.72), transparent 45%); }
+.hero-in { max-width: 1280px; height: 100%; margin: 0 auto; padding: 0 16px 34px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 10px; }
+.hero h1 { margin: 0; max-width: min(17em, 58%); font-size: clamp(26px, 3.7vw, 50px); line-height: 1.08; letter-spacing: -.022em; font-weight: 750; text-wrap: balance; text-shadow: 0 2px 18px rgba(0,0,0,.45);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .08em; }
+.hero p { margin: 0; color: rgba(255,255,255,.86); font-size: 15px; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.hero .hprog { width: min(300px, 60%); height: 4px; border-radius: 2px; background: rgba(255,255,255,.28); overflow: hidden; }
+.hero .hprog i { display: block; height: 100%; background: var(--accent); }
+.hero .actions { margin-top: 8px; }
+.hero .btn { padding: 11px 18px; font-size: 15px; }
+.hero .btn:not(.primary) { background: rgba(20,20,26,.62); border-color: rgba(255,255,255,.24); color: #fff; }
+.hero .btn:not(.primary):hover { background: rgba(50,50,60,.75); border-color: #fff; }
+.row-s { margin-top: 32px; }
+.row-h { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.row-h h2 { margin: 0 auto 0 0; font-size: 19px; letter-spacing: -.01em; line-height: 1.3; min-width: 0; }
+.row-h h2 button { all: unset; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border-radius: 6px; }
+.row-h h2 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.row-h h2 .i { width: 16px; height: 16px; transform: scaleX(-1); color: var(--muted); transition: translate .2s cubic-bezier(.2,.8,.2,1), color .2s; }
+.row-h h2 button:hover .i { translate: 4px 0; color: var(--accent2); }
+.arr { all: unset; width: 32px; height: 32px; display: grid; place-items: center; border-radius: min(50%, var(--round)); cursor: pointer; color: var(--text); background: var(--bg3); }
+.arr:hover { background: var(--accent-bg); }
+.arr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.arr:disabled { opacity: .3; cursor: default; }
+@media (hover: none) { .arr { display: none; } }
+.rail { --w: 250px; display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding: 4px 16px; margin: -4px -16px; scroll-padding: 0 16px; -webkit-mask: linear-gradient(90deg, transparent, #000 16px calc(100% - 16px), transparent); mask: linear-gradient(90deg, transparent, #000 16px calc(100% - 16px), transparent); }
+.rail > .card { flex: 0 0 var(--w); scroll-snap-align: start; }
+.rail.wide { --w: 330px; }
+.rail.music { --w: 168px; }
+.rail.music .thumb { aspect-ratio: 1; }
+.rail.clips { --w: 184px; }
+.rail.clips .card { position: relative; border: none; background: none; }
+.rail.clips .thumb { aspect-ratio: 9/16; border-radius: min(14px, var(--round)); }
+.rail.clips .info { position: absolute; inset: auto 0 0; padding: 54px 12px 12px; color: #fff; pointer-events: none; border-radius: 0 0 min(14px, var(--round)) min(14px, var(--round)); background: linear-gradient(0deg, rgba(0,0,0,.82), transparent); }
+.rail.clips .meta { color: rgba(255,255,255,.82); }
+.rail.clips .badge { bottom: auto; top: 6px; } .rail.clips .owner { bottom: auto; top: 6px; }
+.rail.clips .pin, .rail.clips .shr { display: none; }
+@media (max-width: 700px) {
+  .hero { height: min(66vh, 480px); }
+  .hero-pic, .hero.tall .hero-pic { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; -webkit-mask: none; mask: none; }
+  .hero::after { background: linear-gradient(0deg, rgba(8,8,12,.94), rgba(8,8,12,.55) 42%, transparent 75%); }
+  .hero h1 { max-width: 100%; }
+  .hero-in { padding-bottom: 22px; }
+  .row-s { margin-top: 26px; }
+  .rail { --w: 200px; gap: 10px; } .rail.wide { --w: 270px; } .rail.music { --w: 140px; } .rail.clips { --w: 138px; }
+}
+[data-style=paper] .hero .btn.primary { background: #fbf9f4; color: #211d16; }
+
+/* ---- Karten: durchs Video fahren (Maus) */
+.scrub { position: absolute; inset: 0; background-repeat: no-repeat; border-radius: inherit; }
+.scrub i { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: var(--accent); transform-origin: 0 0; transform: scaleX(var(--f, 0)); }
+
+/* ---- Clips: Hochkant-Videos bildschirmfüllend zum Wischen */
+html:has(#feedDlg[open]) { overflow: hidden; }
+#feedDlg { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; background: #000; color: #fff; overflow: hidden; }
+#feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: none; }
+#feed::-webkit-scrollbar, .rail::-webkit-scrollbar, .scopes::-webkit-scrollbar { display: none; }
+.clip { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; display: grid; justify-items: center; contain: strict; }
+.clip > img { position: absolute; inset: -50px; width: calc(100% + 100px); height: calc(100% + 100px); object-fit: cover; filter: blur(40px) brightness(.4); }
+.clip-in { position: relative; height: 100%; width: min(100vw, 100dvh * 9 / 16); touch-action: pan-y; }
+.clip-in > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.clip-in::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(0deg, rgba(0,0,0,.72), transparent); pointer-events: none; }
+.clip-txt { position: absolute; z-index: 1; left: 16px; right: 84px; bottom: 44px; pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.clip-txt b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 17px; line-height: 1.3; }
+.clip-txt span { font-size: 13.5px; color: rgba(255,255,255,.86); }
+.clip-act { position: absolute; z-index: 2; right: 10px; bottom: 48px; display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 760px) { .clip-act { left: calc(100% + 18px); right: auto; } .clip-txt { right: 16px; } }
+.fb { all: unset; box-sizing: border-box; width: 50px; height: 50px; display: grid; place-items: center; border-radius: min(50%, var(--round)); cursor: pointer; color: #fff; background: rgba(22,22,28,.66); transition: background .15s, transform .12s; }
+.fb:hover { background: rgba(70,70,82,.8); }
+.fb:active { transform: scale(.9); }
+.fb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fb .i { width: 23px; height: 23px; }
+.fb[aria-pressed=true] { color: #ffc14d; }
+.feed-top { position: absolute; z-index: 4; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; gap: 10px; justify-content: space-between; pointer-events: none; }
+.feed-top > * { pointer-events: auto; }
+.feed-top div { display: flex; gap: 10px; }
+#fSeek { position: absolute; z-index: 4; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); width: min(100vw - 28px, 100dvh * 9 / 16 - 28px); translate: -50% 0; }
+.clip.paused .clip-in::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: 62px; height: 62px; translate: -42% -50%; background: rgba(255,255,255,.92); clip-path: polygon(12% 6%, 92% 50%, 12% 94%); filter: drop-shadow(0 4px 14px rgba(0,0,0,.6)); pointer-events: none; }
+.burst { position: absolute; z-index: 3; width: 110px; height: 110px; margin: -55px 0 0 -55px; color: #ffc14d; pointer-events: none; animation: burst .75s cubic-bezier(.16,1,.3,1) forwards; }
+.burst .i { width: 100%; height: 100%; fill: currentColor; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+@keyframes burst { 0% { opacity: 0; transform: scale(.3) rotate(-24deg); } 35% { opacity: 1; transform: scale(1.1) rotate(4deg); } 65% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-46px); } }
+
+/* ---- Mini-Player: läuft unten weiter, während man stöbert (gleiches <dialog>, nur nicht modal) */
+#minPlayer { margin-right: 52px; }
+.minibar { display: none; }
+#playerDlg.mini { position: fixed; inset: auto 16px 16px auto; margin: 0; width: min(340px, calc(100vw - 20px)); z-index: 30; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+.mini :is(.close, .dlg-body, .pctl, .pbig, .pzoom, .psub, .pflash), .mini .stage.audio { display: none; }
+.mini .stage { cursor: pointer; }
+.mini .media { pointer-events: none; min-height: 0; }
+.mini .media video { width: 100%; max-height: 200px; }
+.mini .minibar { --p: 0%; position: relative; display: flex; align-items: center; gap: 2px; padding: 9px 6px 7px 12px; }
+.minibar::before { content: ""; position: absolute; left: 0; top: 0; height: 3px; width: var(--p); background: var(--accent); }
+.minibar img { width: 42px; height: 42px; object-fit: cover; border-radius: min(8px, var(--round)); margin-right: 8px; }
+.minibar button { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: min(10px, var(--round)); cursor: pointer; }
+.minibar button:hover { background: var(--bg3); }
+.minibar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.minibar button:disabled { opacity: .35; cursor: default; }
+.minibar #mTitle { flex: 1; width: auto; min-width: 0; display: block; line-height: 38px; font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+.selecting #playerDlg.mini { bottom: 84px; }
+body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nicht verdecken */
+@media (max-width: 560px) { #playerDlg.mini { inset: auto 10px max(10px, env(safe-area-inset-bottom)) 10px; width: auto; } .mini .media video { max-height: 150px; } }
+
+/* ---- Umgebungslicht: der Raum hinter dem Player nimmt die Farben des Bildes an (glowTick) */
+@property --g1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --g2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+#playerDlg { transition: --g1 .7s linear, --g2 .7s linear; }
+#playerDlg::backdrop { backdrop-filter: none; background: radial-gradient(70vw 90vh at 8% 42%, var(--g1), transparent 72%), radial-gradient(70vw 90vh at 92% 42%, var(--g2), transparent 72%), rgba(6,6,9,.86); }
+
+/* Karte wächst in den Player hinein (morph) */
+::view-transition-group(kb-media) { animation-duration: .38s; animation-timing-function: cubic-bezier(.16,1,.3,1); }
+::view-transition-old(kb-media), ::view-transition-new(kb-media) { height: 100%; object-fit: cover; overflow: clip; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+@media (prefers-reduced-motion: reduce) { .hero-pic video, .fb, .row-h h2 .i, #playerDlg { transition: none; } .burst { animation: none; opacity: 1; } }
 </style>
 </head>
 <body>
@@ -447,7 +576,9 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
   <div class="usage" id="usage" hidden><span id="usageText"></span><div class="ub"><i id="usageBar"></i></div></div>
   <div class="tools">
     <div class="scopes" id="scopes">
-      <button data-s="mine" class="active">Meine</button>
+      <button data-s="home" class="active"><svg class="i"><use href="/static/icons.svg#home"/></svg> Start</button>
+      <button id="feedBtn" hidden><svg class="i"><use href="/static/icons.svg#clips"/></svg> Clips</button>
+      <button data-s="mine">Meine</button>
       <button data-s="family"><svg class="i"><use href="/static/icons.svg#users"/></svg> Familie <b id="famCount" hidden></b></button>
       <button data-s="all" id="scopeAll" hidden>Alle</button>
     </div>
@@ -467,8 +598,10 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
 </header>
 
 <main>
+  <section class="hero" id="hero" hidden></section>
   <div class="notice" id="cleanupNotice" hidden></div>
   <div class="jobs" id="jobs"></div>
+  <div id="home"></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden></div>
 </main>
@@ -499,6 +632,7 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
 <!-- ============ Player ============ -->
 <dialog id="playerDlg">
   <button class="close" id="closePlayer" aria-label="Schließen"><svg class="i"><use href="/static/icons.svg#x"/></svg></button>
+  <button class="close" id="minPlayer" aria-label="Klein weiterlaufen lassen" title="Klein weiterlaufen lassen (O)"><svg class="i"><use href="/static/icons.svg#minimize"/></svg></button>
   <div class="stage" id="stage">
     <div class="media" id="media"></div>
     <div class="psub" id="pSub" hidden aria-hidden="true" translate="no"></div>
@@ -520,6 +654,13 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
       </div>
     </div>
     <div class="pmenu" id="pMenu" hidden role="dialog" aria-label="Player-Einstellungen"></div>
+  </div>
+  <div class="minibar" id="miniBar">
+    <img id="mCover" alt="" hidden>
+    <button id="mTitle" title="Groß anzeigen" translate="no"></button>
+    <button id="mPlay" aria-label="Wiedergabe"><svg class="i"><use href="/static/icons.svg#play"/></svg></button>
+    <button id="mNext" class="flip" aria-label="Nächstes" title="Nächstes"><svg class="i"><use href="/static/icons.svg#back"/></svg></button>
+    <button id="mClose" aria-label="Schließen" title="Schließen"><svg class="i"><use href="/static/icons.svg#x"/></svg></button>
   </div>
   <div class="dlg-body">
     <div class="ptop"><h2 id="pTitle"></h2>
@@ -585,6 +726,14 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
       <button class="btn primary" id="eGo">Starten</button>
     </div>
   </div>
+</dialog>
+
+<!-- ============ Clips (Hochkant-Videos zum Wischen) ============ -->
+<dialog id="feedDlg" aria-label="Clips">
+  <div class="feed-top"><button class="fb" id="fClose" aria-label="Schließen" title="Schließen"><svg class="i"><use href="/static/icons.svg#x"/></svg></button>
+    <div><button class="fb" id="fAuto" aria-label="Automatisch weiter" title="Automatisch weiter"><svg class="i"><use href="/static/icons.svg#playlist"/></svg></button><button class="fb" id="fMute"></button></div></div>
+  <div id="feed" tabindex="0" autofocus></div>
+  <input type="range" class="rng" id="fSeek" min="0" max="1000" value="0" aria-label="Position">
 </dialog>
 
 <!-- ============ Album (Foto-Beitrag mit mehreren Bildern) ============ -->
@@ -851,13 +1000,16 @@ async function login(p) {
   $("#picker").hidden = true; setInert(false);
   // Zustand des vorherigen Profils verwerfen
   sel = null; pin = ""; $("#q").value = ""; $("#site").value = ""; $("#jobs").innerHTML = ""; lastActive = 0; items = []; albums = new Map();
+  known = new Map(); queue = null; heroId = ""; stopHero(); $("#hero").innerHTML = $("#home").innerHTML = "";
   $("#ownerFilter").innerHTML = `<option value="">Alle Personen</option>`;
-  scope = "mine"; load(); pollJobs();
+  scope = "home"; load(); pollJobs();
 }
 
 // ---- Bibliothek ---------------------------------------------------------
-let items = [], kind = "", data = null, scope = "mine";
+let items = [], kind = "", data = null, scope = "home";
 let favs = new Set(), colls = [], sel = null;   // sel: Set der ausgewählten Karten (Mehrfachauswahl), sonst null
+// known: alles schon Geladene (Mini-Player und „Nächstes“ laufen weiter, auch wenn man den Bereich wechselt)
+let known = new Map(), queue = null, recent = [];   // queue: Reihenfolge für Vor/Zurück · recent: zuletzt Angefangenes zuerst
 let albums = new Map(), loadGen = 0, loadSoonT;   // albums: Album-ID → Dateien (nach Name sortiert), einmal pro load()
 async function load() {
   if (!token) return showPicker();
@@ -870,7 +1022,8 @@ async function load() {
   me = data.user; isAdmin = data.is_admin;
   applyLook(me.look);
   loadPos();
-  items = data.items;
+  items = data.items; recent = data.pos_recent || Object.keys(pos);
+  for (const x of items) known.set(x.id, x);
   albums = new Map();
   for (const x of items) if (x.album) (albums.get(x.album) || albums.set(x.album, []).get(x.album)).push(x);
   for (const a of albums.values()) a.sort((x, y) => x.name.localeCompare(y.name));
@@ -897,6 +1050,8 @@ async function load() {
     $("#usageBar").style.width = pct + "%";
     $("#usageBar").classList.toggle("full", pct >= 95);
   }
+  if (scope === "home") sel = null;   // Auswählen gibt es nur in den Rasteransichten
+  $("#feedBtn").hidden = ![...known.values()].some(isClip);
   renderCleanupNotice();
   render();
   if ($("#albumDlg").open) openAlbum(albumId);
@@ -921,19 +1076,29 @@ function render() {
   const s = $("#sort").value;
   list.sort((a, b) => s === "old" ? a.added - b.added : s === "big" ? b.size - a.size : s === "long" ? (b.duration || 0) - (a.duration || 0)
     : s === "name" ? String(a.title).localeCompare(String(b.title)) : b.added - a.added);
-  $("#empty").hidden = list.length > 0;
-  // Foto-Beiträge mit mehreren Dateien als eine Album-Karte
-  const groups = {}, seen = new Set();
-  for (const e of list) if (e.album) (groups[e.album] ||= []).push(e);
-  list = list.filter((e) => !e.album || groups[e.album].length < 2 || (!seen.has(e.album) && seen.add(e.album)));
+  const home = scope === "home" && !q;
+  document.body.classList.toggle("at-home", home);
+  $("#empty").hidden = home ? items.length > 0 : list.length > 0;
   $("#empty").innerHTML = items.length ? "Nichts gefunden."
     : scope === "favs" ? "Noch keine Favoriten.<br>Öffne eine Datei und tippe auf „Favorit“."
     : scope.startsWith("coll:") ? "Diese Sammlung ist noch leer.<br>Öffne eine Datei und tippe auf „Zur Sammlung“ – oder wähle mehrere mit „Auswählen“."
     : scope === "family" ? "Noch nichts geteilt.<br>Öffne eine deiner Dateien und tippe auf „Mit Familie teilen“."
     : "Noch nichts heruntergeladen.<br>Tippe auf „＋ Link“ oder nutze die Browser-Erweiterung.";
-  $("#grid").innerHTML = list.map((e) => e.album && groups[e.album].length > 1 ? albumCard(e) : cardHtml(e)).join("");
+  if (home) { $("#grid").innerHTML = ""; renderHome(); }
+  else { stopHero(); $("#grid").innerHTML = cardsHtml(list); }
   drawSel();
 }
+// Foto-Beiträge mit mehreren Dateien als eine Album-Karte
+function cardsHtml(list, max = Infinity) {
+  const groups = {}, seen = new Set();
+  for (const e of list) if (e.album) (groups[e.album] ||= []).push(e);
+  return list.filter((e) => !e.album || groups[e.album].length < 2 || (!seen.has(e.album) && seen.add(e.album))).slice(0, max)
+    .map((e) => e.album && groups[e.album].length > 1 ? albumCard(e) : cardHtml(e)).join("");
+}
+// Angehängte Hashtags stören als Titel auf Karten („Katze im Schnee #cat #fyp“) – gesucht wird weiter auch danach
+const TAGS_END = /(?:\s*#[\p{N}_]*\p{L}[\p{L}\p{N}_]*)+\s*$/u;
+const shortTitle = (e) => { const x = String(e.title || e.name || ""); return x.replace(TAGS_END, "").trim() || x; };
+const px = (e) => Math.min(e.w || 0, e.h || 0);
 function cardHtml(e) {
     const img = thumbImg(e);
     const icon = !img ? ic(e.kind === "audio" ? "music" : e.kind === "video" ? "play" : "file") : "";
@@ -942,23 +1107,24 @@ function cardHtml(e) {
     const p = pos[e.id] && e.duration ? Math.min(100, pos[e.id] / e.duration * 100) : 0;
     return `<div class="card${sel?.has(e.id) ? " sel" : ""}" data-id="${esc(e.id)}" tabindex="0" role="button"${sel ? ` aria-pressed="${sel.has(e.id)}"` : ""}>
       <div class="thumb">${img}${icon}${sel ? tick : ""}${p ? `<span class="prog" title="Angefangen"><i style="width:${p}%"></i></span>` : ""}
-        <span class="kind"${sel ? " hidden" : ""}>${KIND[e.kind] || "Datei"}</span>${e.pinned ? `<span class="pin" title="Wird nie automatisch gelöscht">${ic("pin")}</span>` : ""}
+        ${e.kind === "video" ? (px(e) >= 2160 && !sel ? `<span class="kind">4K</span>` : "") : `<span class="kind"${sel ? " hidden" : ""}>${KIND[e.kind] || "Datei"}</span>`}${e.pinned ? `<span class="pin" title="Wird nie automatisch gelöscht">${ic("pin")}</span>` : ""}
         ${e.shared && mine ? `<span class="shr" title="Mit der Familie geteilt">${ic("users")}</span>` : ""}
         ${!mine ? `<span class="av owner" title="${esc(e.owner_name)}">${esc(e.owner_avatar)}</span>` : ""}
-        ${e.duration ? `<span class="badge">${fmtDur(e.duration)}</span>` : ""}</div>
-      <div class="info"><div class="title">${favs.has(e.id) ? favMark : ""}${esc(e.title)}</div>
+        ${e.duration ? `<span class="badge">${p ? t(`noch ${fmtDur(Math.max(1, e.duration - pos[e.id]))}`) : fmtDur(e.duration)}</span>` : ""}</div>
+      <div class="info"><div class="title" title="${esc(e.title)}">${favs.has(e.id) ? favMark : ""}${esc(shortTitle(e))}</div>
         <div class="meta">${esc([!mine ? e.owner_name : e.uploader, fmtBytes(e.size), ago(e.added)].filter(Boolean).join(" · "))}</div>${warn}</div></div>`;
 }
 // Nur eine Karte neu zeichnen (Favorit, Fortschritt) statt der ganzen Mediathek
 function redrawCard(id) {
-  const c = $(`#grid .card[data-id="${CSS.escape(id)}"]`), e = items.find((x) => x.id === id);
-  if (!c || !e) return;
-  const focused = document.activeElement === c;
-  c.outerHTML = cardHtml(e);
-  if (focused) $(`#grid .card[data-id="${CSS.escape(id)}"]`)?.focus();
+  const e = items.find((x) => x.id === id); if (!e) return;
+  for (const c of $$(`.card[data-id="${CSS.escape(id)}"]`)) {     // auf der Startseite steht dieselbe Datei in mehreren Reihen
+    const focused = document.activeElement === c, box = document.createElement("div");
+    box.innerHTML = cardHtml(e); const neu = box.firstElementChild;
+    c.replaceWith(neu); if (focused) neu.focus({ preventScroll: true });
+  }
 }
 const tick = `<span class="tick">${ic("check")}</span>`;
-const favMark = `<span class="favmark" title="Favorit">${ic("star")}</span>`;
+const favMark = `<span class="favmark" title="Favorit">${ic("star-full")}</span>`;
 let searchT;
 $("#q").addEventListener("input", () => { clearTimeout(searchT); searchT = setTimeout(render, 150); });
 $("#sort").value = store.get("kinbox_sort") || "new";
@@ -972,29 +1138,343 @@ $("#kinds").addEventListener("click", (e) => {
 });
 $("#scopes").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-s]"); if (!b) return;
-  scope = b.dataset.s;
+  goScope(b.dataset.s);
+});
+async function goScope(to, k = "") {
+  scope = to; kind = k; $("#q").value = "";
+  $$("#kinds .chip").forEach((c) => c.classList.toggle("active", c.dataset.k === kind));
   if (scope === "all" && $("#ownerFilter").options.length < 2) {
     try { const us = await api("/api/users"); $("#ownerFilter").innerHTML = `<option value="">Alle Personen</option>` + us.map((u) => `<option value="${esc(u.id)}">${esc(u.avatar + " " + u.name)}</option>`).join(""); } catch {}
   }
-  load();
-});
+  scrollTo({ top: 0 }); load();
+}
 $("#ownerFilter").addEventListener("change", load);
 
 // ---- Player -------------------------------------------------------------
 let current = null;
-$("#grid").addEventListener("click", (e) => {
+for (const box of ["#grid", "#home"]) $(box).addEventListener("click", (e) => {
   const c = e.target.closest(".card"); if (!c) return;
   if (sel) {
     const k = c.dataset.album ? "a:" + c.dataset.album : c.dataset.id; sel.has(k) ? sel.delete(k) : sel.add(k);
     c.classList.toggle("sel", sel.has(k)); c.setAttribute("aria-pressed", sel.has(k));   // nur diese Karte, kein render()
     return drawSel();
   }
-  if (c.dataset.album) openAlbum(c.dataset.album); else openPlayer(items.find((x) => x.id === c.dataset.id));
+  if (c.dataset.album) return openAlbum(c.dataset.album);
+  const rail = c.closest(".rail"), ids = $$(".card[data-id]", c.parentElement).map((x) => x.dataset.id);
+  if (rail?.classList.contains("clips")) return openFeed(ids.map((id) => known.get(id)), c.dataset.id);
+  queue = ids; morph(c.querySelector(".thumb"), () => openPlayer(known.get(c.dataset.id)));
 });
 // Karten sind <div role="button"> – mit Enter/Leertaste bedienbar machen
-for (const g of ["#grid", "#aGrid"]) $(g).addEventListener("keydown", (e) => {
+for (const g of ["#grid", "#aGrid", "#home"]) $(g).addEventListener("keydown", (e) => {
   if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button]")) { e.preventDefault(); e.target.click(); }
 });
+
+// ------------------------------------------------------------------------
+// Startseite: Bühne (läuft kurz stumm an) + Reihen zum Stöbern
+// ------------------------------------------------------------------------
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const modalOpen = () => $("dialog[open]:not(.mini)");
+const isClip = (e) => e.kind === "video" && e.h > e.w && !(e.duration > 600);
+let heroId = "", heroT = 0, heroStop = 0;
+function heroItem() {
+  const vids = items.filter((e) => e.kind === "video").sort((a, b) => b.added - a.added);
+  return recent.map((id) => vids.find((x) => x.id === id && pos[id])).find(Boolean) || vids[0];
+}
+function drawHero() {
+  const e = heroItem(), h = $("#hero");
+  h.hidden = !e; if (!e) return stopHero();
+  const p = pos[e.id] && e.duration ? Math.min(100, pos[e.id] / e.duration * 100) : 0, key = e.id + ":" + p.toFixed() + e.w;
+  if (heroId === key && h.firstElementChild) return;     // nichts Neues – laufende Vorschau nicht unterbrechen
+  stopHero(); heroId = key; h.dataset.id = e.id;
+  const img = esc(thumbOf(e));
+  h.className = "hero" + (e.h > e.w ? " tall" : "");
+  h.innerHTML = `<img class="hero-bg ti" src="${img}" alt=""><div class="hero-pic"><img class="ti" src="${img}" alt=""></div>
+    <div class="hero-in"><h1 title="${esc(e.title)}">${esc(shortTitle(e))}</h1>
+      <p>${esc([e.owner !== me.id ? e.owner_name : e.uploader, p ? t(`noch ${fmtDur(Math.max(1, e.duration - pos[e.id]))}`) : fmtDur(e.duration), px(e) >= 2160 ? "4K" : ""].filter(Boolean).join(" · "))}</p>
+      ${p ? `<div class="hprog"><i style="width:${p}%"></i></div>` : ""}
+      <div class="actions"><button class="btn primary" data-h="play">${ic("play")} ${p ? "Weiterschauen" : "Abspielen"}</button>
+        <button class="btn" data-h="any">${ic("shuffle")} Überrasch mich</button></div></div>`;
+  heroT = setTimeout(playHero, 1400);
+}
+// Stumme Vorschau: höchstens 25 s, nur wenn die Bühne zu sehen ist – danach wieder Standbild (spart Netz und Akku)
+function playHero() {
+  const e = known.get($("#hero").dataset.id), net = navigator.connection;
+  if (!e || calm.matches || net?.saveData || document.hidden || $("#playerDlg").open || modalOpen() || scrollY > 260 || !document.body.classList.contains("at-home")) return;
+  const v = document.createElement("video");
+  Object.assign(v, { muted: true, playsInline: true, loop: true, disablePictureInPicture: true, src: fileUrl(e.id, "stream") });
+  v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+  v.addEventListener("loadedmetadata", () => { v.currentTime = pos[e.id] || Math.min(v.duration * .12, 20); }, { once: true });
+  v.addEventListener("playing", () => v.classList.add("on"), { once: true });
+  $("#hero .hero-pic").append(v); v.play().catch(() => stopHero());
+  heroStop = setTimeout(stopHero, 25000);
+}
+function stopHero() {
+  clearTimeout(heroT); clearTimeout(heroStop);
+  const v = $("#hero video"); if (!v) return;
+  v.classList.remove("on"); v.pause(); setTimeout(() => { unload(v); v.remove(); }, 900);
+}
+new IntersectionObserver(([x]) => { if (!x.isIntersecting) stopHero(); }, { threshold: .25 }).observe($("#hero"));
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopHero(); });
+$("#hero").addEventListener("click", (ev) => {
+  const act = ev.target.closest("[data-h]")?.dataset.h, vids = items.filter((x) => x.kind === "video");
+  let e = known.get($("#hero").dataset.id);
+  if (act === "any") { const rest = vids.filter((x) => x !== e && !pos[x.id]); e = rest[Math.floor(Math.random() * rest.length)] || e; queue = vids.map((x) => x.id); }
+  else queue = [...new Set([...recent.filter((id) => pos[id] && known.has(id)), e.id, ...vids.map((x) => x.id)])];
+  morph($("#hero .hero-pic"), () => openPlayer(e));
+});
+
+function renderHome() {
+  drawHero();
+  const by = (f) => items.filter(f).sort((a, b) => b.added - a.added), pick = (ids) => ids.map((id) => items.find((x) => x.id === id)).filter(Boolean);
+  const rows = [
+    ["cont", "Weiterschauen", pick(recent.filter((id) => pos[id])).filter((e) => e.duration), "wide"],
+    ["mine", "Neu bei dir", by((e) => e.owner === me.id), ""],
+    ["clips", "Clips", by(isClip), "clips"],
+    ["family", "Von der Familie", by((e) => e.owner !== me.id), ""],
+    ["favs", "Favoriten", pick([...favs]).reverse(), ""],
+    ...colls.slice(0, 8).map((c) => ["coll:" + c.id, c.name, pick(c.items), "", true]),
+    ["audio", "Musik", by((e) => e.kind === "audio"), "music"],
+  ].filter((r) => r[2].length);
+  const left = Object.fromEntries($$("#home .rail").map((r) => [r.dataset.r, r.scrollLeft]));
+  $("#home").innerHTML = rows.map(([id, name, list, cls, own]) => `<section class="row-s"><div class="row-h">
+      <h2${own ? ' translate="no"' : ""}>${id === "cont" ? esc(name) : `<button data-more="${esc(id)}">${esc(name)}${ic("back")}</button>`}</h2>
+      <button class="arr" data-dir="-1" aria-label="Zurückblättern">${ic("back")}</button><button class="arr flip" data-dir="1" aria-label="Weiterblättern">${ic("back")}</button></div>
+    <div class="rail ${cls}" data-r="${esc(id)}">${cardsHtml(list, 24)}</div></section>`).join("");
+  for (const r of $$("#home .rail")) { r.scrollLeft = left[r.dataset.r] || 0; arrows(r); r.addEventListener("scroll", () => arrows(r), { passive: true }); }
+}
+function arrows(r) {
+  const [a, b] = $$(".arr", r.parentElement), max = r.scrollWidth - r.clientWidth;
+  a.hidden = b.hidden = max < 8; a.disabled = r.scrollLeft < 8; b.disabled = r.scrollLeft > max - 8;
+}
+addEventListener("resize", () => $$("#home .rail").forEach(arrows));
+$("#home").addEventListener("click", (ev) => {
+  const a = ev.target.closest(".arr"), more = ev.target.closest("[data-more]")?.dataset.more;
+  if (a) { const r = a.closest(".row-s").querySelector(".rail"); r.scrollBy({ left: a.dataset.dir * r.clientWidth * .85, behavior: calm.matches ? "auto" : "smooth" }); }
+  else if (more === "clips") openFeed(items.filter(isClip));
+  else if (more) goScope(more === "audio" ? "mine" : more, more === "audio" ? "audio" : "");
+});
+$("#feedBtn").addEventListener("click", () => {     // bunt gemischt – jedes Mal eine andere Reihenfolge
+  const list = [...known.values()].filter(isClip);
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  openFeed(list);
+});
+
+// Karte wächst in den Player hinein (Browser ohne View Transitions öffnen einfach direkt)
+function morph(from, open) {
+  if (!document.startViewTransition || calm.matches || !from || mini()) return open();
+  from.style.viewTransitionName = "kb-media";
+  const tr = document.startViewTransition(() => { from.style.viewTransitionName = ""; open(); $("#stage").style.viewTransitionName = "kb-media"; });
+  tr.ready.catch(() => {}); tr.finished.catch(() => {}).then(() => { $("#stage").style.viewTransitionName = ""; });
+}
+
+// ---- Karten-Vorschau: Maus über die Karte bewegen = durchs Video fahren (gleiches Bildraster wie beim Spulen)
+const strips = new Map();   // id → { url, w, h }; die ältesten fliegen raus
+let hov = null, hovT = 0;
+async function getStrip(id) {
+  if (strips.has(id)) return strips.get(id);
+  const r = await fetch(`/api/library/${id}/strip`, { headers: { "X-Token": token } });
+  if (r.status === 202) return "wait";
+  if (!r.ok) return null;
+  const url = URL.createObjectURL(await r.blob()), im = new Image();
+  im.src = url; await im.decode();
+  const s = { url, w: im.naturalWidth / STRIP.cols, h: im.naturalHeight / Math.ceil(STRIP.n / STRIP.cols) };
+  strips.set(id, s);
+  if (strips.size > 40) { const [k, old] = strips.entries().next().value; URL.revokeObjectURL(old.url); strips.delete(k); }
+  return s;
+}
+async function startScrub(h, tries = 0) {
+  let s; try { s = await getStrip(h.id); } catch { return; }
+  if (hov !== h || !s) return;
+  if (s === "wait") { if (tries < 25) hovT = setTimeout(() => startScrub(h, tries + 1), 1500); return; }
+  h.s = s; h.el = document.createElement("div"); h.el.className = "scrub"; h.el.innerHTML = "<i></i>";
+  h.el.style.backgroundImage = `url(${s.url})`;
+  h.thumb.querySelector(".ti")?.after(h.el); drawScrub(h);
+}
+function drawScrub(h) {
+  if (!h.el) return;
+  const r = h.thumb.getBoundingClientRect(), f = Math.max(0, Math.min(1, (h.x - r.left) / r.width)), i = Math.min(STRIP.n - 1, Math.floor(f * STRIP.n));
+  const k = Math.max(r.width / h.s.w, r.height / h.s.h), w = h.s.w * k, hh = h.s.h * k, st = h.el.style;     // wie object-fit: cover
+  st.backgroundSize = `${w * STRIP.cols}px ${hh * Math.ceil(STRIP.n / STRIP.cols)}px`;
+  st.backgroundPosition = `${-(i % STRIP.cols) * w - (w - r.width) / 2}px ${-Math.floor(i / STRIP.cols) * hh - (hh - r.height) / 2}px`;
+  st.setProperty("--f", f);
+  if (h.badge) h.badge.textContent = clock(f * h.dur);
+}
+function endScrub() {
+  clearTimeout(hovT); if (!hov) return;
+  hov.el?.remove(); if (hov.el && hov.badge) hov.badge.textContent = hov.was;
+  hov = null;
+}
+for (const box of ["#grid", "#home"]) {
+  $(box).addEventListener("pointerover", (ev) => {
+    const c = ev.pointerType === "mouse" && ev.target.closest(".card[data-id]");
+    if (hov && c === hov.card) return;
+    endScrub();
+    const e = c && known.get(c.dataset.id); if (!e || e.kind !== "video" || !e.duration || sel) return;
+    const badge = c.querySelector(".badge"), h = hov = { id: e.id, card: c, thumb: c.querySelector(".thumb"), badge, was: badge?.textContent, dur: e.duration, x: ev.clientX };
+    hovT = setTimeout(() => startScrub(h), 350);
+  });
+  $(box).addEventListener("pointermove", (ev) => { if (hov) { hov.x = ev.clientX; drawScrub(hov); } });
+  $(box).addEventListener("pointerleave", endScrub);
+}
+
+// ------------------------------------------------------------------------
+// Clips: Hochkant-Videos bildschirmfüllend, hoch/runter wischen. Nur das aktuelle und das nächste Video sind geladen.
+// ------------------------------------------------------------------------
+let feedList = [], feedAt = -1, feedMuted = false;
+const clipEl = (i) => $("#feed").children[i], feedVideo = () => clipEl(feedAt)?.querySelector("video");
+function openFeed(list, startId) {
+  feedList = list.filter(Boolean); if (!feedList.length) return;
+  if ($("#playerDlg").open) closePlayer();
+  stopHero(); endScrub(); feedAt = -1; feedMuted = muted;
+  $("#feed").innerHTML = feedList.map((e) => {
+    const img = esc(thumbOf(e)), mine = e.owner === me.id;
+    return `<section class="clip" data-id="${esc(e.id)}"><img class="ti" src="${img}" loading="lazy" alt=""><div class="clip-in"><img class="ti" src="${img}" loading="lazy" alt="">
+      <div class="clip-txt"><b>${esc(shortTitle(e))}</b><span>${esc([mine ? e.uploader : e.owner_name, ago(e.added)].filter(Boolean).join(" · "))}</span></div>
+      <div class="clip-act"><button class="fb fav" data-f="fav" aria-pressed="${favs.has(e.id)}" aria-label="Favorit" title="Favorit">${ic(favs.has(e.id) ? "star-full" : "star")}</button>
+        ${mine ? `<button class="fb" data-f="share" aria-pressed="${!!e.shared}" aria-label="Mit Familie teilen" title="Mit Familie teilen">${ic("users")}</button>` : ""}
+        <a class="fb" href="${esc(fileUrl(e.id, "download"))}" aria-label="Auf dieses Gerät" title="Auf dieses Gerät">${ic("download")}</a>
+        <button class="fb" data-f="open" aria-label="Im Player öffnen" title="Im Player öffnen">${ic("external")}</button></div></div></section>`;
+  }).join("");
+  $("#feedDlg").showModal(); drawFeedTop();
+  const i = Math.max(0, feedList.findIndex((e) => e.id === startId));
+  $("#feed").scrollTop = i * $("#feed").clientHeight; showClip(i);
+}
+function drawFeedTop() {
+  setBtn($("#fMute"), feedMuted ? "mute" : "volume", feedMuted ? "Ton an" : "Ton aus", "M");
+  $("#fAuto").setAttribute("aria-pressed", autoplay);
+}
+function clipVideo(i) {
+  const c = clipEl(i), e = feedList[i]; if (!c) return null;
+  let v = c.querySelector("video"); if (v) return v;
+  v = document.createElement("video");
+  Object.assign(v, { playsInline: true, preload: "auto", src: fileUrl(e.id, "stream") });
+  v.addEventListener("timeupdate", () => { if (i === feedAt) drawFeedTime(v); });
+  v.addEventListener("play", () => c.classList.remove("paused"));
+  v.addEventListener("pause", () => { if (i === feedAt && !v.ended) c.classList.add("paused"); });
+  v.addEventListener("ended", () => { if (i !== feedAt) return; if (autoplay && i + 1 < feedList.length) goClip(i + 1); else { v.currentTime = 0; v.play().catch(() => {}); } });
+  c.querySelector(".clip-in > img").after(v);
+  return v;
+}
+function drawFeedTime(v) {
+  const f = v.duration ? v.currentTime / v.duration : 0, r = $("#fSeek");
+  if (!r.matches(":active")) r.value = f * 1000;
+  r.style.setProperty("--p", f * 100 + "%");
+}
+function showClip(i) {
+  if (i === feedAt || !feedList[i]) return;
+  feedAt = i;
+  $$("#feed video").forEach((v) => { const k = [...$("#feed").children].indexOf(v.closest(".clip")); if (k !== i && k !== i + 1) { unload(v); v.remove(); } else if (k !== i) v.pause(); });
+  clipEl(i).classList.remove("paused");
+  const v = clipVideo(i); v.volume = vol; v.muted = feedMuted; drawFeedTime(v);
+  v.play().catch((err) => {     // Ton ohne Tippen verboten → stumm starten
+    if (err.name !== "NotAllowedError" || i !== feedAt) return;
+    feedMuted = v.muted = true; drawFeedTop(); v.play().catch(() => clipEl(i)?.classList.add("paused"));
+  });
+  clipVideo(i + 1);
+}
+function goClip(i) { const c = clipEl(i); if (c) $("#feed").scrollTo({ top: c.offsetTop, behavior: calm.matches ? "auto" : "smooth" }); }
+function toggleClip() { const v = feedVideo(); if (v) v.paused ? v.play().catch(() => {}) : v.pause(); }
+async function favClip(i, on) {
+  const e = feedList[i]; on ??= !favs.has(e.id);
+  try { await setFav([e.id], on); const b = clipEl(i)?.querySelector("[data-f=fav]"); if (b) { b.setAttribute("aria-pressed", on); b.innerHTML = ic(on ? "star-full" : "star"); } } catch (err) { toast(err.message, true); }
+}
+{
+  let raf = 0, tap = 0, tapAtMs = 0;
+  $("#feed").addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+    const f = $("#feed"), i = Math.round(f.scrollTop / f.clientHeight); if ($("#feedDlg").open && f.clientHeight) showClip(i); }); }, { passive: true });
+  addEventListener("resize", () => { if ($("#feedDlg").open && feedAt >= 0) $("#feed").scrollTop = feedAt * $("#feed").clientHeight; });
+  $("#feed").addEventListener("click", async (ev) => {
+    const c = ev.target.closest(".clip"); if (!c) return;
+    const i = [...c.parentElement.children].indexOf(c), e = feedList[i], act = ev.target.closest("[data-f]");
+    if (act?.dataset.f === "fav") return favClip(i);
+    if (act?.dataset.f === "open") { queue = feedList.map((x) => x.id); const at = feedVideo()?.currentTime; $("#feedDlg").close(); if (at > 5) pos[e.id] = at; return openPlayer(e); }
+    if (act?.dataset.f === "share") {
+      try { const r = await api(`/api/library/${e.id}/share`, { method: "POST", body: JSON.stringify({ shared: !e.shared }) }); e.shared = r.shared;
+        act.setAttribute("aria-pressed", r.shared); toast(r.shared ? "Die ganze Familie sieht das jetzt" : "Nur noch für dich sichtbar"); } catch (err) { toast(err.message, true); }
+      return;
+    }
+    if (ev.target.closest("a")) return;
+    // ein Tipp = Pause, Doppeltipp = Favorit
+    if (Date.now() - tapAtMs < 300) {
+      clearTimeout(tap); tapAtMs = 0;
+      const r = c.getBoundingClientRect(), b = document.createElement("span");
+      b.className = "burst"; b.innerHTML = ic("star-full"); b.style.left = ev.clientX - r.left + "px"; b.style.top = ev.clientY - r.top + "px";
+      c.append(b); setTimeout(() => b.remove(), 760); return favClip(i, true);
+    }
+    tapAtMs = Date.now(); tap = setTimeout(toggleClip, 260);
+  });
+}
+$("#fClose").addEventListener("click", () => $("#feedDlg").close());
+$("#fMute").addEventListener("click", () => { feedMuted = !feedMuted; const v = feedVideo(); if (v) v.muted = feedMuted; drawFeedTop(); });
+$("#fAuto").addEventListener("click", () => { toggleAuto(); drawFeedTop(); });
+$("#fSeek").addEventListener("input", () => { const v = feedVideo(); if (v?.duration) { v.currentTime = $("#fSeek").value / 1000 * v.duration; drawFeedTime(v); } });
+$("#feedDlg").addEventListener("keydown", (ev) => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const v = feedVideo(), k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+  if (k === "ArrowDown" || k === "PageDown" || k === "n") goClip(feedAt + 1);
+  else if (k === "ArrowUp" || k === "PageUp" || k === "p") goClip(feedAt - 1);
+  else if (k === "m") $("#fMute").click();
+  else if ((k === " " && !ev.target.closest("button, a")) || k === "k") toggleClip();
+  else if (v && (k === "ArrowLeft" || k === "ArrowRight") && ev.target.id !== "fSeek") v.currentTime = Math.max(0, v.currentTime + (k === "ArrowLeft" ? -5 : 5));
+  else return;
+  ev.preventDefault();
+});
+$("#feedDlg").addEventListener("close", () => { $$("#feed video").forEach(unload); $("#feed").innerHTML = ""; feedAt = -1; if (document.body.classList.contains("at-home")) renderHome(); else render(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) feedVideo()?.pause(); });
+
+// ------------------------------------------------------------------------
+// Mini-Player: dasselbe <dialog> ohne Modal – das Video wird nicht verschoben und läuft ohne Unterbrechung weiter
+// ------------------------------------------------------------------------
+const mini = () => $("#playerDlg").classList.contains("mini");
+function minimize() {
+  if (!mediaEl() || mini()) return;
+  closeMenu(); zoomReset(); clearInterval(glowT);
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if ($("#albumDlg").open) $("#albumDlg").close();
+  const d = $("#playerDlg"); d.close(); d.classList.add("mini"); d.show(); d.scrollTop = 0;
+  drawMini(); $("#mPlay").focus({ preventScroll: true });
+  if (document.body.classList.contains("at-home")) renderHome(); else redrawCard(current.id);
+}
+function expand() {
+  if (!mini()) return;
+  const d = $("#playerDlg"); d.close(); d.classList.remove("mini"); d.showModal(); stopHero();
+  startGlow(current, mediaEl()); mediaEl()?.focus();
+}
+function drawMini() {
+  $("#mTitle").textContent = current ? shortTitle(current) : "";
+  const art = current?.kind === "audio" ? thumbOf(current) : "", c = $("#mCover");
+  c.hidden = !art; if (art) c.src = art;
+}
+$("#minPlayer").addEventListener("click", minimize);
+$("#mTitle").addEventListener("click", expand);
+$("#mPlay").addEventListener("click", togglePlay);
+$("#mNext").addEventListener("click", () => openPlayer(neighbor(1), true));
+$("#mClose").addEventListener("click", () => closePlayer());
+$("#stage").addEventListener("click", () => { if (mini()) expand(); });
+
+// ---- Umgebungslicht: Farben links/rechts aus dem Bild → Hintergrund des Players (CSS --g1/--g2)
+let glowOn = store.get("kinbox_glow") !== "0", glowT = 0;
+const glowCtx = Object.assign(document.createElement("canvas"), { width: 16, height: 9 }).getContext("2d", { willReadFrequently: true });
+function paintGlow(src) {
+  let px4; try { glowCtx.drawImage(src, 0, 0, 16, 9); px4 = glowCtx.getImageData(0, 0, 16, 9).data; } catch { return; }
+  for (const [name, from] of [["--g1", 0], ["--g2", 8]]) {
+    const c = [0, 0, 0];
+    for (let y = 0; y < 9; y++) for (let x = from; x < from + 8; x++) for (let k = 0; k < 3; k++) c[k] += px4[(y * 16 + x) * 4 + k] / 72;
+    $("#playerDlg").style.setProperty(name, `rgb(${c.map(Math.round).join(" ")} / .5)`);
+  }
+}
+function startGlow(e, el) {
+  clearInterval(glowT);
+  for (const n of ["--g1", "--g2"]) if (!glowOn || !e) $("#playerDlg").style.removeProperty(n);
+  if (!glowOn || !e || mini()) return;
+  const art = e.kind !== "video" && thumbOf(e);
+  if (art) { const im = new Image(); im.onload = () => { if (current === e) paintGlow(im); }; im.src = art; }
+  else if (el?.tagName === "VIDEO") {
+    const tick = () => { if (!document.hidden && !document.fullscreenElement && el.readyState > 1) paintGlow(el); };
+    el.addEventListener("loadeddata", tick, { once: true });
+    glowT = setInterval(() => { if (!el.paused) tick(); }, 900);
+  }
+}
 
 // ---- Album: alle Dateien eines Foto-Beitrags --------------------------------
 let albumId = null;
@@ -1066,6 +1546,7 @@ function drawTime(m, preview) {
   if (preview == null && !seek.matches(":active")) seek.value = d ? Math.round(cur / d * 1000) : 0;
   let b = 0; for (let i = 0; i < m.buffered.length; i++) if (m.buffered.start(i) <= m.currentTime + 1) b = Math.max(b, m.buffered.end(i));
   seek.style.setProperty("--p", (d ? cur / d * 100 : 0) + "%"); seek.style.setProperty("--b", (d ? Math.min(b / d, 1) * 100 : 0) + "%");
+  $("#miniBar").style.setProperty("--p", (d ? cur / d * 100 : 0) + "%");
   $("#pTime").textContent = showLeft && d ? `−${clock(Math.max(0, d - cur))} / ${clock(d)}` : `${clock(cur)} / ${clock(d)}`;
 }
 // Leiste blendet sich bei laufendem Video nach kurzer Ruhe aus; Maus bewegen, tippen oder eine Taste holt sie zurück
@@ -1085,7 +1566,7 @@ function bindControls(el, signal) {
   el.volume = vol; el.muted = muted;
   const state = () => {
     s.classList.toggle("paused", el.paused);
-    setBtn($("#pPlay"), el.paused ? "play" : "pause", el.paused ? "Wiedergabe" : "Pause", "Leertaste");
+    for (const b of ["#pPlay", "#mPlay"]) setBtn($(b), el.paused ? "play" : "pause", el.paused ? "Wiedergabe" : "Pause", "Leertaste");
     wake();
   };
   el.addEventListener("play", state, { signal }); el.addEventListener("pause", state, { signal });
@@ -1253,8 +1734,10 @@ document.addEventListener("fullscreenchange", () => {
   setBtn($("#pFull"), on ? "fullscreen-exit" : "fullscreen", on ? "Vollbild beenden" : "Vollbild", "F");
 });
 
-function openPlayer(e) {
+// auto: von selbst weiter (nächstes Lied, Kopfhörertaste) – der Mini-Player bleibt dann klein
+function openPlayer(e, auto) {
   if (!e) return;
+  if (mini() && !auto) expand();
   const src = fileUrl(e.id, "stream"), m = $("#media");
   const cover = (x) => thumbOf(x) ? `<div class="cover" style="background-image:url('${esc(thumbOf(x))}')"></div>` : `<div class="cover none">${ic("music")}</div>`;
   // Musik → Musik: dasselbe <audio> behalten und nur die Quelle tauschen – so läuft es im Hintergrund/Sperrbildschirm weiter
@@ -1304,7 +1787,7 @@ function openPlayer(e) {
     if (ab.b != null) { el.currentTime = ab.a; el.play().catch(() => {}); return; }
     savePos(e, null, true);
     if (sleep?.video) { sleepOff(); toast("Schlaf-Timer: Wiedergabe angehalten"); return; }
-    const n = neighbor(1); if (n && n.kind !== "image" && (autoplay || (e.kind === "audio" && n.kind === "audio"))) openPlayer(n); }, { signal });
+    const n = neighbor(1); if (n && n.kind !== "image" && (autoplay || (e.kind === "audio" && n.kind === "audio"))) openPlayer(n, true); }, { signal });
   bindControls(el, signal);
   loadStrip(e, signal);
   drawNav();
@@ -1314,9 +1797,10 @@ function openPlayer(e) {
   // pro Video neu: Wiederholen, A–B; Untertitel-Stil (Profil kann gewechselt haben), Bild + Ton wie eingestellt
   ab = { a: null, b: null }; loopOn = false; if (el) el.loop = false;
   loadSubStyle(); applySubStyle(); applyPic(); applySound();
+  $("#minPlayer").hidden = !el; drawMini(); startGlow(e, el);
   if (!$("#playerDlg").open) $("#playerDlg").showModal();
   $("#playerDlg").scrollTop = 0;
-  el?.focus();   // Tastenkürzel sofort nutzbar (sonst hat „Schließen“ den Fokus)
+  if (!mini()) el?.focus();   // Tastenkürzel sofort nutzbar (sonst hat „Schließen“ den Fokus)
 }
 // Weiterschauen: Position pro Eintrag auf dem Server (pro Profil → auf jedem Gerät gleich)
 let pos = {}, posSent = 0;
@@ -1341,6 +1825,7 @@ function savePos(e, el, now, leaving) {
   const sec = el ? el.currentTime : 0, dur = (el && el.duration) || e.duration, had = e.id in pos;
   const v = sec > 5 && sec < dur - 10 ? Math.round(sec) : 0;
   if (v) pos[e.id] = v; else delete pos[e.id];
+  if (recent[0] !== e.id || !v) recent = (v ? [e.id] : []).concat(recent.filter((id) => id !== e.id));
   if ((!v && !had) || (!now && Date.now() - posSent < 15000)) return;
   posSent = Date.now(); sendPos(e.id, v, leaving);
 }
@@ -1706,7 +2191,7 @@ const RANGE_OUT = { size: (v) => v + " %", gap: (v) => v + " %", bri: (v) => v +
 const KEYS = [["Leertaste / K", "Wiedergabe / Pause"], ["← / →", "5 s zurück / vor"], ["J / L", "10 s zurück / vor"], [", / .", "Einzelbild zurück / vor"],
   ["0 – 9", "Zu 0 % … 90 % springen"], ["↑ / ↓", "Lauter / leiser"], ["M", "Ton aus / an"], ["F", "Vollbild"], ["C", "Untertitel an / aus"],
   ["+ / −", "Untertitel größer / kleiner"], ["G / H", "Untertitel früher / später"], ["S", "Geschwindigkeit wechseln"], ["< / >", "Langsamer / schneller"],
-  ["R", "Wiederholen"], ["B", "A–B-Wiederholung"], ["Z", "Zoom zurücksetzen"], ["I", "Bild-in-Bild"], ["A", "Automatisch weiter"],
+  ["R", "Wiederholen"], ["B", "A–B-Wiederholung"], ["Z", "Zoom zurücksetzen"], ["I", "Bild-in-Bild"], ["O", "Klein weiterlaufen lassen"], ["A", "Automatisch weiter"],
   ["N / P", "Nächstes / Vorheriges"], ["?", "Diese Hilfe"], ["Mausrad", "Zoomen"], ["Doppelklick", "Vollbild"], ["Doppeltipp links / rechts", "10 s zurück / vor"]];
 
 const PAGES = {
@@ -1719,6 +2204,7 @@ const PAGES = {
       + mGo("sound", "volume", "Ton", boost !== 1 ? Math.round(boost * 100) + " %" + (night ? " · " + t("Nachtmodus") : "") : night ? "Nachtmodus" : "Standard")
       + mTog("loop", "refresh", "Wiederholen", loopOn)
       + mAct("ab", "swap", "A–B-Wiederholung", ab.a == null ? "Start setzen" : ab.b == null ? "Ende setzen" : `${clock(ab.a)}–${clock(ab.b)} ✕`)
+      + mTog("glow", "palette", "Umgebungslicht", glowOn)
       + mGo("sleep", "moon", "Schlaf-Timer", sleepLabel())
       + (v ? mAct("snap", "image", "Standbild speichern") : "")
       + mGo("keys", "key", "Tastenkürzel");
@@ -1898,6 +2384,7 @@ $("#pMenu").addEventListener("click", (ev) => {
     case "night": night = !night; applySound(); break;
     case "loop": toggleLoop(); return;
     case "ab": abStep(); return;
+    case "glow": glowOn = !glowOn; store.set("kinbox_glow", glowOn ? "" : "0"); startGlow(current, el); break;
     case "sleep": setSleep(v); break;
     case "snap": closeMenu(); return snapshot();
     default: return;
@@ -1947,8 +2434,8 @@ function setSession(e, el) {
   if (!("mediaSession" in navigator) || !el) return;
   const art = thumbOf(e), set = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch {} };
   navigator.mediaSession.metadata = new MediaMetadata({ title: e.title, artist: e.uploader || "", album: "Kinbox", artwork: art ? [{ src: art }] : [] });
-  set("previoustrack", neighbor(-1) ? () => openPlayer(neighbor(-1)) : null);
-  set("nexttrack", neighbor(1) ? () => openPlayer(neighbor(1)) : null);
+  set("previoustrack", neighbor(-1) ? () => openPlayer(neighbor(-1), true) : null);
+  set("nexttrack", neighbor(1) ? () => openPlayer(neighbor(1), true) : null);
   set("seekbackward", (d) => { el.currentTime = Math.max(0, el.currentTime - (d.seekOffset || 10)); });
   set("seekforward", (d) => { el.currentTime += d.seekOffset || 10; });
 }
@@ -1979,14 +2466,15 @@ function stopMedia(how) {
 }
 // Vorheriges/Nächstes: Reihenfolge wie in der Mediathek bzw. im offenen Album
 function neighbor(dir) {
-  const ids = $("#albumDlg").open && current.album ? albumItems(current.album).map((x) => x.id) : $$("#grid .card[data-id]").map((c) => c.dataset.id);
+  const ids = $("#albumDlg").open && current.album ? albumItems(current.album).map((x) => x.id) : queue || [];
   const i = ids.indexOf(current.id);
-  return i < 0 ? null : items.find((x) => x.id === ids[i + dir]);
+  return i < 0 ? null : known.get(ids[i + dir]);
 }
 function drawNav() {
   const p = neighbor(-1), n = neighbor(1);
   $("#pPrev").disabled = !p; $("#pNext").disabled = !n;
   $("#pPrev").hidden = $("#pNext").hidden = !p && !n;
+  $("#mNext").disabled = !n;
 }
 $("#pPrev").addEventListener("click", () => openPlayer(neighbor(-1)));
 $("#pNext").addEventListener("click", () => openPlayer(neighbor(1)));
@@ -2022,12 +2510,13 @@ $("#playerDlg").addEventListener("keydown", (ev) => {
   else if (k === "?") openMenu("keys");
   else if (k === "c") toggleSubs();
   else if (k === "i") togglePip();
+  else if (k === "o") mini() ? expand() : minimize();
   else if (k === "a") toggleAuto();
   else if (k === "f" && m.tagName === "VIDEO") toggleFull();
   else if (k === "z" && zs > 1) zoomReset();
   else return;
   ev.preventDefault();
-  if (n) openPlayer(n);
+  if (n) openPlayer(n, true);
 });
 function drawShare() { $("#pShare").innerHTML = ic(current.shared ? "check" : "users") + " " + (current.shared ? "Geteilt" : "Mit Familie teilen"); }
 function drawPin() { $("#pPin").innerHTML = ic("pin") + " " + (current.pinned ? "Behalten (an)" : "Behalten"); }
@@ -2036,11 +2525,12 @@ function closePlayer() { $("#playerDlg").close(); }
 $("#closePlayer").addEventListener("click", closePlayer);
 $("#playerDlg").addEventListener("close", () => {
   if ($("#playerDlg").open) return;   // „close“ kam verspätet, der Player ist schon wieder offen – nicht das Neue stoppen
-  closeMenu();
-  stopMedia("close"); redrawCard(current.id);   // Fortschrittsbalken dieser Karte aktualisieren
-  if (!$("#albumDlg").open) $(`#grid [data-id="${CSS.escape(current.id)}"]`)?.focus();
+  closeMenu(); $("#playerDlg").classList.remove("mini"); clearInterval(glowT);
+  stopMedia("close");
+  if (document.body.classList.contains("at-home")) renderHome(); else redrawCard(current.id);   // Fortschritt aktualisieren
+  if (!modalOpen()) $(`.card[data-id="${CSS.escape(current.id)}"]`)?.focus({ preventScroll: true });
 });
-$("#playerDlg").addEventListener("click", (e) => { if (e.target === $("#playerDlg")) closePlayer(); });
+$("#playerDlg").addEventListener("click", (e) => { if (e.target === $("#playerDlg") && !mini()) closePlayer(); });
 $("#pShare").addEventListener("click", async () => {
   try { const r = await api(`/api/library/${current.id}/share`, { method: "POST", body: JSON.stringify({ shared: !current.shared }) });
     current.shared = r.shared; drawShare();
@@ -2055,7 +2545,7 @@ $("#pPin").addEventListener("click", async () => {
 });
 $("#pDelete").addEventListener("click", async () => {
   if (!$("#pDelete").dataset.sure) { $("#pDelete").dataset.sure = 1; $("#pDelete").textContent = "Wirklich löschen?"; return; }
-  try { await api(`/api/library/${current.id}`, { method: "DELETE" }); closePlayer(); toast("Gelöscht"); load(); } catch (e) { toast(e.message, true); }
+  try { await api(`/api/library/${current.id}`, { method: "DELETE" }); known.delete(current.id); closePlayer(); toast("Gelöscht"); load(); } catch (e) { toast(e.message, true); }
 });
 $("#pDownload").addEventListener("click", () => setTimeout(load, 70000));
 $("#pFav").addEventListener("click", async () => {
@@ -2152,7 +2642,7 @@ $("#selBar").addEventListener("click", async (e) => {
     if (act === "del") {
       if (!own.length) return toast("Das gehört jemand anderem", true);
       if (!confirm(t(`${own.length} Dateien wirklich löschen?`))) return;
-      await each(own, (x) => api(`/api/library/${x.id}`, { method: "DELETE" })); sel = new Set(); toast("Gelöscht"); return load();
+      await each(own, (x) => api(`/api/library/${x.id}`, { method: "DELETE" }).then(() => known.delete(x.id))); sel = new Set(); toast("Gelöscht"); return load();
     }
   } catch (err) { toast(err.message, true); }
 });
@@ -2261,7 +2751,7 @@ $("#addBtn").addEventListener("click", () => openAdd());
 // Link aus einem anderen Fenster in die Mediathek ziehen oder mit Strg+V einfügen → Download-Dialog
 function offerLink(text) {
   const url = String(text || "").split(/\s+/).find((x) => /^https?:\/\/\S+$/i.test(x));
-  if (!url || !token || !$("#picker").hidden || $("dialog[open]")) return false;
+  if (!url || !token || !$("#picker").hidden || modalOpen()) return false;
   openAdd(url); return true;
 }
 const isLinkDrag = (e) => [...e.dataTransfer.types].some((x) => x === "text/uri-list" || x === "text/plain");
@@ -2270,7 +2760,7 @@ const isLinkDrag = (e) => [...e.dataTransfer.types].some((x) => x === "text/uri-
 const isFileDrag = (e) => [...e.dataTransfer.types].includes("Files") && !isLinkDrag(e) && !e.target.closest?.("input[type=file]");
 document.addEventListener("dragover", (e) => {
   if (isFileDrag(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "none"; return; }
-  if (isLinkDrag(e) && !$("dialog[open]")) { e.preventDefault(); document.body.classList.add("dropping"); }
+  if (isLinkDrag(e) && !modalOpen()) { e.preventDefault(); document.body.classList.add("dropping"); }
 });
 document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("dropping"); });
 document.addEventListener("drop", (e) => {
@@ -2281,7 +2771,8 @@ document.addEventListener("drop", (e) => {
 document.addEventListener("paste", (e) => { if (!e.target.closest?.("input, textarea") && offerLink(e.clipboardData.getData("text"))) e.preventDefault(); });
 // „/“ springt in die Suche, Escape beendet die Mehrfachauswahl
 document.addEventListener("keydown", (e) => {
-  if ($("dialog[open]") || !$("#picker").hidden || e.target.closest?.("input, select, textarea")) return;
+  if (modalOpen() || !$("#picker").hidden || e.target.closest?.("input, select, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (mini() && !e.target.closest?.("#playerDlg") && (e.key === "k" || (e.key === " " && e.target === document.body))) { e.preventDefault(); return togglePlay(); }
   if (e.key === "/") { e.preventDefault(); $("#q").focus(); }
   else if (e.key === "Escape" && sel) { sel = null; render(); }
 });

@@ -5,6 +5,8 @@
 // Führende/abschließende Symbole (⬇ ✓ … : ?) werden automatisch beibehalten.
 (() => {
   const EN = {
+    // ---- Startseite, Clips, Mini-Player
+    "Clips": "Clips", "Klein weiterlaufen lassen": "Keep playing in mini player", "Groß anzeigen": "Expand", "Weiterschauen": "Continue watching", "Abspielen": "Play", "Überrasch mich": "Surprise me", "Neu bei dir": "New for you", "Von der Familie": "From the family", "Musik": "Music", "Zurückblättern": "Scroll back", "Weiterblättern": "Scroll forward", "Umgebungslicht": "Ambient light", "Im Player öffnen": "Open in player", "Klein weiterlaufen lassen (O)": "Keep playing in mini player (O)",
     // ---- allgemein
     "Einstellungen": "Settings", "Einstellungen öffnen": "Open settings", "Mediathek": "Library", "Mediathek öffnen": "Open library",
     "Speichern": "Save", "Abbrechen": "Cancel", "Löschen": "Delete", "Schließen": "Close", "Übernehmen": "Apply", "Ändern": "Change",

@@ -28,7 +28,7 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "3.23.0"
+APP_VERSION = "3.24.0"
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno
@@ -1492,6 +1492,7 @@ def lib_add(path: str, meta: dict, job: "Job") -> dict:
         owner = job.owner if job.owner in USERS or not USERS else admin_user()["id"]
         if existing:
             existing.update(size=size, added=time.time(), job_id=job.id)
+            existing.pop("w", None); existing.pop("h", None)      # neue Datei, evtl. anderes Format
             if tags:
                 existing["tags"] = tags
             if desc:
@@ -1516,7 +1517,7 @@ def lib_add(path: str, meta: dict, job: "Job") -> dict:
             entry["meta_ok"] = 1
     lib_save_soon()
     coll_auto(entry)
-    threading.Thread(target=thumb_file, args=(entry,), daemon=True).start()   # bevor der Link abläuft
+    threading.Thread(target=lambda: (thumb_file(entry), dims_fill([entry])), daemon=True).start()   # Bild, bevor der Link abläuft
     return entry
 
 
@@ -1574,7 +1575,7 @@ def lib_public(e: dict, roots: dict | None = None) -> dict:
     """roots: Zwischenspeicher Besitzer → Ordner für eine ganze Liste (sonst pro Eintrag mkdir + Pfadrechnung)."""
     d = {k: e.get(k) for k in ("id", "name", "title", "url", "thumbnail", "uploader", "duration",
                                "added", "size", "kind", "pinned", "extractor", "pc_downloaded", "delete_at",
-                               "owner", "shared", "album")}
+                               "owner", "shared", "album", "w", "h")}
     owner = USERS.get(e.get("owner") or "")
     d["tags"] = e.get("tags") or []
     d["desc"] = (e.get("desc") or "")[:DESC_PUBLIC]
@@ -1632,6 +1633,31 @@ def thumb_file(e: dict) -> Path | None:
             web.unlink(missing_ok=True)
         none.touch()
         return None
+
+
+def media_dims(path: str) -> tuple[int, int]:
+    """Breite × Höhe, wie das Video angezeigt wird (Handy-Videos liegen oft quer mit Dreh-Vermerk). (0, 0) = unbekannt."""
+    try:
+        r = run_tool([ffmpeg_bin("ffprobe"), "-v", "error", "-select_streams", "v:0", "-show_entries",
+                      "stream=width,height:stream_tags=rotate:stream_side_data=rotation", "-of", "json", path], timeout=60)
+        s = json.loads(r.stdout.decode("utf-8", "replace"))["streams"][0]
+        w, h = int(s["width"]), int(s["height"])
+        rot = next((d["rotation"] for d in s.get("side_data_list") or [] if "rotation" in d), (s.get("tags") or {}).get("rotate", 0))
+        return (h, w) if round(abs(float(rot))) % 180 == 90 else (w, h)
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, IndexError, TypeError):
+        return 0, 0
+
+
+def dims_fill(entries: list[dict]):
+    """Bildgröße einmal pro Video merken (Hochkant-Videos für die „Clips“, 4K-Marke auf der Karte)."""
+    for e in entries:
+        if e.get("kind") != "video" or "w" in e or not os.path.exists(e["path"]):
+            continue
+        with THUMB_SEM:
+            w, h = media_dims(e["path"])
+        with LIB_LOCK:
+            e["w"], e["h"] = w, h
+        lib_save_soon()
 
 
 def thumbs_migrate():
@@ -3181,7 +3207,7 @@ def _entry(eid, write=False) -> dict:
 
 @app.get("/api/library")
 def library_list():
-    """scope: mine (Standard) · family (geteilte von allen) · all (nur Admin) · favs · coll:<id> (eigene Sammlung)"""
+    """scope: mine (Standard) · home (Startseite: eigene + geteilte) · family (geteilte von allen) · all (nur Admin) · favs · coll:<id> (eigene Sammlung)"""
     scope = request.args.get("scope", "mine")
     uid = me()["id"]
     with LIB_LOCK:
@@ -3193,6 +3219,8 @@ def library_list():
             items = [e for e in items if e["id"] in ids and _readable(e)]
         elif scope == "family":
             items = [e for e in items if e.get("shared")]
+        elif scope == "home":
+            items = [e for e in items if e.get("owner") == uid or e.get("shared")]
         elif scope == "all" and is_admin():
             owner = request.args.get("owner")
             items = [e for e in items if not owner or e.get("owner") == owner]
@@ -3204,7 +3232,8 @@ def library_list():
         return jsonify(items=[lib_public(e, roots) for e in items], stats=mine, user=user_public(u, private=True),
                        is_admin=is_admin(), usage=mine["size"], quota_gb=u.get("quota_gb", 0),
                        cleanup=u.get("cleanup"), cleanup_log=_my_log(20),
-                       pos={i: s for i, s in (u.get("pos") or {}).items() if i in LIB}, favs=[i for i in u.get("favs") or [] if i in LIB],
+                       pos={i: s for i, s in (u.get("pos") or {}).items() if i in LIB},
+                       pos_recent=[i for i in reversed(list(u.get("pos") or {})) if i in LIB], favs=[i for i in u.get("favs") or [] if i in LIB],
                        collections=[{**c, "items": [i for i in c["items"] if i in LIB]} for c in u.get("collections") or []],
                        family_count=sum(1 for e in alive if e.get("shared")))
 
@@ -4489,7 +4518,8 @@ def main():
     subs_load()
     threading.Thread(target=_subs_loop, daemon=True).start()
     threading.Thread(target=_janitor, daemon=True).start()
-    threading.Thread(target=lambda: [thumbs_migrate()] + [thumb_file(e) for e in list(LIB.values())], daemon=True).start()
+    threading.Thread(target=lambda: [thumbs_migrate()] + [thumb_file(e) for e in list(LIB.values())]
+                     + [dims_fill(list(LIB.values()))], daemon=True).start()
     JANITOR_WAKE.set()
     for _ in range(8):
         threading.Thread(target=_worker, daemon=True).start()

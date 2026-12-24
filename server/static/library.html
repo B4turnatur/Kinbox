@@ -46,16 +46,22 @@ header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, va
 .logo { width: 30px; height: 30px; border-radius: 20%; display: grid; place-items: center; background: url(/static/logo.svg) center / cover; }
 .names { display: flex; align-items: baseline; gap: 4px 10px; min-width: 0; }
 .stats { color: var(--muted); font-weight: 500; font-size: 13px; }
-.btn { background: var(--bg2); border: 1px solid var(--line); border-radius: min(10px, var(--round)); padding: 8px 13px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+.btn { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--round); padding: 8px 15px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
 .btn:hover { border-color: var(--accent); }
 a.btn { text-decoration: none; }
 .btn.primary { background: var(--grad); border: none; color: #fff; }
 .btn.danger { color: var(--err); }
 .tools { max-width: 1280px; margin: 0 auto; padding: 0 16px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.tools input[type=search] { flex: 1 1 200px; }
+.search { position: relative; flex: 1 1 200px; display: flex; }
+.search input { width: 100%; border-radius: var(--round); padding: 10px 48px 10px 16px; }
+.search button { position: absolute; right: 4px; top: 4px; bottom: 4px; width: 40px; display: grid; place-items: center; background: none; border: none; border-radius: var(--round); color: var(--muted); font-size: 16px; }
+.search button:hover, .search button[aria-expanded=true] { color: var(--text); background: var(--bg2); }
+.search #filterBtn.on { color: var(--accent2); background: var(--accent-bg); }
+.filters select { border-radius: var(--round); }
+.collrow { flex-basis: 100%; display: flex; gap: 8px; align-items: center; min-width: 0; }
+#selBtn { flex: none; margin-left: auto; padding: 6px 12px; font-size: 13px; }
 .filters { flex-basis: 100%; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); }
-#filterBtn.on { border-color: var(--accent); background: var(--accent-bg); }
-@media (max-width: 560px) { .tools input[type=search] { flex-basis: 100%; } #filterBtn, #selBtn { flex: 1; justify-content: center; } }
+@media (max-width: 560px) { .search { flex-basis: 100%; } }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { background: var(--bg2); border: 1px solid var(--line); border-radius: min(20px, var(--round)); padding: 6px 12px; font-size: 13px; }
 .chip.active { background: var(--accent-bg); border-color: var(--accent); }
@@ -121,7 +127,7 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .stage.idle .pctl { opacity: 0; transform: translateY(8px); pointer-events: none; }
 .pctl-row { display: flex; align-items: center; gap: 4px; }
 .pctl .grow { flex: 1; }
-.pc { all: unset; box-sizing: border-box; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; cursor: pointer; color: #fff; flex: none; transition: background .15s, transform .1s; }
+.pc { all: unset; box-sizing: border-box; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #fff; flex: none; transition: background .15s, transform .1s; }
 .pc:hover { background: rgba(255,255,255,.14); }
 .pc:active { transform: scale(.92); }
 .pc:focus-visible, .rng:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -273,14 +279,14 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .sethead { flex: none; position: relative; display: flex; align-items: center; justify-content: center; height: 54px; margin: 0 14px; border-bottom: 1px solid var(--line); }
 .sethead .brand { margin: 0; font-size: 17px; gap: 9px; }
 .sethead h2 { margin: 0; font-size: 16px; padding: 0 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.setbtn { position: absolute; left: -8px; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; border-radius: min(12px, var(--round)); font-size: 18px; color: var(--muted); }
+.setbtn { position: absolute; left: -8px; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; border-radius: min(50%, var(--round)); font-size: 18px; color: var(--muted); }
 .setbtn.end { left: auto; right: -8px; }
 .setbtn:hover { color: var(--text); background: var(--bg3); }
 .setme { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 14px 24px; margin: 0 14px; border-bottom: 1px solid var(--line); }
 .setme b { font-size: 21px; overflow-wrap: anywhere; text-align: center; }
 .av.xl { width: 128px; height: 128px; font-size: 66px; }
 .setmenu { display: flex; flex-direction: column; padding: 8px 14px 18px; }
-.setmenu button { display: flex; align-items: center; gap: 16px; min-height: 54px; padding: 6px 10px; background: none; border: none; border-radius: min(12px, var(--round)); font-size: 16px; font-weight: 600; text-align: left; }
+.setmenu button { display: flex; align-items: center; gap: 16px; min-height: 54px; padding: 6px 14px; background: none; border: none; border-radius: var(--round); font-size: 16px; font-weight: 600; text-align: left; }
 .setmenu button:hover, .setmenu button:active { background: var(--bg3); }
 .setmenu span { flex: 1; }
 .setmenu[inert] { opacity: .45; }
@@ -297,6 +303,9 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 /* App: Logo und Name kommen von der Mitte (dort stehen sie auf allen anderen Seiten, gleiche Größe und Höhe) und gleiten nach links,
    dabei kommt von rechts die Pille mit Dateien und Speicher herein. Ausgelöst von kbSlide(), Rückweg und Bewegungen: theme.css (.kbfrom). */
 .in-app header .bar { height: 54px; padding: 0 16px; flex-wrap: nowrap; }
+.in-app header .bar { position: relative; margin-bottom: 12px; }   /* Strich unter dem Namen wie auf allen anderen Seiten */
+.in-app header .bar::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 1px; background: var(--line); }
+.in-app header { border-bottom: none; }
 .in-app header .brand { flex: none; font-size: 17px; gap: 9px; }
 .in-app header .stats:empty { display: none; }
 .in-app header.slide .brand { animation: kbtoleft .75s cubic-bezier(.6, 0, .2, 1) .15s backwards; }
@@ -307,7 +316,7 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 @media (prefers-reduced-motion: reduce) { .in-app header.slide * { animation: none !important; } }
 .emojis[hidden] { display: none; }
 .emojis { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
-.emojis button { width: 40px; height: 40px; border-radius: min(10px, var(--round)); border: 1px solid var(--line); background: var(--bg3); font-size: 20px; }
+.emojis button { width: 40px; height: 40px; border-radius: min(50%, var(--round)); border: 1px solid var(--line); background: var(--bg3); font-size: 20px; }
 .emojis button.active { border-color: var(--accent); background: var(--accent-bg); }
 .picrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 /* Profilbild zuschneiden: was im Quadrat zu sehen ist, wird gespeichert; der Kreis zeigt die kleine runde Ansicht */
@@ -357,7 +366,7 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 [data-style=mono] #askDlg, [data-style=mono] #setDlg { border: 1px solid var(--line); }
 
 /* ---- Organisieren: Sammlungen, Favoriten, Mehrfachauswahl */
-.colls { flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.colls { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .colls .chip, .selbar .btn { flex: none; white-space: nowrap; }
 .colls .chip { display: inline-flex; gap: 5px; align-items: center; }
 .colls .chip em { font-style: normal; color: var(--muted); font-size: 11px; }
@@ -405,7 +414,7 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
 .pmarks { position: absolute; inset: 0; pointer-events: none; }
 .pmarks i { position: absolute; top: 5px; height: 8px; width: 3px; margin-left: -1.5px; border-radius: 1px; background: rgba(16,16,22,.9); }
 .pmarks .ab { position: absolute; top: 4px; height: 10px; min-width: 3px; border-radius: 3px; background: rgba(255,214,74,.5); box-shadow: 0 0 0 1px rgba(255,214,74,.9); }
-.ptime { cursor: pointer; border-radius: 6px; }
+.ptime { cursor: pointer; border-radius: 99px; }
 .ptime:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pchap { min-width: 0; font-size: 12.5px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ptip-ch { max-width: 220px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -441,7 +450,7 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
 .pmenu.sheet { left: 8px !important; right: 8px !important; bottom: 8px !important; width: auto; max-width: none; max-height: 72vh; transform-origin: 50% 100%; }
 @keyframes pmenu { from { opacity: 0; transform: translateY(8px) scale(.97); } }
 @media (prefers-reduced-motion: reduce) { .pmenu { animation: none; } }
-.mi { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 9px; cursor: pointer; }
+.mi { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 99px; cursor: pointer; }
 .mi:hover { background: rgba(255,255,255,.09); }
 .mi:focus-visible, .mchip:focus-visible, .msw:focus-visible, .mstep:focus-visible, .msearch:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .mi > .i { width: 19px; height: 19px; flex: none; opacity: .88; }
@@ -460,7 +469,7 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
   background: rgba(18,18,24,.96); border-bottom: 1px solid rgba(255,255,255,.1); }
 .mhead .mi { width: auto; flex: 1; min-height: 36px; padding: 6px 8px; }
 .mhead .mi .i { transform: none; }
-.mhead .mlink { all: unset; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.75); cursor: pointer; }
+.mhead .mlink { all: unset; padding: 6px 10px; border-radius: 99px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.75); cursor: pointer; }
 .mhead .mlink:hover, .mhead .mlink:focus-visible { background: rgba(255,255,255,.1); color: #fff; }
 .msec { padding: 10px 10px 4px; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.55); }
 .mrow { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 4px 10px; }
@@ -473,11 +482,11 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
 .mchip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .msw { all: unset; box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); cursor: pointer; }
 .msw[aria-pressed=true] { box-shadow: 0 0 0 2px rgba(18,18,24,1), 0 0 0 4px #fff; border-color: transparent; }
-.mstep { all: unset; width: 34px; height: 32px; display: grid; place-items: center; border-radius: 8px; font-size: 18px; cursor: pointer; background: rgba(255,255,255,.1); }
+.mstep { all: unset; width: 34px; height: 32px; display: grid; place-items: center; border-radius: 50%; font-size: 18px; cursor: pointer; background: rgba(255,255,255,.1); }
 .mstep:hover { background: rgba(255,255,255,.18); }
 .mnote { padding: 6px 10px 10px; font-size: 12.5px; line-height: 1.45; color: rgba(255,255,255,.66); }
 .mnote.err { color: #ffb4a8; }
-.msearch { all: unset; box-sizing: border-box; display: block; width: calc(100% - 20px); margin: 4px 10px 6px; padding: 8px 11px; border-radius: 8px; font-size: 13.5px; background: rgba(255,255,255,.1); }
+.msearch { all: unset; box-sizing: border-box; display: block; width: calc(100% - 20px); margin: 4px 10px 6px; padding: 8px 14px; border-radius: 99px; font-size: 13.5px; background: rgba(255,255,255,.1); }
 .msearch::placeholder { color: rgba(255,255,255,.5); }
 .mspin { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: -3px; margin-right: 6px; border-radius: 50%;
   border: 3px solid rgba(255,255,255,.25); border-top-color: var(--accent); animation: pspin .8s linear infinite; }
@@ -490,7 +499,7 @@ html, body { overflow-x: clip; }
 :focus-visible { outline-color: var(--accent); }
 .scopes { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
 .scopes button { flex: none; white-space: nowrap; }
-.at-home :is(#filterBtn, #filters, #selBtn, #colls, #grid) { display: none; }
+.at-home :is(.collrow, #grid) { display: none; }
 body:not(.at-home) :is(#hero, #home) { display: none; }
 .at-home main { padding-top: 0; }
 .at-home #jobs:not(:empty) { margin: 18px 0 0; }
@@ -593,7 +602,7 @@ html:has(#feedDlg[open]) { overflow: hidden; }
 .mini .minibar { --p: 0%; position: relative; display: flex; align-items: center; gap: 2px; padding: 9px 6px 7px 12px; }
 .minibar::before { content: ""; position: absolute; left: 0; top: 0; height: 3px; width: var(--p); background: var(--accent); }
 .minibar img { width: 42px; height: 42px; object-fit: cover; border-radius: min(8px, var(--round)); margin-right: 8px; }
-.minibar button { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: min(10px, var(--round)); cursor: pointer; }
+.minibar button { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: min(50%, var(--round)); cursor: pointer; }
 .minibar button:hover { background: var(--bg3); }
 .minibar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .minibar button:disabled { opacity: .35; cursor: default; }
@@ -646,13 +655,14 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   <div class="tools">
     <div class="scopes" id="scopes">
       <button data-s="home" class="active"><svg class="i"><use href="/static/icons.svg#home"/></svg> Start</button>
-      <button data-s="mine">Meine</button>
+      <button data-s="mine"><svg class="i"><use href="/static/icons.svg#user"/></svg> Meine</button>
       <button data-s="family"><svg class="i"><use href="/static/icons.svg#users"/></svg> Familie <b id="famCount" hidden></b></button>
     </div>
     <button class="btn" id="feedBtn" hidden><svg class="i"><use href="/static/icons.svg#clips"/></svg> Clips</button>
-    <input type="search" id="q" placeholder="Suchen …" aria-label="Suchen" title="Suchen (Taste /)">
-    <button class="btn" id="filterBtn" aria-expanded="false" aria-controls="filters"><svg class="i"><use href="/static/icons.svg#sliders"/></svg> Filter</button>
-    <button class="btn" id="selBtn"><svg class="i"><use href="/static/icons.svg#check"/></svg> Auswählen</button>
+    <div class="search">
+      <input type="search" id="q" placeholder="Suchen …" aria-label="Suchen" title="Suchen (Taste /)">
+      <button type="button" id="filterBtn" title="Filter" aria-label="Filter" aria-expanded="false" aria-controls="filters"><svg class="i"><use href="/static/icons.svg#sliders"/></svg></button>
+    </div>
     <div class="filters" id="filters" hidden>
       <div class="chips" id="kinds">
         <button class="chip active" data-k="">Alle</button><button class="chip" data-k="video">Video</button>
@@ -665,7 +675,10 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
       <button class="chip" id="scopeAll" aria-pressed="false" hidden><svg class="i"><use href="/static/icons.svg#users"/></svg> Alle Profile</button>
       <select id="ownerFilter" hidden aria-label="Person"><option value="">Alle Personen</option></select>
     </div>
-    <div class="chips colls" id="colls"></div>
+    <div class="collrow">
+      <div class="chips colls" id="colls"></div>
+      <button class="btn" id="selBtn"><svg class="i"><use href="/static/icons.svg#check"/></svg> Auswählen</button>
+    </div>
   </div>
 </header>
 <script>
@@ -1217,7 +1230,6 @@ async function load() {
     $("#usageBar").style.width = pct + "%";
     $("#usageBar").classList.toggle("full", pct >= 95);
   }
-  if (scope === "home") sel = null;   // Auswählen gibt es nur in den Rasteransichten
   $("#feedBtn").hidden = ![...known.values()].some(isClip); store.set("kinbox_clips", $("#feedBtn").hidden ? "" : "1");
   renderCleanupNotice();
   render();
@@ -1240,13 +1252,14 @@ document.addEventListener("click", (e) => { const a = e.target.closest("[data-op
 
 function render() {
   const q = $("#q").value.trim().toLowerCase(), site = $("#site").hidden ? "" : $("#site").value;
-  $("#filterBtn").classList.toggle("on", !!(kind || site || $("#sort").value !== "new" || scope === "all"));
   let list = items.filter((e) => (!kind || e.kind === kind) && (!site || e.extractor === site)
     && (!q || [e.title, e.name, e.uploader, e.folder, e.owner_name, e.extractor, ...(e.tags || []), e.desc].filter(Boolean).join(" ").toLowerCase().includes(q)));
   const s = $("#sort").value;
   list.sort((a, b) => s === "old" ? a.added - b.added : s === "big" ? b.size - a.size : s === "long" ? (b.duration || 0) - (a.duration || 0)
     : s === "name" ? String(a.title).localeCompare(String(b.title)) : b.added - a.added);
-  const home = scope === "home" && !q;
+  const home = scope === "home" && !q && !kind && !site && !sorted;   // mit Suche oder Filter wird aus der Startseite eine Liste
+  if (home) sel = null;                                              // Auswählen gibt es nur in den Rasteransichten
+  $("#filterBtn").classList.toggle("on", !!(kind || site || (!home && $("#sort").value !== "new") || scope === "all"));
   document.body.classList.toggle("at-home", home);
   $("#empty").hidden = home ? items.length > 0 : list.length > 0;
   $("#empty").innerHTML = items.length ? "Nichts gefunden."
@@ -1299,8 +1312,9 @@ const favMark = `<span class="favmark" title="Favorit">${ic("star-full")}</span>
 let searchT;
 $("#q").addEventListener("input", () => { clearTimeout(searchT); searchT = setTimeout(render, 150); });
 $("#filterBtn").addEventListener("click", () => { const f = $("#filters"); f.hidden = !f.hidden; $("#filterBtn").setAttribute("aria-expanded", !f.hidden); });
+let sorted = false;   // Sortierung gerade geändert (die gemerkte allein macht aus der Startseite keine Liste)
 $("#sort").value = store.get("kinbox_sort") || "new";
-$("#sort").addEventListener("change", () => { store.set("kinbox_sort", $("#sort").value); render(); });
+$("#sort").addEventListener("change", () => { store.set("kinbox_sort", $("#sort").value); sorted = true; render(); });
 $("#site").addEventListener("change", render);
 $("#kinds").addEventListener("click", (e) => {
   const b = e.target.closest(".chip"); if (!b) return;
@@ -1314,7 +1328,8 @@ $("#scopes").addEventListener("click", async (e) => {
 });
 $("#scopeAll").addEventListener("click", () => goScope(scope === "all" ? "mine" : "all"));   // nur Admin
 async function goScope(to, k = "") {
-  scope = to; kind = k; $("#q").value = "";
+  scope = to; kind = k; $("#q").value = ""; sorted = false;
+  if (to === "home") { $("#site").value = ""; $("#filters").hidden = true; $("#filterBtn").setAttribute("aria-expanded", false); }
   $$("#kinds .chip").forEach((c) => c.classList.toggle("active", c.dataset.k === kind));
   if (scope === "all" && $("#ownerFilter").options.length < 2) {
     try { const us = await api("/api/users"); $("#ownerFilter").innerHTML = `<option value="">Alle Personen</option>` + us.map((u) => `<option value="${esc(u.id)}">${esc(u.avatar + " " + u.name)}</option>`).join(""); } catch {}

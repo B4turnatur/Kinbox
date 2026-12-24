@@ -434,7 +434,7 @@ function buildQualities() {
   const qs = info?.qualities?.length ? info.qualities : [2160, 1440, 1080, 720, 480, 360].map((h) => ({ height: h }));
   const best = qs[0];
   const btn = (val, label, sub, tag) =>
-    `<button data-value="${val}"><b>${label}${tag ? `<span class="tag">${tag}</span>` : ""}</b><small>${sub || "&nbsp;"}</small></button>`;
+    `<button data-value="${val}"><b>${label}${tag ? `<span class="tag">${tag}</span>` : ""}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
   let html = btn("best", "Beste", best?.size ? "~" + fmtBytes(best.size) : info?.qualities?.length ? qualityLabel(best.height) : "automatisch");
   for (const q of qs.slice(0, 8)) {
     html += btn(q.height, qualityLabel(q.height), q.size ? "~" + fmtBytes(q.size) : "", q.fps > 30 ? q.fps : "");

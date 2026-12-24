@@ -7,7 +7,7 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus **3.28.2** (Erweiterung 3.12.2, noch nicht veröffentlicht): kein blauer Schleier beim Antippen; Mediathek in der App mit neuem Kopf (Logo gleitet nach links und beim Verlassen zurück zur Mitte, Pille mit Dateien/Speicher statt „＋ Link“); Filter Start/Meine/Familie als Pille, „Clips“ daneben, „Alle Profile“ (Admin) im Filter-Menü.
+- Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus **3.28.2** (Erweiterung 3.12.2, noch nicht veröffentlicht): kein blauer Schleier beim Antippen; Mediathek in der App mit neuem Kopf (Logo gleitet nach links und beim Verlassen zurück zur Mitte, Pille mit Dateien/Speicher statt „＋ Link“); Filter Start/Meine/Familie als Pille, „Clips“ daneben, „Alle Profile“ (Admin) im Filter-Menü. Alle Knöpfe, Such- und Linkfeld in Pillenform, Filter-Symbol in der Suchleiste (wirkt auch auf der Startseite).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -21,6 +21,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Entscheidungen & Gründe
 **Allgemein**
+- Knöpfe sind Pillen (`border-radius: var(--round)`), nur die Stile Clean/Papier/Terminal begrenzen die Rundung; Kacheln und Formularfelder bleiben eckiger.
 - Flask + Waitress statt FastAPI – weniger Abhängigkeiten, läuft auf Windows ohne Build. yt-dlp als Unterprozess statt Python-API – Abbrechen per `taskkill`, Updates ohne Code-Neustart.
 - Kein Build-Schritt für Mediathek und Erweiterung (reines HTML/CSS/JS).
 - Übersetzung per Wörterbuch DE→EN + MutationObserver (`i18n.js`) statt Schlüsseln überall – kleiner Umbau, Server-Fehlertexte werden mit übersetzt.
@@ -92,6 +93,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 3.28.2 Knöpfe überall als Pille, Suchleiste mit Filter-Symbol, Strich unter dem Kopf der Mediathek (App), Symbol bei „Meine“ – library.html, ui.css, popup.js, options.html, setup.html
 - 2026-12-24 – 3.28.2 Mediathek: Filter-Pille, „Clips“ daneben, „Alle Profile“ im Filter-Menü; Kopf in der App: Logo gleitet beim Kommen nach links, beim Gehen zur Mitte, Pille statt „＋ Link“ – library.html (`kbSlide()`), theme.css (`.kbfrom`), app.js, nav.js, i18n.js
 - 2026-12-24 – 3.28.2 blauer Antipp-Schleier und graue Scheibe in der App-Leiste entfernt (im Emulator vorher/nachher geprüft) – theme.css, server.py, NavBar.kt
 - 2026-12-24 – 3.28.1 PIN: Doppelklick-Fehler gefunden, Eingabe abgesichert, beim Festlegen lesbar, Test – library.html, tests/test_hardening.py
@@ -105,5 +107,4 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – Doku für Mitentwickler: CLAUDE.md, AGENTS.md, PROGRESS.md, CONTRIBUTING.md, branding/ ins Repo – README*.md, .gitignore
 - 2026-12-24 – 3.25.0 eigene Profilbilder mit Zuschneiden – server.py, library.html, i18n.js, extension/, tests/test_avatar.py
 - 2026-11-23 bis 12-22 – 3.24.0 Startseite, Clips, Mini-Player, Karten-Vorschau; 3.22.0 automatische Sammlungen nach Hashtags, 3.23.0 Player: eigene Untertitel, Zahnrad-Menü, Online-Untertitel
-- 2026-11-09 bis 11-19 – 3.16.0–3.21.5 Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, Selbstheilung, eigener Player, Zoom, Spul-Vorschau, Tempolimit, Formatwahl, zuverlässige Handy-Downloads
-- 2026-09-27 bis 11-01 – 1.0–3.15.0 Server, Erweiterung, Mediathek, Profile, Umbenennung zu Kinbox, exe, Docker, Android-App, Bearbeiten, Fotos, Sammlungen, Abos
+- 2026-09-27 bis 11-19 – 1.0–3.21.5 Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

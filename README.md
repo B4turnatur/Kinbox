@@ -215,7 +215,7 @@ Only works on the home Wi-Fi. You can switch straight back to YouTube & Co.: whi
 
 **Your own profile picture:** library → your profile (top right) → **Upload your own picture**. Kinbox crops and shrinks it automatically; drag, zoom or rotate it if you want a different part, then **Apply** → **Save**. JPG, PNG, WebP and everything else the browser can show. Admins can also set pictures for others under **Family → Image**.
 
-- *Mine* = your own files · *Family* = files others shared · *All profiles* = admins only, under "Filter"
+- *Mine* = your own files · *Family* = files others shared · *All profiles* = admins only, behind the filter icon in the search bar
 - Each person gets their own subfolder (`Downloads/Kinbox/<name>`); the admin keeps the main folder
 - **New token** invalidates a person's old links and access (app, extension), e.g. after losing a phone. Kinbox asks first and then shows the new token to enter on the other devices
 - **Privacy:** admins can see everyone's files under *All*. Let your family know.

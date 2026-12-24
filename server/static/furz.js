@@ -1,5 +1,7 @@
-// Kleiner Spaß: fünfmal schnell aufs Kinbox-Logo klicken. Das Geräusch entsteht im Browser (keine Datei) und klingt jedes Mal etwas anders.
-// Liegt identisch in extension/lib/furz.js (Erweiterung und App) und server/static/furz.js – beide gleich halten!
+// Kleiner Spaß: fünfmal schnell aufs Kinbox-Logo klicken. Dazu gehört furz.mp3 daneben:
+// Ausschnitt (1:46, gekürzt, lauter gestellt) aus „farts, pieruja“ von Yle Arkisto / Zache, CC BY 3.0
+// https://freesound.org/people/YleArkisto/sounds/425594/ · https://creativecommons.org/licenses/by/3.0/
+// Beide Dateien liegen identisch in extension/lib/ (Erweiterung und App) und server/static/ – gleich halten!
 (() => {
   const CLICKS = 5, WITHIN = 3000;                       // so viele Klicks in so vielen Millisekunden
   let times = [];
@@ -9,38 +11,24 @@
     if (!hit(e)) return void (times = []);
     const now = performance.now();
     times = [...times.filter((x) => now - x < WITHIN), now];
+    if (times.length === 2) load().catch(() => {});
     if (times.length >= CLICKS) { times = []; play(); }
   });
 
-  function play() {
+  // vor dem fünften Klick schon laden, damit es sofort losgeht
+  const file = new URL("furz.mp3", document.currentScript.src).href;
+  let sound;
+  const load = () => sound ??= fetch(file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch((e) => { sound = null; throw e; });
+
+  async function play() {
+    let ctx;
     try {
-      const ctx = new AudioContext(), src = ctx.createBufferSource(), soft = ctx.createBiquadFilter();
-      const data = kbFurz(ctx.sampleRate), buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
-      buf.copyToChannel(data, 0);
-      src.buffer = buf; soft.type = "lowpass"; soft.frequency.value = 1500;
-      src.connect(soft); soft.connect(ctx.destination);
+      ctx = new AudioContext();
+      const src = ctx.createBufferSource();
+      src.buffer = await ctx.decodeAudioData((await load()).slice(0));   // slice: decodeAudioData verbraucht die Daten
+      src.connect(ctx.destination);
       src.onended = () => ctx.close().catch(() => {});
       src.start();
-    } catch { /* ohne Ton */ }
+    } catch { ctx?.close().catch(() => {}); /* ohne Ton */ }
   }
-
-  /** Lauter kurze „Flatterer“ hintereinander, die tiefer werden und am Ende stottern */
-  globalThis.kbFurz = (rate, rnd = Math.random) => {
-    const len = .7 + rnd() * .6, base = 85 + rnd() * 40, out = new Float32Array(Math.round(len * rate));
-    let phase = 1, since = 0, power = 1, wobble = 1, peak = 0;
-    for (let i = 0; i < out.length; i++) {
-      const p = i / out.length;
-      phase += base * wobble * (1 + .18 * Math.sin(p * 9)) * (1 - .45 * p) / rate;
-      if (phase >= 1) {                                  // nächster Flatterer: jeder etwas anders laut und lang
-        phase -= 1; since = 0; wobble = .85 + rnd() * .3;
-        power = p > .72 && rnd() < .4 ? .08 : .65 + rnd() * .35;
-      }
-      const s = since++ / rate;
-      const flap = Math.exp(-s * 95) * (Math.sin(2 * Math.PI * 175 * s) + .55 * Math.sin(2 * Math.PI * 430 * s) + (rnd() - .5) * .7);
-      out[i] = flap * power * Math.min(1, p * len / .02) * Math.min(1, (1 - p) * 4);
-      peak = Math.max(peak, Math.abs(out[i]));
-    }
-    for (let i = 0; i < out.length; i++) out[i] *= .85 / peak;
-    return out;
-  };
 })();

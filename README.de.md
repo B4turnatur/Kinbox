@@ -314,4 +314,4 @@ Einrichten, Testen und Release: [CONTRIBUTING.md](CONTRIBUTING.md). Stand und n�
 
 ## Lizenz
 
-[MIT](LICENSE). Kinbox nutzt [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://github.com/mikf/gallery-dl), [ffmpeg](https://ffmpeg.org) und [deno](https://deno.com) – diese werden getrennt installiert und haben eigene Lizenzen. Der Schriftzug „Kinbox“ nutzt [Unbounded](https://github.com/googlefonts/unbounded) (SIL Open Font License 1.1).
+[MIT](LICENSE). Kinbox nutzt [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://github.com/mikf/gallery-dl), [ffmpeg](https://ffmpeg.org) und [deno](https://deno.com) – diese werden getrennt installiert und haben eigene Lizenzen. Der Schriftzug „Kinbox“ nutzt [Unbounded](https://github.com/googlefonts/unbounded) (SIL Open Font License 1.1). Das versteckte Geräusch (`furz.mp3`) ist ein gekürzter, lauter gestellter Ausschnitt aus [„farts, pieruja“](https://freesound.org/people/YleArkisto/sounds/425594/) von Yle Arkisto / Zache ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)).

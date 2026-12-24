@@ -100,6 +100,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - App-Leiste unten (`NavBar.kt`) ist nativ, nicht Teil der Seiten – bleibt beim Seitenwechsel stehen und ist auch unter Dialogen der Mediathek sichtbar, funktioniert auch mit älteren Servern. `assets/nav.js` läuft in jeder eigenen Seite und meldet Bereich, Vollbild, Auftragszahl und Farben. Erweiterungs-Popup am PC bewusst unverändert (Kopfzeile nur per CSS in `app.js` umgebaut).
 - Android-App = WebView mit der Erweiterungs-Oberfläche (eine Codebasis). Docker: Prozess beendet sich nach Update, `restart: unless-stopped` startet neu.
 - Löschen im Player ohne Nachfrage, dafür 6 s rückgängig: Die Seite blendet die Datei aus und schickt `DELETE` erst danach (oder beim Schließen der Seite). Mehrfachauswahl fragt weiter nach.
+- VERWORFEN: Furzgeräusch künstlich erzeugen oder aus einem YouTube-Video nehmen – gewünscht war ein echter Sound; der von YouTube ist nur für privaten Gebrauch frei, das Repo verteilt aber an alle.
 
 ## Wichtige Dateien
 - `CLAUDE.md` (Claude) / `AGENTS.md` (Codex) – Arbeitsregeln, inhaltlich gleich halten · `CONTRIBUTING.md` – Einrichten, Testen, Release
@@ -113,7 +114,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Testen
 Siehe `CONTRIBUTING.md`.
-- `extension/lib/furz.js` = `server/static/furz.js` – Spaß beim Logo, Geräusch per Web Audio
+- `furz.js` + `furz.mp3` (identisch in `extension/lib/` und `server/static/`) – Spaß beim Logo; Tonaufnahme CC BY 3.0, Quelle steht in beiden READMEs und muss bleiben
 
 ## Offene Probleme / Bugs
 - **Brave** hat die Ordnerauswahl (`showDirectoryPicker`) ab Werk abgeschaltet; seit 4.4.3 erklärt die Seite „Aktualisierung“ den Schalter (`brave://flags/#file-system-access-api`) und öffnet ihn. In leerem Brave-Testprofil geprüft, mit und ohne Schalter.

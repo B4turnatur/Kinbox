@@ -66,7 +66,7 @@ async function init() {
   checkServer();
   if ($("#url").value) loadInfo();
   else showMedia({ title: "Kein Video auf dieser Seite", sub: "Öffne ein Video oder füge oben einen Link ein." });
-  pollJobs();
+  if (params.get("view") === "queue") showView("queue"); else pollJobs();
 }
 
 // ------------------------------------------------------------------------

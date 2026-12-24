@@ -16,7 +16,8 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
-import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -44,6 +45,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.Toast
 import android.window.OnBackInvokedDispatcher
 import org.json.JSONArray
@@ -62,7 +64,14 @@ import kotlin.concurrent.thread
 // assets/app.js ersetzt die chrome.*-Schnittstellen; was Android selbst können muss, liegt hier in Bridge.
 class MainActivity : Activity() {
     private lateinit var web: WebView
-    private lateinit var root: FrameLayout
+    private lateinit var root: LinearLayout
+    private lateinit var nav: NavBar
+    private var page = ""                 // Pfad der Seite, die gerade lädt oder zu sehen ist
+    private var popupQuery = "window=1"   // zuletzt geteilter/eingetippter Link – bleibt beim Wechsel zwischen den Bereichen
+    private var wantProfile = false
+    private var covered = false           // Player oder Clips füllen die Seite → Leiste weg
+    private var typing = false            // Tastatur offen → Leiste weg
+    private var insets: WindowInsets? = null
     private val key = UUID.randomUUID().toString()   // nur unsere eigenen Seiten kennen ihn (nicht z. B. der YouTube-Player)
     private var full: View? = null
     private var fullCb: WebChromeClient.CustomViewCallback? = null
@@ -73,12 +82,20 @@ class MainActivity : Activity() {
         super.onCreate(state)
         Box.init(this)
         web = WebView(this)
-        root = FrameLayout(this).apply { addView(web) }
+        nav = NavBar(this) { go(it) }
+        root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(nav, LinearLayout.LayoutParams(-1, -2))
+        }
         setContentView(root)
-        if (Build.VERSION.SDK_INT >= 35) root.setOnApplyWindowInsetsListener { v, i ->   // Android 15+: Inhalt nicht unter Statusleiste/Tastatur
-            val s = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
-            v.setPadding(s.left, s.top, s.right, s.bottom)
-            WindowInsets.CONSUMED
+        window.isNavigationBarContrastEnforced = false   // sonst legt Android einen eigenen Streifen über den unteren Rand, der Hell/Dunkel nicht folgt
+        look(Box.look)
+        root.setOnApplyWindowInsetsListener { v, i ->
+            insets = i
+            if (Build.VERSION.SDK_INT >= 30) typing = i.isVisible(WindowInsets.Type.ime())
+            layout()
+            if (Build.VERSION.SDK_INT >= 35) WindowInsets.CONSUMED else v.onApplyWindowInsets(i)
         }
         with(web.settings) {
             javaScriptEnabled = true
@@ -99,6 +116,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         Box.poll()
+        who()
         // nicht beim Teilen aus anderen Apps – da will man laden und keine Frage zum Update sehen
         if (intent.action == Intent.ACTION_MAIN) Update.check(this, manual = false)
     }
@@ -151,10 +169,84 @@ class MainActivity : Activity() {
 
     private fun clip() = getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(this)?.toString() ?: ""
 
-    private fun load(page: String) {
+    private fun load(name: String) {
         val s = Box.server()
-        web.loadUrl(if (s.isEmpty()) "$SETUP_ORIGIN/kbapp/setup.html" else "$s/kbapp/$page")
+        show(if (s.isEmpty()) "$SETUP_ORIGIN/kbapp/setup.html" else "$s/kbapp/$name")
     }
+
+    private fun show(url: String) {
+        started(url)
+        web.loadUrl(url)
+    }
+
+    // ---- Leiste unten ----------------------------------------------------------
+
+    private fun go(tab: Tab) {
+        val here = when (tab) {
+            Tab.DOWNLOAD, Tab.QUEUE -> page == POPUP
+            Tab.SETTINGS -> page == OPTIONS
+            Tab.LIBRARY, Tab.PROFILE -> page == LIBRARY
+        }
+        wantProfile = tab == Tab.PROFILE && !here
+        when (tab) {
+            Tab.DOWNLOAD, Tab.QUEUE -> {
+                val view = tab.name.lowercase()
+                if (here) js("document.querySelector('.tab[data-view=$view]').click()")
+                else load("popup.html?$popupQuery" + if (tab == Tab.QUEUE) "&view=queue" else "")
+            }
+            Tab.SETTINGS -> if (here) js("scrollTo({ top: 0, behavior: 'smooth' })") else load("options.html")
+            Tab.LIBRARY -> if (here) js("window.kbNav?.home()") else show(Box.library())
+            Tab.PROFILE -> if (here) js("window.kbNav?.profile()") else show(Box.library())
+        }
+        nav.tab = tab
+    }
+
+    private fun js(code: String) = web.evaluateJavascript(code, null)
+
+    private fun started(url: String) {
+        val u = Uri.parse(url)
+        page = u.path ?: ""
+        covered = false
+        if (page == POPUP) popupQuery = (u.encodedQuery ?: "window=1").removeSuffix("&view=queue")
+        nav.tab = when (page) {
+            OPTIONS -> Tab.SETTINGS
+            LIBRARY -> if (wantProfile) Tab.PROFILE else Tab.LIBRARY
+            else -> if (url.endsWith("&view=queue")) Tab.QUEUE else Tab.DOWNLOAD
+        }
+        layout()
+    }
+
+    /** Seite steht: nav.js hineingeben, es meldet sich über Bridge.nav */
+    private fun inject() {
+        js("(${assets.open("nav.js").use { String(it.readBytes()) }})(\"$key\", $wantProfile)")
+        wantProfile = false
+        who()
+    }
+
+    private fun report(s: JSONObject) {
+        Look.parse(s.optString("look"))?.let { Box.look = it; look(it) }
+        val was = nav.tab
+        Tab.entries.find { it.name == s.optString("tab") }?.let { nav.tab = it }
+        if (!s.isNull("queue")) nav.queue = s.optInt("queue")
+        if (!s.isNull("url")) s.optString("url").let { link ->   // eingetippter Link; ein geteilter behält seinen Titel
+            if (link != (Uri.parse("?$popupQuery").getQueryParameter("url") ?: "")) popupQuery = "window=1" + if (link.isEmpty()) "" else "&url=${enc(link)}"
+        }
+        covered = s.optBoolean("full")
+        layout()
+        if (was == Tab.PROFILE && nav.tab != Tab.PROFILE) who()   // Bild oder Name evtl. geändert
+    }
+
+    /** Leiste zeigen oder verstecken und den Platz für Status-, Navigationsleiste und Tastatur verteilen */
+    private fun layout() {
+        val visible = !covered && !typing && Box.server().isNotEmpty() && page != SETUP
+        nav.visibility = if (visible) View.VISIBLE else View.GONE
+        if (Build.VERSION.SDK_INT < 35) return look(Box.look)
+        val i = insets?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime()) ?: return
+        nav.setPadding(0, 0, 0, i.bottom)   // Farbe der Leiste bis zum unteren Rand
+        root.setPadding(i.left, i.top, i.right, if (visible) 0 else i.bottom)
+    }
+
+    private fun who() = Box.who(nav.who) { w, ok -> runOnUiThread { if (!isDestroyed) { if (w != null) nav.who = w; nav.online = ok } } }
 
     /** Server + Token aus Einladungslink (…/library?token=…) oder kinbox://setup?server=…&token=… */
     private fun invite(text: String): Pair<String, String>? {
@@ -196,24 +288,19 @@ class MainActivity : Activity() {
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
-    // Status- und Navigationsleiste in der Hintergrundfarbe der Seite (hell/dunkel, eigenes Farbschema)
-    private fun bars() = web.evaluateJavascript("[document.body, document.documentElement].map((e) => e && getComputedStyle(e).backgroundColor)" +
-        ".find((c) => c && !/^rgba\\(.*, 0\\)$/.test(c) && c !== 'transparent') || ''") { bars(it) }
-
-    // Hell/Dunkel umgeschaltet: die Seite folgt von selbst (prefers-color-scheme), die Leisten hier nachziehen
-    override fun onConfigurationChanged(c: Configuration) {
-        super.onConfigurationChanged(c)
-        web.postDelayed({ bars() }, 300)
-    }
-
-    private fun bars(css: String) {
-        val (r, g, b) = Regex("\\d+").findAll(css).take(3).map { it.value.toInt() }.toList().takeIf { it.size == 3 } ?: return
-        val c = Color.rgb(r, g, b)
-        root.setBackgroundColor(c)
+    // Status- und Navigationsleiste in den Farben der Seite (hell/dunkel, eigenes Farbschema). Beim Umschalten von
+    // Hell/Dunkel folgt die Seite von selbst (prefers-color-scheme) und meldet die neuen Farben (nav.js).
+    private fun look(l: Look) {
+        nav.apply(l)
+        root.setBackgroundColor(l.page)
+        val bottom = if (nav.visibility == View.VISIBLE) l.bar else l.page
         @Suppress("DEPRECATION")
-        if (Build.VERSION.SDK_INT < 35) { window.statusBarColor = c; window.navigationBarColor = c }
-        val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-        if (Build.VERSION.SDK_INT >= 30) window.insetsController?.setSystemBarsAppearance(if (Color.luminance(c) > 0.5f) light else 0, light)
+        if (Build.VERSION.SDK_INT < 35) { window.statusBarColor = l.page; window.navigationBarColor = bottom }
+        if (Build.VERSION.SDK_INT < 30) return
+        val top = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+        val low = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.insetsController?.setSystemBarsAppearance((if (Color.luminance(l.page) > 0.5f) top else 0) or
+            (if (Color.luminance(bottom) > 0.5f) low else 0), top or low)
     }
 
     // ---- Für app.js ------------------------------------------------------------
@@ -232,6 +319,7 @@ class MainActivity : Activity() {
                 runOnUiThread { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: ActivityNotFoundException) { } }
         }
         @JavascriptInterface fun connect(k: String, text: String) { if (k == key) runOnUiThread { connectAsk(text) } }
+        @JavascriptInterface fun nav(k: String, json: String) { if (k == key) runOnUiThread { if (!isDestroyed) report(JSONObject(json)) } }
         @JavascriptInterface fun version(): String = Update.current(this@MainActivity)
         @JavascriptInterface fun update(k: String) { if (k == key) runOnUiThread { Update.check(this@MainActivity, manual = true) } }
         @JavascriptInterface fun paste(k: String) { if (k == key) runOnUiThread { connectAsk(clip()) } }
@@ -274,9 +362,11 @@ class MainActivity : Activity() {
             failed = r.url.toString()
         }
 
+        override fun onPageStarted(v: WebView, url: String, icon: Bitmap?) = started(url)
+
         override fun onPageFinished(v: WebView, url: String) {
-            if (url == failed) { failed = null; v.post { if (v.canGoBack()) v.goBack() }; return }
-            bars()
+            if (url == failed) { failed = null; wantProfile = false; who(); v.post { if (v.canGoBack()) v.goBack() }; return }
+            if (own(Uri.parse(url))) inject()   // nav.js bekommt den Schlüssel – nur auf eigenen Seiten
         }
     }
 
@@ -330,6 +420,10 @@ class MainActivity : Activity() {
         const val SETUP_ORIGIN = "http://kinbox.invalid"   // nur für die Einrichtungsseite, solange kein Server bekannt ist
         const val ACTION_PASTE = "io.github.b4turnatur.kinbox.PASTE"   // App-Verknüpfung „Link aus Zwischenablage“
         const val FILE_REQUEST = 2
+        const val POPUP = "/kbapp/popup.html"
+        const val OPTIONS = "/kbapp/options.html"
+        const val SETUP = "/kbapp/setup.html"
+        const val LIBRARY = "/library"
         val MIME = mapOf("html" to "text/html", "js" to "text/javascript", "css" to "text/css", "svg" to "image/svg+xml",
             "png" to "image/png", "json" to "application/json")
         fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
@@ -378,6 +472,36 @@ object Box {
         if (url("serverUrl2").isEmpty()) throw e
         away = !away
         f()
+    }
+
+    fun library() = "${server()}/library?token=${enc(token())}"
+
+    /** Zuletzt gesehene Farben, damit Leiste und Ränder beim Start nicht kurz falsch aufblitzen */
+    var look: Look
+        get() = Look.parse(prefs.getString("look", null) ?: "") ?: Look.DEFAULT
+        set(v) = prefs.edit().putString("look", v.toString()).apply()
+
+    /** Eigenes Profil (Bild, Emoji, Farbe) und ob der Server antwortet; ein unverändertes Bild wird nicht neu geladen */
+    fun who(old: Who?, done: (Who?, Boolean) -> Unit) {
+        if (server().isEmpty()) return
+        thread {
+            val w = runCatching {
+                reach {
+                    val c = connect("/api/me")
+                    if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
+                    val u = JSONObject(c.inputStream.bufferedReader().use { it.readText() }).getJSONObject("user")
+                    val id = u.getString("id")
+                    val pic = u.optString("pic")
+                    val image = when {
+                        pic.isEmpty() -> null
+                        old?.id == id && old.pic == pic && old.image != null -> old.image
+                        else -> runCatching { connect("/api/avatar/$id?v=${enc(pic)}").inputStream.use { BitmapFactory.decodeStream(it) } }.getOrNull()
+                    }
+                    Who(id, pic, u.optString("avatar"), runCatching { Color.parseColor(u.optString("color")) }.getOrDefault(Color.GRAY), image)
+                }
+            }
+            done(w.getOrNull(), w.isSuccess)
+        }
     }
 
     fun connect(path: String, timeout: Int = 8000) = (URL(server() + path).openConnection() as HttpURLConnection).apply {

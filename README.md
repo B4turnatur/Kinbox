@@ -199,6 +199,8 @@ Shortcuts: **Alt+Shift+D** popup · **Alt+Shift+Q** download the current page ·
 
 Only works on the home Wi-Fi. You can switch straight back to YouTube & Co.: while a download is running, Kinbox keeps a quiet notification ("Waiting for your download …") and saves the file to the phone as soon as it is ready. The app saves the file itself (with a progress bar in the notification); if Wi-Fi drops for a moment, it resumes where it stopped, and if saving really fails, the notification says why. Long-press the app icon → **From clipboard** to open a copied link in Kinbox.
 
+**Bar at the bottom:** Download · Queue (with the number of active jobs) · Library · Settings · Profile. The dot on your picture shows whether your Kinbox server is reachable (green) or not (red). The bar hides while you type, in the player and in Clips.
+
 **Updates (since 3.26.0):** once your Kinbox server has been updated, the app offers the matching new version when you open it – tap **Update** and confirm in Android (the first time, switch on "Allow from this source"). To check yourself: app settings → at the very bottom → **Check for update**. If you have an older app, install 3.26.0 manually once as described above.
 
 ## 👨‍👩‍👧 Family & profiles

@@ -70,7 +70,13 @@
   // Was es nur im Browser gibt (YouTube-Knöpfe, Tastenkürzel, Export als Datei), ausblenden
   document.documentElement.classList.add("kb-app");
   const css = document.createElement("style");
-  css.textContent = `label:has(#showYoutubeButton), label:has(#showSocialButtons), p:has(#shortcuts), #export { display: none !important; }`;
+  css.textContent = `label:has(#showYoutubeButton), label:has(#showSocialButtons), p:has(#shortcuts), #export { display: none !important; }
+    /* Startseite: Logo mittig; Bereiche, Name und Verbindungspunkt stehen in der Leiste unten (NavBar.kt) */
+    .kb-app .topbar .tabs, .kb-app .topbar .status { display: none; }
+    .kb-app .topbar { padding: 12px; border-bottom: none; background: var(--bg); position: relative; }
+    .kb-app .topbar::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 1px; background: var(--line); }
+    .kb-app .topbar .brand { justify-content: center; font-size: 17px; gap: 9px; }
+    .kb-app .topbar .logo { width: 28px; height: 28px; }`;
   document.head.appendChild(css);
 
   // Einstellungen: App-Version und „Nach Update suchen“ (Update.kt)

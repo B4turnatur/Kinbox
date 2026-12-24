@@ -154,7 +154,7 @@ python3 server/server.py
 
 Nur im WLAN zu Hause nutzbar. Du kannst gleich zurück zu YouTube & Co.: Solange ein Download läuft, zeigt Kinbox eine leise Benachrichtigung („Warte auf deinen Download …“) und speichert die Datei aufs Handy, sobald sie fertig ist. Die App speichert die Datei selbst (mit Fortschrittsbalken in der Benachrichtigung); reißt das WLAN kurz ab, geht es dort weiter, wo es stand, und klappt das Speichern wirklich nicht, steht der Grund in der Benachrichtigung. Lange aufs App-Symbol tippen → **Aus Zwischenablage** öffnet einen kopierten Link in Kinbox.
 
-**Download-Seite:** Link einfügen, **Video**, **Musik** oder **Klein** (für WhatsApp) antippen, herunterladen. Alles Weitere – Presets, GIF, Format, Zuschneiden, Kapitel, Untertitel … – steht unter **Mehr Optionen**. Hast du vorher einen Link kopiert, schlägt die App ihn vor. Deine Auswahl bleibt erhalten, solange App bzw. Browser offen sind.
+**Download-Seite:** Link einfügen, **Video**, **Musik** oder **Klein** (für WhatsApp) antippen, herunterladen. Mit dem **Stift** neben dem Titel gibst du der Datei vorher einen eigenen Namen. Alles Weitere – Presets, GIF, Format, Zuschneiden, Kapitel, Untertitel … – steht unter **Mehr Optionen**. Hast du vorher einen Link kopiert, schlägt die App ihn vor. Deine Auswahl bleibt erhalten, solange App bzw. Browser offen sind.
 
 **Leiste unten:** Download · Warteschlange (mit Zahl der laufenden Aufträge) · Mediathek · Profil. Unter **Profil** findest du alles zum Einstellen: Profil bearbeiten, Design, Aufräumen, Abos, Familie, Server-Einstellungen und „App & Verbindung“ (Server-Adresse, Token, Benachrichtigungen, Presets, Startanimation, App-Update). Der Punkt am Profilbild zeigt, ob dein Kinbox-Server erreichbar ist (grün) oder nicht (rot). Beim Tippen, im Player und bei Clips verschwindet die Leiste.
 
@@ -236,7 +236,7 @@ Im Browser `http://<IP-des-Servers>:8765` öffnen (oder in der Erweiterung auf �
   - **Geschwindigkeit** 0,25–3× (Tasten S, < >), **Bild** Helligkeit/Kontrast/Sättigung, **Ton** verstärken bis 300 % und **Nachtmodus** (leise Stellen lauter, laute leiser), **Wiederholen**, **A–B-Wiederholung** (Taste B, auf der Zeitleiste markiert), **Schlaf-Timer** (15–90 min oder Ende des Videos, blendet sanft aus), **Standbild speichern** als PNG, **Tastenkürzel** (Taste ?).
   - Außerdem: Klick auf die Zeit zeigt die Restzeit, am Handy Doppeltipp links/rechts = 10 s zurück/vor (öfter tippen = weiter), Mausrad über dem Lautstärkeregler.
 - Tasten: Leertaste/K Pause · ←/→ 5 s · J/L 10 s · , . Einzelbild · 0–9 springen · ↑/↓ Lautstärke · **M** Ton · **S** Tempo · **C** Untertitel · **G**/**H** Untertitel-Verzögerung · **R** Wiederholen · **B** A–B · **I** Bild-in-Bild · **F** Vollbild · **Z** Zoom zurück · **N**/**P** nächstes/vorheriges · **?** Hilfe
-- **＋ Link**: Link einfügen, Art wählen, fertig (in der Android-App stattdessen unten auf „Download“)
+- **＋ Link**: Link einfügen, auf Wunsch einen Namen vergeben, Art wählen, fertig (in der Android-App stattdessen unten auf „Download“)
 - Am Handy: „Zum Startbildschirm hinzufügen" – dann wirkt sie wie eine App
 
 **Direkt aus „Teilen" am Handy:** Android → die Kinbox-App (siehe oben). iPhone → in der Mediathek unter „＋ Link" → „📱 Direkt aus der Teilen-Funktion" steht die Anleitung für die App „Kurzbefehle".

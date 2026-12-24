@@ -97,7 +97,7 @@
     "nach dem Laden aufs Gerät": "after downloading to a device", "Gespeichert. Automatisches Aufräumen ist aus.": "Saved. Automatic clean-up is off.",
     "Nichts zu löschen – alles innerhalb deiner Regeln.": "Nothing to delete – everything is within your rules.", "Aktualisiere … (kann dauern)": "Updating … (may take a while)",
     "Video → GIF": "Video → GIF", "Eingebaut ·": "Built-in ·", "Als Standard": "As default", "Neuer Name:": "New name:",
-    "Die Datei konnte nicht gelesen werden.": "The file could not be read.",
+    "Eigener Name": "Your own name", "wie das Original": "same as the original", "Die Datei konnte nicht gelesen werden.": "The file could not be read.",
 
     // ---- Hintergrund & Seiten-Buttons
     "Mit Kinbox herunterladen": "Download with Kinbox", "Standard-Einstellungen": "Default settings", "Mit Optionen…": "With options…",
@@ -325,7 +325,7 @@
   // Texte mit Platzhaltern – {0}, {1} … werden selbst wieder übersetzt (z. B. „heute“).
   const PAT = [
     ["{0} Videos hinzugefügt", "{0} videos added"], ["Läuft: {0} / {1}", "Running: {0} / {1}"], ["{0} Videos ohne Hashtags", "{0} videos without hashtags"],
-    ["Audio-Datei: {0}", "Audio file: {0}"], ["{0} ausgewählt", "{0} selected"], ["{0} gingen nicht", "{0} failed"],
+    ["Audio-Datei: {0}", "Audio file: {0}"], ["Datei konnte nicht gespeichert werden: {0}", "File could not be saved: {0}"], ["{0} ausgewählt", "{0} selected"], ["{0} gingen nicht", "{0} failed"],
     ["{0} Dateien wirklich löschen?", "Really delete {0} files?"], ["Sammlung „{0}“ löschen? Die Dateien bleiben erhalten.", "Delete collection \"{0}\"? The files stay."],
     ["Aus „{0}“ entfernt", "Removed from \"{0}\""], ["In „{0}“ gelegt", "Added to \"{0}\""], ["Profilbild {0}", "Profile picture {0}"],
     ["{0} – Instagram-Profilbilder gehen nur mit Instagram-Cookies", "{0} – Instagram profile pictures only work with Instagram cookies"],

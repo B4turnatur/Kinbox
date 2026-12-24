@@ -28,7 +28,7 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "3.28.2"
+APP_VERSION = "3.29.0"
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno
@@ -207,17 +207,30 @@ def safe_subfolder(sub: str) -> str:
     return "/".join(cleaned[:8])
 
 
+NAME_MAX = 120                 # eigener Name: längster Dateiname ohne Endung
+NAME_LOCK = threading.Lock()
+CHAPTER_DIR = " - Kapitel"
+
+
 def safe_name(name: str, maxlen: int, fallback: str) -> str:
     """Ein Datei-/Ordnername ohne Pfadzeichen; „CON“, „NUL“ … wären unter Windows Geräte statt Dateien."""
     n = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", name)[:maxlen].strip(" .") or fallback
     return "_" + n if WIN_RESERVED.match(n) else n
 
 
+def custom_name(opts: dict) -> str:
+    """Vom Nutzer vor dem Laden vergebener Name („name“) – nur bei einem einzelnen Beitrag, nicht bei Playlists."""
+    n = opts.get("name")
+    if not isinstance(n, str) or opts.get("playlist", "single") != "single":
+        return ""
+    return " ".join(re.sub(r"[\x00-\x1f\x7f]", " ", n).split())[:NAME_MAX].strip()
+
+
 def build_args(opts: dict, job_dir: Path, temp_dir: Path | None = None, archive_dir: Path | None = None) -> list[str]:
     """Prüft alle Optionen (Whitelist) und übersetzt sie – falsche Typen aus dem JSON werden zu OptionError."""
     if not isinstance(opts, dict):
         raise OptionError("Ungültige Optionen")
-    for k in ("url", "title", "thumbnail", "subfolder", "filenameTemplate", "playlistItems", "rateLimit"):
+    for k in ("url", "title", "name", "thumbnail", "subfolder", "filenameTemplate", "playlistItems", "rateLimit"):
         if opts.get(k) is not None and not isinstance(opts[k], str):
             raise OptionError(f"Ungültiger Wert für {k}")
     try:
@@ -286,6 +299,12 @@ def _build_args(opts: dict, job_dir: Path, temp_dir: Path | None, archive_dir: P
             or re.search(r"%[A-Za-z_][\w()]*%", re.sub(r"%\([^)]*\)", "", tpl)):
         raise OptionError("Dateinamen-Vorlage darf keine absoluten Pfade oder '..' enthalten")
     a += ["-o", tpl]
+    # Eigener Name: hier nur in die Titel-Angaben der Datei; den Dateinamen setzt place_named(), wenn alles fertig ist
+    # (als Teil der Vorlage würden %, $ und ~ ausgewertet und Vorhandenes überschrieben)
+    name = custom_name(opts)
+    if name:
+        a += ["--replace-in-metadata", "title", r"(?s)\A.*\Z", name.replace("\\", "\\\\"),
+              "--parse-metadata", "%(title)s:%(meta_title)s"]
 
     # ---- Modus -------------------------------------------------------------
     if mode == "audio":
@@ -354,7 +373,7 @@ def _build_args(opts: dict, job_dir: Path, temp_dir: Path | None, archive_dir: P
             a += ["--download-sections", rx]
         if opts.get("splitChapters"):
             a += ["--split-chapters", "-o",
-                  "chapter:%(title)s - Kapitel/%(section_number)02d - %(section_title)s.%(ext)s"]
+                  f"chapter:%(title)s{CHAPTER_DIR}/%(section_number)02d - %(section_title)s.%(ext)s"]
 
         # ---- Untertitel ----------------------------------------------------
         subs = opts.get("subs") or {}
@@ -395,7 +414,7 @@ def _build_args(opts: dict, job_dir: Path, temp_dir: Path | None, archive_dir: P
         if music:
             a += [
                 "--parse-metadata", "%(artist,creator,uploader,channel|)s:(?P<meta_artist>.+)",
-                "--parse-metadata", "%(track,title)s:%(meta_title)s",
+                "--parse-metadata", ("%(title)s" if name else "%(track,title)s") + ":%(meta_title)s",
                 "--parse-metadata", "title:(?P<meta_artist>.+?)\\s+[-–—]\\s+(?P<meta_title>.+)",
                 "--replace-in-metadata", "meta_artist", r"\s*-\s*Topic$", "",
                 "--replace-in-metadata", "meta_title",
@@ -556,7 +575,7 @@ class Job:
         self.owner = owner
         self.url = options.get("url", "")
         self.options = options
-        self.title = options.get("title") or self.url
+        self.title = custom_name(options) or options.get("title") or self.url
         self.thumbnail = options.get("thumbnail") or ""
         self.subfolder = safe_subfolder(options.get("subfolder", ""))
         self.when = options.get("when", "now")
@@ -849,7 +868,7 @@ def _read_ytdlp(job: Job, sound: dict | None, spot_photos: bool = False) -> tupl
                 if sound:       # in der Mediathek als Song zeigen, nicht als das Video, aus dem die Tonspur stammt
                     meta.update(title=meta.pop("track", None) or meta.get("title"), webpage_url=job.url,
                                 uploader=sound["artist"] or meta.get("uploader"), thumbnail=sound["cover"] or meta.get("thumbnail"))
-                    job.title = meta["title"] or job.title
+                    job.title = custom_name(job.options) or meta["title"] or job.title
                 meta.pop("track", None)
                 # --print macht yt-dlp still – gewähltes Format selbst ins Log schreiben (z. B. „Format: 401+140 · 3840x2160“)
                 fid, res = meta.pop("format_id", None), meta.pop("resolution", None)
@@ -923,7 +942,11 @@ def _run_job(job: Job):
         conv_type = (job.options.get("convert") or {}).get("type", "none")
         # GIF/Verkleinern/Bild landen erst im eigenen Arbeitsordner, damit sich Aufträge nicht in die Quere kommen
         # (Bild: das Ergebnis wird dort gesucht – im Zielordner könnten Bilder anderer Aufträge liegen)
-        work_dir = temp_dir / "out" if conv_type in ("gif", "small") or thumb_mode else job_dir
+        # Eigener Name: alles entsteht in einem eigenen Ordner und wird am Ende umbenannt ins Ziel verschoben
+        name = custom_name(job.options)
+        out_dir = temp_dir / "named" if name else job_dir
+        out_dir.mkdir(parents=True, exist_ok=True)
+        work_dir = temp_dir / "out" if conv_type in ("gif", "small") or thumb_mode else out_dir
         args = cookie_args(temp_dir, job.url, owner) + build_args(opts, work_dir, temp_dir, archive_dir=root)
     except OptionError as e:
         job.status, job.error, job.stage = "error", str(e), "Fehler"
@@ -971,7 +994,7 @@ def _run_job(job: Job):
         job.log.append("--- Foto-Beitrag erkannt ---")
         return run_photos(job, job_dir, url=job.slideshow)
     if thumb_mode:
-        job.files = _collect_out(work_dir, job_dir, (".jpg", ".jpeg", ".png", ".webp"))
+        job.files = _collect_out(work_dir, out_dir, (".jpg", ".jpeg", ".png", ".webp"))
         for f in job.files:
             job.file_meta[f] = dict(job.meta)
         if rc == 0 and not job.files:
@@ -996,12 +1019,18 @@ def _run_job(job: Job):
     conv = (job.options.get("convert") or {}).get("type", "none")
     if conv in ("gif", "small"):
         try:
-            convert_job_files(job, conv, job_dir)
+            convert_job_files(job, conv, out_dir)
         except OptionError as e:
             if job.cancel_requested:
                 _cancelled(job, job_dir)
             else:
                 job.status, job.stage, job.error = "error", "Fehler", str(e)
+            return
+    if name:
+        try:
+            place_named(job, out_dir, job_dir, name)
+        except OSError as e:
+            job.status, job.stage, job.error = "error", "Fehler", f"Datei konnte nicht gespeichert werden: {e}"
             return
     job.status, job.stage, job.percent = "finished", "Fertig", 100.0
     for f in job.files:
@@ -1011,6 +1040,43 @@ def _run_job(job: Job):
         job.status, job.error = "error", audio_err
     elif rc != 0:
         job.error = f"Fertig, aber nicht alles hat geklappt ({n_err or 1}×): {explain(last_error) or f'Code {rc}'}"
+
+
+def place_named(job: Job, stage: Path, dest: Path, name: str):
+    """Fertige Dateien samt Untertiteln, Beschreibung und Kapitel-Ordner unter dem eigenen Namen ins Ziel verschieben.
+    Gibt es den Namen schon, wird durchnummeriert – nie etwas überschrieben. Unterordner (Kanal …) bleiben."""
+    key = lambda p: os.path.normcase(os.path.realpath(p))
+    order = [key(f) for f in job.files]
+    found = {key(p): p for p in sorted(stage.rglob("*")) if p.is_file()}
+    media = [found[k] for k in order if k in found]
+    if not media:
+        return
+    stem = min((p.stem for p in media), key=len)               # „Titel [id]“, daneben evtl. „Titel [id] (klein)“
+    same_ext = len({p.suffix.lower() for p in media}) < len(media)
+    base = safe_name(name, NAME_MAX, "Datei")
+
+    def target(p: Path, b: str) -> Path:
+        folder = p.relative_to(stage).parent
+        if folder.name.endswith(CHAPTER_DIR):
+            folder = folder.with_name(b + CHAPTER_DIR)
+        rest = p.name[len(stem):] if p.name.startswith(stem) else None
+        if p in media and not (same_ext and rest):
+            return dest / folder / (b + p.suffix)
+        return dest / folder / (p.name if rest is None else b + rest)
+
+    with NAME_LOCK:                                            # zwei Aufträge mit demselben Namen gleichzeitig
+        for i in range(1, 1000):
+            b = base if i == 1 else f"{base} ({i})"
+            plan = {k: target(p, b) for k, p in found.items()}
+            if not any(t.exists() for t in plan.values()):
+                break
+        for k, t in plan.items():
+            t.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(found[k]), unique_path(t))
+    metas = {key(f): m for f, m in job.file_meta.items()}
+    job.files = [str(plan[k]) for k in order if k in plan]
+    job.file_meta = {str(plan[k]): {**(metas.get(k) or job.meta), "title": name} for k in order if k in plan}
+    job.title = name
 
 
 def _collect_out(work: Path, job_dir: Path, exts) -> list[str]:
@@ -1288,9 +1354,10 @@ def run_photos(job: "Job", job_dir: Path, ytdlp_error: str = "", url: str = "", 
             metas.append(_photo_meta(json.loads(f.with_name(f.name + ".json").read_text(encoding="utf-8"))))
         except Exception:
             metas.append({"title": "", "uploader": ""})
-    title = next((m["title"] for m in metas if m["title"]), "") or (job.title if job.title != job.url else "") \
+    name = custom_name(job.options)
+    title = name or next((m["title"] for m in metas if m["title"]), "") or (job.title if job.title != job.url else "") \
         or next((m["uploader"] for m in metas if m["uploader"]), "") or "Foto"
-    base = safe_name(title, 60, "Foto")
+    base = safe_name(title, NAME_MAX if name else 60, "Foto")
     n = sum(kind_of(f.name) == "image" for f in media)
     album = job.id if n > 1 else ""     # mehrere Bilder: eigener Ordner + in der Mediathek als ein Album
     if album:
@@ -3151,6 +3218,8 @@ def add_via_get():
     opts = {**BASE_OPTIONS, **SERVER_PRESETS.get(preset, SERVER_PRESETS["best"]), "url": m.group(0).rstrip(").,;")}
     if request.args.get("when") == "night":
         opts["when"] = "night"
+    if request.args.get("name"):
+        opts["name"] = request.args["name"]
     try:
         check_quota(me())
         build_args(opts, download_root())

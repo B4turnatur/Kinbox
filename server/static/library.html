@@ -862,6 +862,7 @@ if (document.documentElement.classList.contains("in-app")) {
   <form class="form" id="addForm">
     <h2>Link herunterladen</h2>
     <label>Link <input id="addUrl" inputmode="url" placeholder="https://…" required></label>
+    <label>Name (optional) <input id="addName" maxlength="120" placeholder="wie das Original" autocomplete="off"></label>
     <label>Was?
       <select id="addPreset">
         <option value="best">Video – beste Qualität</option>
@@ -2971,7 +2972,8 @@ $("#addForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const p = new URLSearchParams({ url: $("#addUrl").value.trim(), preset: $("#addPreset").value });
   if ($("#addNight").checked) p.set("when", "night");
-  try { await api("/api/add?" + p); $("#addDlg").close(); $("#addUrl").value = ""; toast($("#addNight").checked ? "Wird nachts geladen" : "Wird heruntergeladen …"); pollJobs(); }
+  if ($("#addName").value.trim()) p.set("name", $("#addName").value.trim());
+  try { await api("/api/add?" + p); $("#addDlg").close(); $("#addUrl").value = $("#addName").value = ""; toast($("#addNight").checked ? "Wird nachts geladen" : "Wird heruntergeladen …"); pollJobs(); }
   catch (err) { toast(err.message, true); }
 });
 async function copy(input) {

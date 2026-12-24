@@ -7,7 +7,7 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus **3.28.2** (Erweiterung 3.12.2, noch nicht veröffentlicht): kein blauer Schleier beim Antippen; Mediathek in der App mit neuem Kopf (Logo gleitet nach links und beim Verlassen zurück zur Mitte, Pille mit Dateien/Speicher statt „＋ Link“); Filter Start/Meine/Familie als Pille, „Clips“ daneben, „Alle Profile“ (Admin) im Filter-Menü. Alle Knöpfe, Such- und Linkfeld in Pillenform, Filter-Symbol in der Suchleiste (wirkt auch auf der Startseite).
+- Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus **3.29.0** (Erweiterung 3.13.0, noch nicht veröffentlicht; enthält die 3.28.2-Einträge im Changelog): eigener Name vor dem Herunterladen (Stift neben dem Titel); kein blauer Schleier beim Antippen; Mediathek in der App mit neuem Kopf (Logo gleitet nach links und beim Verlassen zurück zur Mitte, Pille mit Dateien/Speicher statt „＋ Link“); Filter Start/Meine/Familie als Pille, „Clips“ daneben, „Alle Profile“ (Admin) im Filter-Menü. Alle Knöpfe, Such- und Linkfeld in Pillenform, Filter-Symbol in der Suchleiste (wirkt auch auf der Startseite).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -36,6 +36,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Übersprungen: `host_permissions <all_urls>` einschränken (zu riskant). Offen: Token steht in Mediathek-/Datei-URLs (bräuchte kurzlebige Links oder Cookie).
 
 **Download**
+- Eigener Name wird erst nach dem Laden gesetzt (`place_named()`, eigener Arbeitsordner). VERWORFEN: Name in die yt-dlp-Vorlage – `%`, `$`, `~` würden ausgewertet und Vorhandenes überschrieben.
 - `-S`: Auflösung vor Codec vor fps – eigene Felder stehen bei yt-dlp vor dem Standard; Codec vorn hätte H.264-360p über VP9-1080p gestellt.
 - Einzelvideos mit `--force-overwrites` – sonst überspringt yt-dlp still und die alte (schlechte) Datei bleibt.
 - TikTok: Standard = Originalton; reine Musikspur (`audio`) ausgefiltert, nur per `musicOnly`. Sounds über die öffentliche Einbettungsseite `/embed/music/<Nr>`.
@@ -93,14 +94,14 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 3.29.0 vor dem Herunterladen umbenennen (Option `name`): Stift auf der Download-Seite, Feld im Link-Fenster, `/api/add?name=` – server.py (`custom_name()`, `place_named()`), popup.*, library.html, tests/test_name.py
 - 2026-12-24 – 3.28.2 Knöpfe überall als Pille, Suchleiste mit Filter-Symbol, Strich unter dem Kopf der Mediathek (App), Symbol bei „Meine“ – library.html, ui.css, popup.js, options.html, setup.html
 - 2026-12-24 – 3.28.2 Mediathek: Filter-Pille, „Clips“ daneben, „Alle Profile“ im Filter-Menü; Kopf in der App: Logo gleitet beim Kommen nach links, beim Gehen zur Mitte, Pille statt „＋ Link“ – library.html (`kbSlide()`), theme.css (`.kbfrom`), app.js, nav.js, i18n.js
 - 2026-12-24 – 3.28.2 blauer Antipp-Schleier und graue Scheibe in der App-Leiste entfernt (im Emulator vorher/nachher geprüft) – theme.css, server.py, NavBar.kt
 - 2026-12-24 – 3.28.1 PIN: Doppelklick-Fehler gefunden, Eingabe abgesichert, beim Festlegen lesbar, Test – library.html, tests/test_hardening.py
 - 2026-12-24 – 3.28.0 Download-Seite mit drei Kacheln, Link-Vorschlag, gemerkte Auswahl, Warteschlange in Gruppen, Mediathek-Filter hinter einem Knopf, Server-Einstellungen in fünf Seiten – popup.*, ui.css, common.js, library.html, MainActivity.kt
 - 2026-12-24 – 3.28.0 Profil-Seite nach Skizze, Leiste mit vier Punkten, ein Design für alle Seiten, „Neuer Token“ mit Rückfrage, Emoji-Knopf, PIN über Handy-Tastatur, Startanimation, Hinweise auch über offenen Fenstern sichtbar, „NaNp“ behoben – library.html, intro.js, common.js, options/popup, app.js, nav.js, MainActivity.kt, NavBar.kt
-- 2026-12-24 – 3.27.1 Standardfarbe Blau statt Violett, auch Verläufe, Knöpfe auf YouTube & Co., Einrichtungsfenster – theme.css, theme.js, library.html, server.py, content/*, NavBar.kt
-- 2026-12-24 – 3.27.1 App-Name überall in Unbounded, Mediathek-Kopf und Profil-Auswahl zeigen jetzt „Kinbox“ – theme.css, popup/options/setup/library.html, i18n.js
+- 2026-12-24 – 3.27.1 Standardfarbe Blau statt Violett (auch Verläufe, YouTube-Knöpfe, Einrichtungsfenster), App-Name überall in Unbounded – theme.css, theme.js, library.html, server.py, content/*, NavBar.kt
 - 2026-12-24 – 3.27.0 Android-App: Logo mittig, Leiste unten mit Download/Warteschlange/Mediathek/Einstellungen/Profil – NavBar.kt, nav.js, MainActivity.kt, app.js, popup.js (`view=queue`)
 - 2026-12-24 – 3.26.0 Android-App aktualisiert sich über den Server – server.py (`android_check`, `_apk_get`), Update.kt, app.js, tests/test_android_update.py; wackeligen test_autocoll.py stabilisiert
 - 2026-12-24 – 3.25.1 neues Logo überall, Android mit adaptivem Symbol – logo.svg, icons.svg, theme.css, ui.css, library.html, setup.html, Icon-PNGs, android/res

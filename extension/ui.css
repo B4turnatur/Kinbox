@@ -62,6 +62,13 @@ input.invalid { border-color: var(--err); }
 .thumb .dur:empty { display: none; }
 .meta { min-width: 0; display: flex; flex-direction: column; gap: 3px; justify-content: center; }
 .meta .title { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.titlerow { display: flex; align-items: flex-start; gap: 4px; }
+.titlerow .title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.titlerow .icon-btn { margin: -5px -4px -5px 0; }
+#renameBtn.on { color: var(--accent2); }
+.renamerow { display: flex; align-items: center; gap: 2px; }
+.renamerow input { border-radius: var(--round); padding: 7px 12px; min-width: 0; }
+.renamerow .icon-btn { margin: 0 -4px 0 0; color: var(--accent2); }
 .sub { color: var(--muted); font-size: 12px; }
 .sub.err { color: var(--err); }
 .loading .thumb, .loading .title { animation: pulse 1.2s ease-in-out infinite; }

@@ -42,7 +42,10 @@
   <section class="media" id="media">
     <div class="thumb" id="thumb"><svg class="i"><use href="icons.svg#video"/></svg><span class="dur" id="duration"></span></div>
     <div class="meta">
-      <div class="title" id="title">—</div>
+      <div class="titlerow"><div class="title" id="title">—</div>
+        <button type="button" class="icon-btn" id="renameBtn" title="Umbenennen" aria-label="Umbenennen" hidden><svg class="i"><use href="icons.svg#pencil"/></svg></button></div>
+      <form class="renamerow" id="renameForm" hidden><input id="customName" maxlength="120" aria-label="Eigener Name" placeholder="Eigener Name" spellcheck="false" autocomplete="off" enterkeyhint="done">
+        <button class="icon-btn" title="Übernehmen" aria-label="Übernehmen"><svg class="i"><use href="icons.svg#check"/></svg></button></form>
       <div class="sub" id="uploader"></div>
       <div class="sub err" id="infoError" hidden></div>
     </div>

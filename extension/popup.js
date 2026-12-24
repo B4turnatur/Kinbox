@@ -158,6 +158,7 @@ function bindControls() {
   $("#night").addEventListener("change", () => { opts.when = $("#night").checked ? "night" : "now"; changed(); });
   $("#setupLink").addEventListener("click", (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); });
   $("#go").addEventListener("click", startDownload);
+  bindRename();
   $("#savePreset").addEventListener("click", savePresetDialog);
   for (const tb of $$(".tab")) tb.addEventListener("click", () => showView(tb.dataset.view));
 }
@@ -191,6 +192,7 @@ function render() {
 }
 
 function summaries() {
+  drawName();
   const on = (id, text, active) => { const e = $(id); e.textContent = text; e.classList.toggle("on", !!active); };
   const tr = trimRange();
   on("#trimSummary", tr ? `${fmtTime(tr.s)} – ${tr.e == null ? t("Ende") : fmtTime(tr.e)}${lenText(tr)}` : "ganzes Video", !!tr);
@@ -310,7 +312,8 @@ function showEmpty() {
 }
 
 function showMedia({ title, sub = "", thumb = "", duration = null, error = "", loading = false }) {
-  $("#title").textContent = title || "—";
+  realTitle = title;
+  nameHint = loading || error ? prefill.title || "" : title;
   $("#uploader").textContent = sub;
   $("#thumb").style.backgroundImage = thumb ? `url("${thumb.replace(/"/g, "%22")}")` : "";
   $("#thumb").classList.toggle("none", !thumb);
@@ -321,6 +324,39 @@ function showMedia({ title, sub = "", thumb = "", duration = null, error = "", l
   $("#media").classList.toggle("loading", loading);
   $("#media").classList.remove("empty");
   $("#reload").hidden = !$("#url").value; $("#paste").hidden = !inApp || !$("#reload").hidden;
+  drawName();
+}
+
+// ---- Eigener Name: vor dem Laden umbenennen (Stift neben dem Titel). Nur für einzelne Beiträge, nicht für Playlists.
+let customName = "", realTitle = "", nameHint = "";
+const nameStore = { get() { try { return JSON.parse(sessionStorage.kbName || "{}"); } catch { return {}; } }, set(v) { try { sessionStorage.kbName = JSON.stringify(v); } catch {} } };
+const canRename = () => /^https?:\/\//.test($("#url").value.trim()) && playlistMode === "single" && info?.type !== "playlist";
+function drawName() {
+  if (!canRename()) $("#renameForm").hidden = true;
+  const editing = !$("#renameForm").hidden, own = canRename() ? customName : "";
+  $(".titlerow").hidden = editing;
+  $("#title").textContent = own || realTitle || "—";
+  $("#renameBtn").hidden = !canRename();
+  $("#renameBtn").classList.toggle("on", !!own);
+}
+function editName() {
+  $("#customName").value = customName || nameHint;
+  $("#renameForm").hidden = false;
+  drawName();
+  $("#customName").focus(); $("#customName").select();
+}
+function commitName(keep = true) {     // leer oder unverändert = wieder der Name des Originals
+  if ($("#renameForm").hidden) return;
+  const v = $("#customName").value.trim().replace(/\s+/g, " ");
+  if (keep) { customName = v === nameHint ? "" : v; nameStore.set({ url: $("#url").value.trim(), name: customName }); }
+  $("#renameForm").hidden = true;
+  drawName();
+}
+function bindRename() {
+  $("#renameBtn").addEventListener("click", editName);
+  $("#renameForm").addEventListener("submit", (e) => { e.preventDefault(); commitName(); });
+  $("#customName").addEventListener("blur", () => commitName());
+  $("#customName").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); commitName(false); } });
 }
 
 // Hinweis je nach Link: TikTok-Sound → kommt als Audio · Profil (Instagram/TikTok) → Knopf fürs Profilbild
@@ -344,7 +380,7 @@ function showHint(d) {
 async function downloadAvatar() {
   try {
     const options = { ...structuredClone(opts), url: $("#url").value.trim(), mode: "thumbnail", playlist: "single",
-      convert: { type: "none" }, title: "", thumbnail: "" };
+      convert: { type: "none" }, title: customName, name: customName, thumbnail: "" };
     const res = await chrome.runtime.sendMessage({ type: "queue", options });
     if (!res?.ok) throw new Error(res?.error || "Unbekannter Fehler");
     toast("✓ Zur Warteschlange hinzugefügt");
@@ -363,7 +399,9 @@ function resetPerVideo() {
 
 let infoSeq = 0;
 async function loadInfo() {
-  const url = $("#url").value.trim();
+  const url = $("#url").value.trim(), was = nameStore.get();
+  customName = url && was.url === url ? was.name || "" : "";     // bleibt beim Seitenwechsel in der App erhalten
+  $("#renameForm").hidden = true;
   if (!url) { infoSeq++; resetPerVideo(); showAlready([]); showHint(null); updatePlaylistCard(); buildQualities(); buildChapters(); updateTrimUi(); render(); return showEmpty(); }
   if (!/^https?:\/\//.test(url)) {
     showMedia({ title: "Ungültiger Link", error: "Der Link muss mit http:// oder https:// beginnen." });
@@ -650,6 +688,7 @@ async function loadPlaylistInfo() {
 // ------------------------------------------------------------------------
 
 function buildPayload() {
+  commitName();
   const url = $("#url").value.trim();
   const p = structuredClone(opts);
   p.url = url;
@@ -657,6 +696,7 @@ function buildPayload() {
   else if (info?.type === "playlist") { p.title = info.title; p.thumbnail = info.thumbnail; }
   else { p.title = prefill.title || ""; p.thumbnail = prefill.thumbnail || ""; }
   p.playlist = playlistMode;
+  if (customName && canRename()) p.title = p.name = customName;
   if (playlistMode === "items") p.playlistItems = $("#playlistItems").value.trim();
   if (opts.mode !== "thumbnail") {
     const tr = trimRange();

@@ -7,16 +7,15 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **4.1.1** (Erweiterung 4.1.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.1.0: App merkt sich je Seite die Stelle, Name springt am Ende der Startanimation nicht mehr.
+- Version **4.2.0** (Erweiterung 4.2.0) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.1.1: drei Aufbauten der Webseite am PC (Seitenleiste = Standard, Kino, Legacy).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
-- Auf `main`, noch nicht veröffentlicht: **4.2.0** mit drei Aufbauten der Webseite am PC (Seitenleiste = Standard, Kino, Legacy).
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-0. **4.2.0 veröffentlichen**, wenn der Nutzer es ausdrücklich sagt (Tag `v4.2.0`); vorher Rückmeldung zur neuen Webseite abwarten.
-1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.1.1 selbst anbieten, sobald der Server auf 4.1.1 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
+0. **Rückmeldung zur neuen Webseite (4.2.0)** abwarten: Seitenleiste und Kino mit der echten Mediathek am PC (bisher nur Testdaten).
+1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.2.0 selbst anbieten, sobald der Server auf 4.2.0 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo und das alte Violett.
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Leiste unten, Profil-Seite, Download-Seite mit Link-Vorschlag, PIN-Tastatur und Startanimation (auch älteres Android), Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
 4. **Mit echten Seiten prüfen:** liefert yt-dlp bei YouTube/TikTok Hashtags (`tags`/`desc`)? Online-Untertitel bei YouTube? Knöpfe der Erweiterung auf echtem YouTube/TikTok/Instagram?

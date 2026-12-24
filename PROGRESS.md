@@ -7,7 +7,7 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus **3.28.2** (Erweiterung 3.12.2, noch nicht veröffentlicht): kein blauer Schleier beim Antippen; Mediathek in der App mit neuem Kopf (Logo gleitet nach links, Pille mit Dateien/Speicher statt „＋ Link“).
+- Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus **3.28.2** (Erweiterung 3.12.2, noch nicht veröffentlicht): kein blauer Schleier beim Antippen; Mediathek in der App mit neuem Kopf (Logo gleitet nach links und beim Verlassen zurück zur Mitte, Pille mit Dateien/Speicher statt „＋ Link“); Filter Start/Meine/Familie als Pille, „Clips“ daneben, „Alle Profile“ (Admin) im Filter-Menü.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -92,7 +92,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
-- 2026-12-24 – 3.28.2 Mediathek-Kopf in der App: Logo gleitet von jeder Seite aus nach links, Pille statt „＋ Link“ (Webseite unverändert) – library.html (`kbSlide()`), nav.js, i18n.js
+- 2026-12-24 – 3.28.2 Mediathek: Filter-Pille, „Clips“ daneben, „Alle Profile“ im Filter-Menü; Kopf in der App: Logo gleitet beim Kommen nach links, beim Gehen zur Mitte, Pille statt „＋ Link“ – library.html (`kbSlide()`), theme.css (`.kbfrom`), app.js, nav.js, i18n.js
 - 2026-12-24 – 3.28.2 blauer Antipp-Schleier und graue Scheibe in der App-Leiste entfernt (im Emulator vorher/nachher geprüft) – theme.css, server.py, NavBar.kt
 - 2026-12-24 – 3.28.1 PIN: Doppelklick-Fehler gefunden, Eingabe abgesichert, beim Festlegen lesbar, Test – library.html, tests/test_hardening.py
 - 2026-12-24 – 3.28.0 Download-Seite mit drei Kacheln, Link-Vorschlag, gemerkte Auswahl, Warteschlange in Gruppen, Mediathek-Filter hinter einem Knopf, Server-Einstellungen in fünf Seiten – popup.*, ui.css, common.js, library.html, MainActivity.kt

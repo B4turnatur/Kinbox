@@ -80,11 +80,24 @@
     .kb-app body:has(.apphead) { padding: 0 20px 30px; }
     /* Startseite: Logo mittig; Bereiche, Name und Verbindungspunkt stehen in der Leiste unten (NavBar.kt) */
     .kb-app .topbar .tabs, .kb-app .topbar .status { display: none; }
-    .kb-app .topbar { padding: 12px; border-bottom: none; background: var(--bg); position: relative; }
+    .kb-app .topbar { display: grid; place-items: center; height: 54px; padding: 0; border-bottom: none; background: var(--bg); position: relative; }
     .kb-app .topbar::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 1px; background: var(--line); }
-    .kb-app .topbar .brand { justify-content: center; font-size: 17px; gap: 9px; }
-    .kb-app .topbar .logo { width: 28px; height: 28px; }`;
+    .kb-app .topbar .brand { font-size: 17px; gap: 9px; }
+    .kb-app .topbar .logo { width: 30px; height: 30px; }`;
   document.head.appendChild(css);
+  document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "image", href: "/kbapp/logo.svg" }));   // sonst fehlt das Logo im ersten Bild
+
+  // Aus der Mediathek gekommen: Logo und Name gleiten von links in die Mitte, die Pille geht rechts hinaus (theme.css .kbfrom)
+  const pill = sessionStorage.getItem("kb_pill");
+  sessionStorage.removeItem("kb_pill");
+  if (pill !== null && !P.has("intro")) new MutationObserver((_, mo) => {
+    const head = document.querySelector(".topbar");
+    if (!head) return;
+    mo.disconnect();
+    head.style.setProperty("--kbpill", JSON.stringify(pill));
+    head.classList.add("kbfrom");
+    setTimeout(() => head.classList.remove("kbfrom"), 1500);
+  }).observe(document, { childList: true, subtree: true });
 
   // Startanimation: nur beim Öffnen der App (MainActivity hängt &intro=1 an), nicht beim Zurückblättern
   if (P.has("intro")) {

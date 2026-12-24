@@ -238,8 +238,11 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .usage .ub { flex: 0 1 220px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .usage .ub i { display: block; height: 100%; background: var(--accent); }
 .usage .ub i.full { background: var(--err); }
-.scopes { display: flex; gap: 4px; background: var(--bg3); border-radius: min(12px, var(--round)); padding: 3px; }
-.scopes button { background: none; border: none; padding: 7px 12px; border-radius: min(9px, var(--round)); color: var(--muted); font-weight: 600; font-size: 13px; }
+.scopes { display: flex; gap: 2px; background: var(--bg3); border-radius: var(--round); padding: 3px; }
+#feedBtn { border-radius: var(--round); align-self: stretch; font-size: 13px; }
+@media (max-width: 560px) { .scopes { flex: 1 1 0; } .scopes button { flex: 1 0 auto !important; } }
+@media (max-width: 380px) { .scopes button { padding: 7px 8px !important; } #feedBtn { padding: 7px 10px; } }
+.scopes button { background: none; border: none; padding: 7px 12px; border-radius: var(--round); color: var(--muted); font-weight: 600; font-size: 13px; }
 .scopes button.active { background: var(--bg2); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 .scopes b { background: var(--accent); color: #fff; border-radius: min(9px, var(--round)); padding: 0 6px; font-size: 11px; margin-left: 3px; }
 .thumb .owner { position: absolute; bottom: 6px; left: 6px; width: 26px; height: 26px; font-size: 14px; }
@@ -292,18 +295,15 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 }
 .in-app #whoBtn, .in-app #setClose, .in-app #addBtn { display: none; }   /* App: Profil und Download liegen in der Leiste unten */
 /* App: Logo und Name kommen von der Mitte (dort stehen sie auf allen anderen Seiten, gleiche Größe und Höhe) und gleiten nach links,
-   danach erscheint rechts die Pille mit Dateien und Speicher. Ausgelöst von kbSlide(). */
+   dabei kommt von rechts die Pille mit Dateien und Speicher herein. Ausgelöst von kbSlide(), Rückweg und Bewegungen: theme.css (.kbfrom). */
 .in-app header .bar { height: 54px; padding: 0 16px; flex-wrap: nowrap; }
 .in-app header .brand { flex: none; font-size: 17px; gap: 9px; }
-.in-app header .stats { background: var(--bg3); border: 1px solid var(--line); border-radius: var(--round); padding: 5px 12px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .in-app header .stats:empty { display: none; }
-.in-app header.slide .brand { animation: brandleft .75s cubic-bezier(.6, 0, .2, 1) .15s backwards; }
-.in-app header.slide .stats { animation: pillin .3s ease-out .7s backwards; }
-.in-app header { --mid: translateX(calc(min(50vw, 640px) - 16px - 50%)); }
-.in-app header.hold .brand { transform: var(--mid); }
+.in-app header.slide .brand { animation: kbtoleft .75s cubic-bezier(.6, 0, .2, 1) .15s backwards; }
+.in-app header.slide .stats { animation: kbpillin .5s cubic-bezier(.2, .6, .3, 1) .4s backwards; }
+.in-app header.hold .brand { transform: translateX(calc(min(50vw, 640px) - 16px - 50%)); }
+.sethead { --kbright: 2px; overflow: visible !important; }   /* Kopf des Profils hat 14px Rand */
 .in-app header.hold .stats { opacity: 0; }
-@keyframes brandleft { from { transform: var(--mid); } }
-@keyframes pillin { from { opacity: 0; transform: translateX(10px); } }
 @media (prefers-reduced-motion: reduce) { .in-app header.slide * { animation: none !important; } }
 .emojis[hidden] { display: none; }
 .emojis { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -615,7 +615,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
 @media (prefers-reduced-motion: reduce) { .hero-pic video, .fb, .row-h h2 .i, #playerDlg { transition: none; } .burst { animation: none; opacity: 1; } }
 </style>
 </head>
-<body>
+<body class="at-home">
 <!-- ============ Profil-Auswahl ============ -->
 <div id="picker" hidden>
   <div id="pickList">
@@ -646,11 +646,10 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   <div class="tools">
     <div class="scopes" id="scopes">
       <button data-s="home" class="active"><svg class="i"><use href="/static/icons.svg#home"/></svg> Start</button>
-      <button id="feedBtn" hidden><svg class="i"><use href="/static/icons.svg#clips"/></svg> Clips</button>
       <button data-s="mine">Meine</button>
       <button data-s="family"><svg class="i"><use href="/static/icons.svg#users"/></svg> Familie <b id="famCount" hidden></b></button>
-      <button data-s="all" id="scopeAll" hidden>Alle</button>
     </div>
+    <button class="btn" id="feedBtn" hidden><svg class="i"><use href="/static/icons.svg#clips"/></svg> Clips</button>
     <input type="search" id="q" placeholder="Suchen …" aria-label="Suchen" title="Suchen (Taste /)">
     <button class="btn" id="filterBtn" aria-expanded="false" aria-controls="filters"><svg class="i"><use href="/static/icons.svg#sliders"/></svg> Filter</button>
     <button class="btn" id="selBtn"><svg class="i"><use href="/static/icons.svg#check"/></svg> Auswählen</button>
@@ -663,17 +662,31 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
         <option value="new">Neueste</option><option value="old">Älteste</option><option value="big">Größte</option><option value="long">Längste</option><option value="name">Name</option>
       </select>
       <select id="site" aria-label="Seite" hidden></select>
+      <button class="chip" id="scopeAll" aria-pressed="false" hidden><svg class="i"><use href="/static/icons.svg#users"/></svg> Alle Profile</button>
       <select id="ownerFilter" hidden aria-label="Person"><option value="">Alle Personen</option></select>
     </div>
     <div class="chips colls" id="colls"></div>
   </div>
 </header>
 <script>
+try { document.getElementById("feedBtn").hidden = localStorage.getItem("kinbox_clips") !== "1"; } catch {}   // wie beim letzten Mal, sonst springt die Zeile nach dem Laden
 if (document.documentElement.classList.contains("in-app")) {
-  const head = document.querySelector("body > header");
-  head.querySelector(".bar").append(document.getElementById("stats"));   // als Pille nach rechts
+  const head = document.querySelector("body > header"), stats = document.getElementById("stats");
+  stats.classList.add("kbpill");
+  head.querySelector(".bar").append(stats);
+  // Text der Pille merken, solange die Mediathek offen liegt – die nächste Seite lässt sie damit wieder hinausgleiten (app.js)
+  window.kbPill = () => { try { head.classList.contains("hold") ? sessionStorage.removeItem("kb_pill") : sessionStorage.setItem("kb_pill", stats.textContent); } catch {} };
   // hold: Profil oder Profil-Auswahl liegt darüber, das Logo wartet in der Mitte
-  window.kbSlide = (hold) => { head.classList.remove("slide", "hold"); void head.offsetWidth; head.classList.add(hold ? "hold" : "slide"); };
+  window.kbSlide = (hold) => {
+    const prof = document.querySelector("#setDlg .sethead");
+    if (hold && prof && head.classList.contains("slide")) {   // von der offenen Mediathek ins Profil: dort gleitet es zurück zur Mitte
+      prof.style.setProperty("--kbpill", JSON.stringify(stats.textContent));
+      prof.classList.add("kbfrom");
+      setTimeout(() => prof.classList.remove("kbfrom"), 1000);
+    }
+    head.classList.remove("slide", "hold"); void head.offsetWidth; head.classList.add(hold ? "hold" : "slide");
+    kbPill();
+  };
   kbSlide(location.hash === "#profil" || !!history.state?.set);
 }
 </script>
@@ -1191,11 +1204,11 @@ async function load() {
   drawColls();
   $("#whoAv").outerHTML = avatar(me, "", "whoAv");
   $("#whoName").textContent = me.name;
-  $("#scopeAll").hidden = !isAdmin;
+  $("#scopeAll").hidden = !isAdmin; $("#scopeAll").classList.toggle("active", scope === "all"); $("#scopeAll").setAttribute("aria-pressed", scope === "all");
   $("#famCount").hidden = !data.family_count; $("#famCount").textContent = data.family_count;
   $$("#scopes button").forEach((b) => b.classList.toggle("active", b.dataset.s === scope));
   $("#ownerFilter").hidden = scope !== "all";
-  $("#stats").textContent = `${data.stats.count} Dateien · ${fmtBytes(data.stats.size) || "0 B"}`;
+  $("#stats").textContent = t(`${data.stats.count} Dateien · ${fmtBytes(data.stats.size) || "0 B"}`); window.kbPill?.();
   const q = +data.quota_gb;
   $("#usage").hidden = !q;
   if (q) {
@@ -1205,7 +1218,7 @@ async function load() {
     $("#usageBar").classList.toggle("full", pct >= 95);
   }
   if (scope === "home") sel = null;   // Auswählen gibt es nur in den Rasteransichten
-  $("#feedBtn").hidden = ![...known.values()].some(isClip);
+  $("#feedBtn").hidden = ![...known.values()].some(isClip); store.set("kinbox_clips", $("#feedBtn").hidden ? "" : "1");
   renderCleanupNotice();
   render();
   if ($("#albumDlg").open) openAlbum(albumId);
@@ -1217,15 +1230,17 @@ function renderCleanupNotice() {
   if (+c.max_age_days) parts.push(t(`nach ${c.max_age_days} Tagen`));
   if (+c.max_size_gb) parts.push(t(`ab ${c.max_size_gb} GB (älteste zuerst)`));
   const n = $("#cleanupNotice");
-  n.hidden = scope !== "mine";
+  n.hidden = scope !== "mine" && scope !== "all";
+  if (scope === "all") return void (n.innerHTML = `${ic("users")} <span>Du siehst die Dateien aller Profile, auch nicht geteilte.</span> <a href="#" data-mine>nur meine zeigen</a>`);
   n.innerHTML = parts.length ? `${ic("eraser")} <span>Deine Dateien werden automatisch gelöscht: <b>${esc(parts.join(" · "))}</b></span> <a href="#" data-open-settings="cleanup">ändern</a>`
     : `${ic("eraser")} <span>Automatisches Aufräumen ist <b>aus</b> – deine Dateien bleiben, bis du sie löschst.</span> <a href="#" data-open-settings="cleanup">einschalten</a>`;
 }
+$("#cleanupNotice").addEventListener("click", (e) => { if (e.target.closest("[data-mine]")) { e.preventDefault(); goScope("mine"); } });
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-open-settings]"); if (a) { e.preventDefault(); openSettings(a.dataset.openSettings); } });
 
 function render() {
   const q = $("#q").value.trim().toLowerCase(), site = $("#site").hidden ? "" : $("#site").value;
-  $("#filterBtn").classList.toggle("on", !!(kind || site || $("#sort").value !== "new" || (scope === "all" && $("#ownerFilter").value)));
+  $("#filterBtn").classList.toggle("on", !!(kind || site || $("#sort").value !== "new" || scope === "all"));
   let list = items.filter((e) => (!kind || e.kind === kind) && (!site || e.extractor === site)
     && (!q || [e.title, e.name, e.uploader, e.folder, e.owner_name, e.extractor, ...(e.tags || []), e.desc].filter(Boolean).join(" ").toLowerCase().includes(q)));
   const s = $("#sort").value;
@@ -1297,6 +1312,7 @@ $("#scopes").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-s]"); if (!b) return;
   goScope(b.dataset.s);
 });
+$("#scopeAll").addEventListener("click", () => goScope(scope === "all" ? "mine" : "all"));   // nur Admin
 async function goScope(to, k = "") {
   scope = to; kind = k; $("#q").value = "";
   $$("#kinds .chip").forEach((c) => c.classList.toggle("active", c.dataset.k === kind));

@@ -174,7 +174,7 @@ Jede Person hat ihren **eigenen Bereich**: eigener Ordner, eigene Mediathek, eig
 |---|---|
 | **Eigenes Profilbild** | Mediathek → dein Profil oben rechts → **Eigenes Bild hochladen**. Kinbox schneidet und verkleinert es automatisch; wer einen anderen Ausschnitt will, zieht, zoomt oder dreht das Bild, dann **Übernehmen** → **Speichern**. JPG, PNG, WebP und alles, was der Browser anzeigen kann. Für andere: Admin → **Familie → Bild**. |
 | **Profil-Auswahl** | Wie bei Netflix: „Wer schaut?" – mit optionaler PIN (4–8 Ziffern). Nach 8 falschen Versuchen 5 Minuten Pause. |
-| **Meine / Familie / Alle** | *Meine* = nur eigene Dateien. *Familie* = was andere mit „👨‍👩‍👧 Mit Familie teilen" freigegeben haben (ansehen & herunterladen, nicht löschen). *Alle* = nur für Admins, mit Filter nach Person. |
+| **Meine / Familie / Alle Profile** | *Meine* = nur eigene Dateien. *Familie* = was andere mit „👨‍👩‍👧 Mit Familie teilen" freigegeben haben (ansehen & herunterladen, nicht löschen). *Alle Profile* = nur für Admins, unter „Filter“, auch nach Person. |
 | **Eigene Ordner** | `Downloads\Kinbox\Mama\…`, `…\Lena\…` – der Admin behält den Hauptordner |
 | **Speicher-Kontingent** | Pro Person einstellbar (z. B. 20 GB). Ist es voll, startet kein neuer Download, bis etwas gelöscht wird. |
 | **Aufräumen pro Person** | Jede Person stellt selbst ein, ob und wann *ihre* Dateien gelöscht werden. |

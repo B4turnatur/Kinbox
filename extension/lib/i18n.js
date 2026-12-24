@@ -114,7 +114,7 @@
 
     // ---- Mediathek
     "Mediathek · Kinbox": "Library · Kinbox", "Wer schaut": "Who's watching", "PIN eingeben": "Enter PIN", "Anderes Profil": "Other profile",
-    "Profil & Einstellungen": "Profile & settings", "Familie": "Family", "Alle Personen": "Everyone", "Suchen": "Search", "Auf dieses Gerät": "To this device",
+    "Profil & Einstellungen": "Profile & settings", "Familie": "Family", "Alle Personen": "Everyone", "Alle Profile": "All profiles", "Du siehst die Dateien aller Profile, auch nicht geteilte.": "You are seeing the files of all profiles, including unshared ones.", "nur meine zeigen": "show only mine", "Suchen": "Search", "Auf dieses Gerät": "To this device",
     "Link herunterladen": "Download a link", "Was": "What", "Video – beste Qualität": "Video – best quality", "Video – 1080p (überall abspielbar)": "Video – 1080p (plays everywhere)",
     "Video – 720p klein": "Video – 720p small", "FLAC verlustfrei": "FLAC lossless", "Podcast (ohne Sponsoren)": "Podcast (no sponsors)",
     "Erst nachts laden": "Download at night", "Direkt aus der Teilen-Funktion am Handy": "Straight from your phone's share menu",

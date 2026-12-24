@@ -23,4 +23,14 @@
     <string name="save_failed">Could not save to phone</string>
     <string name="retrying">Connection lost – trying again …</string>
     <string name="paste_long">Download link from clipboard</string>
+    <string name="update_title">Update available</string>
+    <string name="update_text">Kinbox %1$s is ready on your server. You have %2$s.</string>
+    <string name="update_yes">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_loading">Loading update …</string>
+    <string name="update_none">The app is up to date ✓</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="update_wrong">The file does not match this app.</string>
+    <string name="update_done">App updated ✓</string>
+    <string name="update_done_text">Kinbox %1$s is installed. Tap to open.</string>
 </resources>

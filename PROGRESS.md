@@ -7,13 +7,13 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.25.0** (Erweiterung 3.11.6) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus Doku und neues Logo (3.25.1, noch nicht veröffentlicht).
+- Version **3.25.1** (Erweiterung 3.11.7) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus App-Updates über den Server (3.26.0, noch nicht veröffentlicht).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-1. **3.25.1 veröffentlichen** (neues Logo, Erweiterung 3.11.7) – Tag nur auf Wunsch des Projektinhabers. Android-App gebaut und Symbol im Emulator (Android 15) geprüft; echtes Handy noch offen.
+1. **3.26.0 veröffentlichen** (App-Updates über den Server, Erweiterung 3.11.8) – Tag nur auf ausdrücklichen Wunsch. Danach auf einem echten Handy prüfen: 3.26.0 von Hand installieren, das nächste Release muss die App selbst anbieten (bisher nur im Emulator, Android 15, mit Debug-Schlüssel).
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo.
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
 4. **Mit echten Seiten prüfen:** liefert yt-dlp bei YouTube/TikTok Hashtags (`tags`/`desc`)? Online-Untertitel bei YouTube? Knöpfe der Erweiterung auf echtem YouTube/TikTok/Instagram?
@@ -59,6 +59,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - waitress kann einen Port unter Windows doppelt binden – nach Update warten, bis der alte Prozess weg ist.
 - `.bat` haben CRLF: nur per Python/Editor ändern, nicht per msys-`sed -i`.
 - `APP_VERSION` muss dem Tag entsprechen – sonst bietet das Selbstupdate endlos dieselbe Version an.
+- App-Update: Server bietet immer die APK **seiner eigenen** Version an (`/api/android`), nicht die neueste – so passen App und Server zusammen. App prüft Paketname + Version, Android die Signatur. Installieren über PackageInstaller-Session; `CLEAR_TASK` nötig, sonst kommt nach einem Abbruch nur die alte Einstellungsseite nach vorn. Beim Teilen aus anderen Apps wird nicht gefragt.
 - Android-App = WebView mit der Erweiterungs-Oberfläche (eine Codebasis). Docker: Prozess beendet sich nach Update, `restart: unless-stopped` startet neu.
 
 ## Wichtige Dateien
@@ -67,7 +68,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - `server/static/library.html` – Mediathek, Player, Profil-Auswahl, Einstellungen
 - `extension/popup.js`, `background.js`, `options.js`, `content/social.js`, `content/youtube.js`, `lib/common.js`
 - Doppelte Dateien, müssen gleich sein (Test prüft es): `i18n.js`, `theme.css`, `icons.svg`, `logo.svg` in `extension/` und `server/static/`
-- `android/src/main/kotlin/…/MainActivity.kt` – Android-Hülle; `android/src/main/assets/app.js` – Ersatz für chrome.*
+- `android/src/main/kotlin/…/MainActivity.kt` – Android-Hülle; `Update.kt` – App-Update; `android/src/main/assets/app.js` – Ersatz für chrome.*
 - `docs/superpowers/` – Entwurf und Plan der automatischen Sammlungen · `branding/concepts/` – Logo-Entwürfe
 - Nicht im Repo (nur beim Inhaber): Signaturschlüssel der App (`android/signing/`), Quellen der Werbevideos (`launch-video/`)
 
@@ -81,7 +82,8 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
-- 2026-12-24 – 3.25.1 (unveröffentlicht) neues Logo überall, Android mit adaptivem Symbol – logo.svg, icons.svg, theme.css, ui.css, library.html, setup.html, Icon-PNGs, android/res
+- 2026-12-24 – 3.26.0 (unveröffentlicht) Android-App aktualisiert sich über den Server – server.py (`android_check`, `_apk_get`), Update.kt, app.js, tests/test_android_update.py; wackeligen test_autocoll.py stabilisiert
+- 2026-12-24 – 3.25.1 neues Logo überall, Android mit adaptivem Symbol – logo.svg, icons.svg, theme.css, ui.css, library.html, setup.html, Icon-PNGs, android/res
 - 2026-12-24 – Doku für Mitentwickler: CLAUDE.md, AGENTS.md, PROGRESS.md, CONTRIBUTING.md, branding/ ins Repo – README*.md, .gitignore
 - 2026-12-24 – 3.25.0 eigene Profilbilder mit Zuschneiden – server.py, library.html, i18n.js, extension/, tests/test_avatar.py
 - 2026-12-22 – 3.24.0 Startseite, Clips, Mini-Player, Karten-Vorschau – server.py, library.html, tests/test_home.py

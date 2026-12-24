@@ -154,6 +154,8 @@ python3 server/server.py
 
 Nur im WLAN zu Hause nutzbar. Du kannst gleich zurück zu YouTube & Co.: Solange ein Download läuft, zeigt Kinbox eine leise Benachrichtigung („Warte auf deinen Download …“) und speichert die Datei aufs Handy, sobald sie fertig ist. Die App speichert die Datei selbst (mit Fortschrittsbalken in der Benachrichtigung); reißt das WLAN kurz ab, geht es dort weiter, wo es stand, und klappt das Speichern wirklich nicht, steht der Grund in der Benachrichtigung. Lange aufs App-Symbol tippen → **Aus Zwischenablage** öffnet einen kopierten Link in Kinbox.
 
+**Updates (ab 3.26.0):** Sobald dein Kinbox-Server aktualisiert ist, bietet die App beim Öffnen die passende neue Version an – **Aktualisieren** tippen und in Android bestätigen (beim ersten Mal „Aus dieser Quelle zulassen“ einschalten). Selbst nachsehen: Einstellungen der App → ganz unten → **Nach Update suchen**. Wer eine ältere App hat, installiert 3.26.0 einmal wie oben von Hand.
+
 ## 👨‍👩‍👧 Familie & Profile
 
 <p align="center"><img src="docs/images/profiles-de.png" width="720" alt="Profilauswahl „Wer schaut?“"></p>

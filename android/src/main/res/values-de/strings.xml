@@ -22,4 +22,14 @@
     <string name="save_failed">Speichern aufs Handy fehlgeschlagen</string>
     <string name="retrying">Verbindung unterbrochen – neuer Versuch …</string>
     <string name="paste_long">Link aus der Zwischenablage laden</string>
+    <string name="update_title">Update verfügbar</string>
+    <string name="update_text">Kinbox %1$s liegt auf deinem Server bereit. Du hast %2$s.</string>
+    <string name="update_yes">Aktualisieren</string>
+    <string name="update_later">Später</string>
+    <string name="update_loading">Update wird geladen …</string>
+    <string name="update_none">Die App ist aktuell ✓</string>
+    <string name="update_failed">Update fehlgeschlagen: %1$s</string>
+    <string name="update_wrong">Die Datei passt nicht zu dieser App.</string>
+    <string name="update_done">App aktualisiert ✓</string>
+    <string name="update_done_text">Kinbox %1$s ist installiert. Tippen zum Öffnen.</string>
 </resources>

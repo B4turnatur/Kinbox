@@ -99,10 +99,13 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         Box.poll()
+        // nicht beim Teilen aus anderen Apps – da will man laden und keine Frage zum Update sehen
+        if (intent.action == Intent.ACTION_MAIN) Update.check(this, manual = false)
     }
 
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
+        intent = i
         open(i)
     }
 
@@ -229,6 +232,8 @@ class MainActivity : Activity() {
                 runOnUiThread { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: ActivityNotFoundException) { } }
         }
         @JavascriptInterface fun connect(k: String, text: String) { if (k == key) runOnUiThread { connectAsk(text) } }
+        @JavascriptInterface fun version(): String = Update.current(this@MainActivity)
+        @JavascriptInterface fun update(k: String) { if (k == key) runOnUiThread { Update.check(this@MainActivity, manual = true) } }
         @JavascriptInterface fun paste(k: String) { if (k == key) runOnUiThread { connectAsk(clip()) } }
     }
 
@@ -368,6 +373,23 @@ object Box {
 
     private fun token() = store().optString("token")
 
+    /** Anfrage an den Server; antwortet die eine Adresse nicht, mit der anderen noch einmal (Netz gewechselt) */
+    fun <T> reach(f: () -> T): T = try { f() } catch (e: Exception) {
+        if (url("serverUrl2").isEmpty()) throw e
+        away = !away
+        f()
+    }
+
+    fun connect(path: String, timeout: Int = 8000) = (URL(server() + path).openConnection() as HttpURLConnection).apply {
+        connectTimeout = 4000; readTimeout = timeout
+        setRequestProperty("X-Token", token())
+    }
+
+    /** Update-Hinweis: nach „Später“ erst wieder ab diesem Zeitpunkt von selbst fragen */
+    var updateLater: Long
+        get() = prefs.getLong("updateLater", 0)
+        set(v) = prefs.edit().putLong("updateLater", v).apply()
+
     // ---- Downloads aufs Handy, Benachrichtigungen ------------------------------
 
     // Die App lädt selbst (nicht mehr über Androids DownloadManager): Samsungs DownloadManager blieb mit
@@ -504,7 +526,7 @@ object Box {
 
     private fun toast(s: String) = Toast.makeText(app, s, Toast.LENGTH_LONG).show()
 
-    private fun notify(title: String, text: String) {
+    fun notify(title: String, text: String) {
         val nm = app.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("done", app.getString(R.string.channel), NotificationManager.IMPORTANCE_DEFAULT))
         val tap = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
@@ -558,11 +580,7 @@ object Box {
     /** true = es gibt noch verfolgte Aufträge, die gerade laden oder warten */
     private fun pollOnce(): Boolean {
         val before = synchronized(this) { tracked().keys().asSequence().toSet() }   // was während der Abfrage dazukommt, bleibt
-        val jobs = try { jobs() } catch (e: Exception) {
-            if (url("serverUrl2").isEmpty()) throw e
-            away = !away   // Netz gewechselt → andere Adresse
-            jobs()
-        }
+        val jobs = reach { jobs() }
         val notifyOn = store().optBoolean("notify", true)
         var active = false
         synchronized(this) {
@@ -600,9 +618,7 @@ object Box {
     }
 
     private fun jobs(): JSONArray {
-        val c = URL(server() + "/api/jobs").openConnection() as HttpURLConnection
-        c.connectTimeout = 4000; c.readTimeout = 8000
-        c.setRequestProperty("X-Token", token())
+        val c = connect("/api/jobs")
         if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
         return JSONArray(c.inputStream.bufferedReader().use { it.readText() })
     }

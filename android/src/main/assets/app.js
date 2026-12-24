@@ -72,4 +72,15 @@
   const css = document.createElement("style");
   css.textContent = `label:has(#showYoutubeButton), label:has(#showSocialButtons), p:has(#shortcuts), #export { display: none !important; }`;
   document.head.appendChild(css);
+
+  // Einstellungen: App-Version und „Nach Update suchen“ (Update.kt)
+  if (location.pathname === "/kbapp/options.html") document.addEventListener("DOMContentLoaded", () => {
+    const s = document.createElement("section");
+    s.className = "panel";
+    s.innerHTML = `<h2>Android-App</h2><p>Updates der App kommen von deinem Kinbox-Server.</p>
+      <div class="row"><span style="flex:1"><span>App-Version</span> <b id="appVer"></b></span><button class="btn" id="appUpd">Nach Update suchen</button></div>`;
+    s.querySelector("#appVer").textContent = A.version();
+    s.querySelector("#appUpd").onclick = () => A.update(K);
+    [...document.querySelectorAll("section.panel")].pop().after(s);
+  });
 })();

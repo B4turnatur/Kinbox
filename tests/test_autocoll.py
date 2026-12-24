@@ -100,10 +100,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
 
     # ---- Task 3: alte Einträge nachladen (yt-dlp nachgebaut)
     import json, subprocess
-    calls = []
+    calls, cmds = [], []
 
     def fake_run(cmd, timeout, **kw):
-        calls.append(cmd[-1])
+        if cmd[-1].startswith("https:"):   # nicht mitzählen: lib_add misst neue Dateien nebenbei mit ffprobe aus
+            calls.append(cmd[-1]); cmds.append(cmd)
         if cmd[-1] == "https://a.example/v":
             out = json.dumps({"tags": ["GTA"], "categories": None, "description": "Los Santos #stunt"}).encode()
             return subprocess.CompletedProcess(cmd, 0, out, b"")
@@ -146,9 +147,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
 
     # I2: nur Einzelvideos abfragen – mit -I 1; Sound-/Profil-Links, Bilder und Links mit verschiedenen Videos nicht
     server.LIB.clear(); server._PATH_INDEX.clear(); calls.clear()
-    cmds = []
-    real_fake = fake_run
-    server.run_tool = lambda cmd, timeout, **kw: (cmds.append(cmd), real_fake(cmd, timeout))[1]
+    cmds.clear()
     entry("snd", k["id"], url="https://www.tiktok.com/music/Original-Sound-7123456789012345678")
     entry("prof", k["id"], url="https://www.tiktok.com/@nasa")
     entry("ig", k["id"], url="https://www.instagram.com/nasa/")
@@ -167,7 +166,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     errs = {"https://r.example/1": "ERROR: HTTP Error 429: Too Many Requests"}
 
     def fake2(cmd, timeout, **kw):
-        calls.append(cmd[-1])
+        if cmd[-1].startswith("https:"):
+            calls.append(cmd[-1])
         return subprocess.CompletedProcess(cmd, 1, b"", errs.get(cmd[-1], "ERROR: Connection reset by peer").encode())
     server.run_tool = fake2
     entry("r1", k["id"], url="https://r.example/1"); entry("r2", k["id"], url="https://r.example/2")

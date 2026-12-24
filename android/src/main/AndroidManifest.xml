@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+    <!-- App-Updates vom eigenen Kinbox-Server (Update.kt); Android fragt vor jeder Installation -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Kinbox läuft im Heimnetz über http:// – daher Klartext erlaubt -->
     <application
         android:label="Kinbox"
@@ -37,6 +40,11 @@
                 <data android:scheme="kinbox" android:host="setup" />
             </intent-filter>
         </activity>
+        <receiver android:name=".UpdateReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <service android:name=".Watch" android:exported="false" android:foregroundServiceType="dataSync" />
     </application>
 </manifest>

@@ -5,6 +5,7 @@ server/jobs.json
 server/library.json
 server/thumbs/
 server/avatars/
+server/apk/
 server/*.tmp
 cookies*.txt
 *_cookies.txt

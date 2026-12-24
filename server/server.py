@@ -28,7 +28,7 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "3.25.1"
+APP_VERSION = "3.26.0"
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno
@@ -4319,6 +4319,74 @@ def app_update_run():
     save_jobs_soon()
     threading.Thread(target=_restart, daemon=True).start()  # Sperre bleibt bis zum Beenden gesetzt
     return jsonify(ok=True, version=rel["tag_name"].lstrip("v"))
+
+
+# ---- Android-App aktualisieren: die App fragt hier nach und lädt die APK von hier ----
+# Immer die Version, die zu diesem Server gehört (nicht „neueste“) – so passen App und Server zusammen.
+# Echtheit prüft Android selbst: Ein Update muss mit demselben Schlüssel signiert sein wie die installierte App.
+
+APK_URL = f"https://github.com/{REPO}/releases/download/v{APP_VERSION}/Kinbox.apk"
+_apk_lock = threading.Lock()
+_apk_seen = {"ok": False, "at": 0.0}      # gibt es die APK auf GitHub? Nein/kein Netz: nach 10 min neu fragen
+
+
+def _apk_file() -> Path:
+    return DATA_DIR / "apk" / f"Kinbox-{APP_VERSION}.apk"
+
+
+def _apk_available() -> bool:
+    if _apk_file().is_file():
+        return True
+    with _apk_lock:
+        if not _apk_seen["ok"] and time.time() - _apk_seen["at"] > 600:
+            try:
+                with _https(APK_URL, 10):
+                    _apk_seen["ok"] = True
+            except OSError:      # auch HTTP 404: Release ohne App oder Entwicklungsversion
+                pass
+            _apk_seen["at"] = time.time()
+        return _apk_seen["ok"]
+
+
+def _apk_get() -> Path:
+    """APK einmal von GitHub holen und behalten; Dateien älterer Versionen verschwinden."""
+    f = _apk_file()
+    with _apk_lock:
+        if not f.is_file():
+            f.parent.mkdir(parents=True, exist_ok=True)
+            tmp = f.with_suffix(".part")
+            with _https(APK_URL, 60) as r, open(tmp, "wb") as fh:
+                shutil.copyfileobj(r, fh)
+                want = int(r.headers.get("Content-Length") or 0)
+            if (want and tmp.stat().st_size != want) or tmp.read_bytes()[:4] != b"PK\x03\x04":
+                tmp.unlink(missing_ok=True)
+                raise OSError("Download unvollständig")
+            os.replace(tmp, f)
+            for old in f.parent.glob("Kinbox-*"):
+                if old != f:
+                    try:
+                        old.unlink()
+                    except OSError:      # wird gerade noch ausgeliefert → beim nächsten Mal
+                        pass
+    return f
+
+
+@app.get("/api/android")
+def android_check():
+    """?v=<Version der App> → gibt es für sie ein Update?"""
+    have = _vtuple(request.args.get("v") or "")
+    newer = len(have) == 3 and _vtuple(APP_VERSION) > have
+    return jsonify(version=APP_VERSION, available=newer and _apk_available())
+
+
+@app.get("/api/android/Kinbox.apk")
+def android_apk():
+    try:
+        f = _apk_get()
+    except OSError as e:
+        return err(f"App-Update nicht verfügbar: {e}", 502)
+    return send_file(f, mimetype="application/vnd.android.package-archive", as_attachment=True,
+                     download_name="Kinbox.apk", max_age=0)
 
 
 # --------------------------------------------------------------------------- #

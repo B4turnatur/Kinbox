@@ -204,6 +204,7 @@
     "Update hat zu lange gedauert": "The update took too long",
     "Unbekannte Adresse – Kinbox einmal mit Token (Erweiterung/App) über diese Adresse öffnen oder sie in settings.json unter allowed_hosts eintragen": "Unknown address – open Kinbox once with a token (extension/app) via this address or add it to allowed_hosts in settings.json",
     // ---- Android-App
+    "App-Version": "App version", "Nach Update suchen": "Check for update", "Updates der App kommen von deinem Kinbox-Server.": "App updates come from your Kinbox server.",
     "Aufs Handy": "To phone", "Willkommen bei Kinbox": "Welcome to Kinbox",
     "Verbinde die App einmal mit deiner Kinbox zu Hause – danach kannst du Videos aus jeder App über „Teilen“ laden.": "Connect the app to your Kinbox at home once – then you can download videos from any app via \"Share\".",
     "Lass dir einen Einladungslink schicken – der Admin erstellt ihn in der Mediathek unter ⚙ → Familie → Einladen.": "Ask for an invite link – the admin creates it in the library under ⚙ → Family → Invite.",

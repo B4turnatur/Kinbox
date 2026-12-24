@@ -203,10 +203,13 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .dlg-body .meta { color: var(--muted); font-size: 13px; margin-bottom: 12px; word-break: break-word; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 /* Player: vier runde Knöpfe, der Rest unter „Mehr“ */
-.quick { display: flex; justify-content: space-around; gap: 4px; max-width: 460px; margin: 4px auto 2px; }
+.quick { display: flex; justify-content: space-around; gap: 4px; max-width: 575px; margin: 4px auto 2px; }
 .quick > * { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: none; border: none; color: var(--text); font-size: 12px; font-weight: 600; text-align: center; text-decoration: none; }
 .quick .i { width: 52px; height: 52px; padding: 15px; border-radius: min(50%, var(--round)); background: var(--bg3); border: 1px solid var(--line); transition: background .15s, border-color .15s; }
 .quick > *:hover .i { border-color: var(--accent); }
+.quick > * > span, .toast:has(button) { white-space: nowrap; }
+.quick > .danger .i { color: var(--err); }
+.quick > .danger:hover .i { border-color: var(--err); }
 .quick > .main .i { background: var(--accent); border-color: var(--accent); color: var(--on); }
 .quick > [aria-pressed=true] .i, .quick > [aria-expanded=true] .i { background: var(--accent-bg); border-color: var(--accent); color: var(--accent2); }
 #pMoreBox { margin-top: 14px; }
@@ -237,6 +240,8 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .log { font-size: 12px; color: var(--muted); max-height: 140px; overflow: auto; }
 .toast { position: fixed; inset: auto auto 22px 50%; margin: 0; color: var(--text); transform: translateX(-50%); background: var(--bg3); border: 1px solid var(--accent); padding: 11px 20px; border-radius: min(23px, var(--round)); z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 .toast.err { border-color: var(--err); }
+.toast:has(button) { width: max-content; }
+.toast button { margin: -4px -8px -4px 14px; padding: 4px 12px; border: none; border-radius: min(23px, var(--round)); background: var(--accent); color: var(--on); font: inherit; font-weight: 600; cursor: pointer; }
 @media (max-width: 560px) {
   .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .info { padding: 8px 9px 10px; }
@@ -1058,6 +1063,7 @@ if (document.documentElement.classList.contains("in-app")) {
       <button type="button" id="pShare"><svg class="i"><use href="/static/icons.svg#users"/></svg><span></span></button>
       <button type="button" id="pFav"><svg class="i"><use href="/static/icons.svg#star"/></svg><span>Favorit</span></button>
       <button type="button" id="pMore" aria-expanded="false" aria-controls="pMoreBox"><svg class="i"><use href="/static/icons.svg#more"/></svg><span>Mehr</span></button>
+      <button type="button" class="danger" id="pDelete"><svg class="i"><use href="/static/icons.svg#trash"/></svg><span>Löschen</span></button>
     </div>
     <div class="plist" id="pMoreBox" hidden>
       <button type="button" class="prow" id="pRename"><svg class="i"><use href="/static/icons.svg#pencil"/></svg><span class="t">Umbenennen</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
@@ -1065,7 +1071,6 @@ if (document.documentElement.classList.contains("in-app")) {
       <button type="button" class="prow" id="pColl"><svg class="i"><use href="/static/icons.svg#folder"/></svg><span class="t">Zur Sammlung</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
       <button type="button" class="prow" id="pPin" aria-pressed="false"><svg class="i"><use href="/static/icons.svg#pin"/></svg><span class="t">Nie automatisch löschen</span><i class="tgl"></i></button>
       <a class="prow" id="pSource" target="_blank" rel="noopener"><svg class="i"><use href="/static/icons.svg#external"/></svg><span class="t">Original öffnen</span></a>
-      <button type="button" class="prow danger" id="pDelete"><svg class="i"><use href="/static/icons.svg#trash"/></svg><span class="t">Löschen</span></button>
     </div>
     <form class="renamebox" id="renameBox" hidden>
       <input id="rTitle" maxlength="200" aria-label="Neuer Name">
@@ -1504,6 +1509,7 @@ async function login(p) {
 let items = [], kind = "", data = null, scope = "home";
 let favs = new Set(), colls = [], sel = null;   // sel: Set der ausgewählten Karten (Mehrfachauswahl), sonst null
 // known: alles schon Geladene (Mini-Player und „Nächstes“ laufen weiter, auch wenn man den Bereich wechselt)
+const gone = new Map();                                  // gerade gelöscht, siehe #pDelete
 let known = new Map(), queue = null, recent = [];   // queue: Reihenfolge für Vor/Zurück · recent: zuletzt Angefangenes zuerst
 let albums = new Map(), loadGen = 0, loadSoonT;   // albums: Album-ID → Dateien (nach Name sortiert), einmal pro load()
 let upNext = true;                                       // nach einem Wechsel: Inhalt hereingleiten lassen, sobald er da ist
@@ -1560,6 +1566,7 @@ async function load() {
   else showLib(d);
 }
 function showLib(d) {
+  if (gone.size) { d.items = d.items.filter((x) => !gone.has(x.id)); for (const id of gone.keys()) known.delete(id); }
   data = d; shown = scope;
   me = data.user; isAdmin = data.is_admin;
   applyLook(me.look); shareProfile(); drawHome();
@@ -2350,7 +2357,6 @@ function openPlayer(e, auto) {
   $("#pRename").hidden = !canEdit;
   $("#renameBox").hidden = true;
   $("#pDelete").hidden = !canEdit;
-  $("#pDelete .t").textContent = "Löschen"; delete $("#pDelete").dataset.sure;
   moreBox(false);
   $("#pEdit").hidden = !canEdit || !["video", "audio"].includes(e.kind);
   $("#editBox").hidden = true; $("#eStart").value = $("#eEnd").value = "";
@@ -3132,9 +3138,22 @@ $("#pPin").addEventListener("click", async () => {
     toast(r.pinned ? "Wird nie automatisch gelöscht" : "Normal – darf aufgeräumt werden"); load();
   } catch (e) { toast(e.message, true); }
 });
-$("#pDelete").addEventListener("click", async () => {
-  if (!$("#pDelete").dataset.sure) { $("#pDelete").dataset.sure = 1; $("#pDelete .t").textContent = "Wirklich löschen?"; return; }
-  try { await api(`/api/library/${current.id}`, { method: "DELETE" }); known.delete(current.id); closePlayer(); toast("Gelöscht"); load(); } catch (e) { toast(e.message, true); }
+// Ein Klick löscht: Die Datei verschwindet sofort, der Server löscht sie erst nach UNDO ms – so lange geht „Rückgängig“
+const UNDO = 6000;
+$("#pDelete").addEventListener("click", () => {
+  const id = current.id, headers = { "X-Token": token };   // das Profil von jetzt, auch wenn inzwischen gewechselt wird
+  if (gone.has(id)) return;
+  const send = async () => {
+    gone.get(id).send = null;
+    try { await api(`/api/library/${id}`, { method: "DELETE", headers }); } catch (e) { toast(e.message, true); gone.delete(id); }
+    load();
+  };
+  gone.set(id, { headers, send, timer: setTimeout(send, UNDO) });
+  closePlayer(); showLib(data);
+  toast("Gelöscht", false, () => { const g = gone.get(id); if (!g?.send) return; clearTimeout(g.timer); gone.delete(id); toast("Wiederhergestellt"); load(); });
+});
+addEventListener("pagehide", () => {                     // Seite geht zu: nicht mehr warten
+  for (const [id, g] of gone) if (g.send) { clearTimeout(g.timer); g.send = null; fetch(`/api/library/${id}`, { method: "DELETE", headers: g.headers, keepalive: true }).catch(() => {}); }
 });
 $("#pDownload").addEventListener("click", () => setTimeout(load, 70000));
 $("#pFav").addEventListener("click", async () => {
@@ -4003,8 +4022,10 @@ function drawJobs(active) {
 }
 
 let toastT;
-function toast(msg, err = false) { const el = $("#toast"); el.textContent = msg; el.className = "toast" + (err ? " err" : ""); el.hidden = false; try { el.hidePopover(); el.showPopover(); } catch {}   // Popover: auch über offenen Fenstern sichtbar
-  clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3000); }
+function toast(msg, err = false, undo) { const el = $("#toast"); el.textContent = msg;
+  if (undo) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Rückgängig"; b.onclick = undo; el.append(b); }
+  el.className = "toast" + (err ? " err" : ""); el.hidden = false; try { el.hidePopover(); el.showPopover(); } catch {}   // Popover: auch über offenen Fenstern sichtbar
+  clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, undo ? UNDO - 300 : 3000); }
 
 const setAt = history.state?.set || ({ "#profil": "home", "#erweiterung": "app" }[location.hash] || "");   // zurück aus den Einstellungen der App
 if (["#profil", "#erweiterung"].includes(location.hash)) history.replaceState(null, "", location.pathname);

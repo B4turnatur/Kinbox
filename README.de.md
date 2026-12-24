@@ -230,6 +230,7 @@ Im Browser `http://<IP-des-Servers>:8765` öffnen (oder in der Erweiterung auf �
 
 - **Startseite:** große Bühne mit dem zuletzt angefangenen oder neuesten Video (läuft kurz stumm an) und Reihen zum Stöbern – Weiterschauen, Neu bei dir, Clips, Von der Familie, Favoriten, deine Sammlungen, Musik. **Überrasch mich** startet ein zufälliges Video
 - **Clips:** Hochkant-Videos (bis 10 Minuten) bildschirmfüllend zum Wischen. Tippen = Pause, Doppeltipp = Favorit, ↑/↓ am PC; auf Wunsch automatisch weiter
+- **Löschen mit einem Klick:** Taste „Löschen“ im Player, ohne Nachfrage – sechs Sekunden lang holt „Rückgängig“ die Datei zurück
 - **Mini-Player:** Knopf ⌄ im Player (Taste O) – Video oder Musik läuft unten in der Ecke weiter, während du stöberst
 - **Karten-Vorschau:** mit der Maus über eine Karte fahren und durchs Video blättern. **Umgebungslicht:** der Hintergrund des Players nimmt die Farben des Bildes an (abschaltbar unter ⚙ im Player)
 - Alle Downloads mit Vorschaubild, Suche, Filter und Sortierung; direkt abspielen

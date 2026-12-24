@@ -106,7 +106,7 @@
   // Startanimation: nur beim Öffnen der App (MainActivity hängt &intro=1 an), nicht beim Zurückblättern
   if (P.has("intro")) {
     history.replaceState(null, "", location.href.replace("&intro=1", ""));
-    kbIntro();
+    kbIntro({ sound: store().introSound !== false && !A.quiet(K) });
   }
 
   // Einstellungen der App: kurze Liste, jeder Bereich eine eigene Seite (#conn, #start, #saved, #update)
@@ -120,7 +120,14 @@
     intro.innerHTML = `<input type="checkbox"><span></span>Startanimation beim Öffnen zeigen`;
     intro.firstChild.checked = store().intro !== false;
     intro.firstChild.onchange = (e) => set({ intro: e.target.checked });
-    $("label:has(#notify)").after(intro);
+    const sound = document.createElement("label");
+    sound.className = "switch";
+    sound.innerHTML = `<input type="checkbox"><span></span><div>Startton<small>Bleibt still, wenn das Handy stumm ist oder schon etwas läuft</small></div>`;
+    sound.firstChild.checked = store().introSound !== false;
+    sound.firstChild.onchange = (e) => { set({ introSound: e.target.checked }); if (e.target.checked) kbIntroSound(new AudioContext()); };   // gleich anhören
+    sound.hidden = !intro.firstChild.checked;             // ohne Animation gibt es auch keinen Ton
+    intro.firstChild.addEventListener("change", (e) => (sound.hidden = !e.target.checked));
+    $("label:has(#notify)").after(intro, sound);
     const upd = document.createElement("section");
     upd.className = "panel"; upd.id = "updPanel";
     upd.innerHTML = `<p>Updates der App kommen von deinem Kinbox-Server.</p><div class="plist">

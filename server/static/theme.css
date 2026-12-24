@@ -67,7 +67,7 @@
 }
 
 /* Linien-Icons aus icons.svg */
-.i { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
+.i { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; overflow: visible; }   /* sonst schneidet eine Rundung (Symbol im Kreis) die Ecken des Symbols ab */
 
 /* App-Name „Kinbox“ (class="appname"), in allen Stilen gleich. Schrift Unbounded 600, nur die sechs Buchstaben des Namens,
    fest eingebaut (kein Internet nötig). Copyright 2022 The Unbounded Project Authors

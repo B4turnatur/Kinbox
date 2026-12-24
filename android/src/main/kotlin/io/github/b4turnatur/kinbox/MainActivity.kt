@@ -22,6 +22,7 @@ import android.graphics.drawable.LayerDrawable
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -339,6 +340,12 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun connect(k: String, text: String) { if (k == key) runOnUiThread { connectAsk(text) } }
         @JavascriptInterface fun nav(k: String, json: String) { if (k == key) runOnUiThread { if (!isDestroyed) report(JSONObject(json)) } }
+        /** Startton lassen: Handy auf lautlos/Vibration oder es läuft schon Musik */
+        @JavascriptInterface fun quiet(k: String): Boolean {
+            if (k != key) return true
+            val a = getSystemService(AudioManager::class.java)
+            return a.ringerMode != AudioManager.RINGER_MODE_NORMAL || a.isMusicActive
+        }
         @JavascriptInterface fun version(): String = Update.current(this@MainActivity)
         @JavascriptInterface fun update(k: String) { if (k == key) runOnUiThread { Update.check(this@MainActivity, manual = true) } }
         // Kopierter Link: hasLink fragt nur die Beschreibung ab (kein „hat eingefügt“-Hinweis von Android), clip liest ihn

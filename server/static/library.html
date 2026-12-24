@@ -33,7 +33,7 @@ document.documentElement.classList.toggle("in-app", navigator.userAgent.includes
 // Startanimation: einmal pro Tab, abschaltbar unter Profil → App & Verbindung. In der App spielt sie die Startseite.
 try {
   if (!navigator.userAgent.includes("KinboxApp") && !location.hash && !history.state?.set
-      && localStorage.getItem("kinbox_intro") !== "off" && !sessionStorage.getItem("kinbox_intro")) kbIntro();
+      && localStorage.getItem("kinbox_intro") !== "off" && !sessionStorage.getItem("kinbox_intro")) kbIntro({ sound: localStorage.getItem("kinbox_sound") !== "off" });
   sessionStorage.setItem("kinbox_intro", "1");
 } catch {}
 </script>
@@ -954,6 +954,7 @@ if (document.documentElement.classList.contains("in-app")) {
   <!-- Nur im Browser; in der App öffnet „App & Verbindung“ die Einstellungen der App -->
   <div class="form" data-p="app" hidden>
     <label class="switch"><input type="checkbox" id="introOn"><span></span>Startanimation beim Öffnen zeigen</label>
+    <label class="switch" id="soundBox"><input type="checkbox" id="soundOn"><span></span><div>Startton<small>Viele Browser spielen ihn erst ab, wenn sie dieser Seite Ton erlauben</small></div></label>
     <h2><svg class="i"><use href="/static/icons.svg#plug"/></svg> Browser-Erweiterung einrichten</h2>
     <div class="hint">In den Einstellungen der Erweiterung diese beiden Werte eintragen:</div>
     <div class="copy"><input id="extUrl" readonly aria-label="Server-Adresse"><button type="button" class="btn" data-copy="extUrl">Kopieren</button></div>
@@ -3059,7 +3060,10 @@ addEventListener("popstate", (e) => {
 });
 $("#whoBtn").addEventListener("click", () => openSettings());
 $("#introOn").checked = store.get("kinbox_intro") !== "off";
-$("#introOn").addEventListener("change", (e) => store.set("kinbox_intro", e.target.checked ? "" : "off"));
+$("#introOn").addEventListener("change", (e) => { store.set("kinbox_intro", e.target.checked ? "" : "off"); $("#soundBox").hidden = !e.target.checked; });
+$("#soundBox").hidden = !$("#introOn").checked;        // ohne Animation gibt es auch keinen Ton
+$("#soundOn").checked = store.get("kinbox_sound") !== "off";
+$("#soundOn").addEventListener("change", (e) => { store.set("kinbox_sound", e.target.checked ? "" : "off"); if (e.target.checked) kbIntroSound(new AudioContext()); });   // gleich anhören
 
 // Rückfrage (Promise<bool>); mit `copy` stattdessen ein Wert zum Kopieren
 function ask({ title, text, yes, danger = false, copy = "" }) {

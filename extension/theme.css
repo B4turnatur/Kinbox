@@ -61,6 +61,9 @@
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
+/* Kein farbiger Schleier beim Antippen (Vorgabe von Android/iOS); vererbt sich auf alles */
+:root { -webkit-tap-highlight-color: transparent; }
+
 /* Linien-Icons aus icons.svg */
 .i { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
 

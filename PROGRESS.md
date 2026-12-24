@@ -7,7 +7,7 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku.
+- Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus **3.28.2** (Erweiterung 3.12.2, noch nicht veröffentlicht): kein blauer Schleier beim Antippen.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -92,6 +92,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 3.28.2 blauer Antipp-Schleier und graue Scheibe in der App-Leiste entfernt (im Emulator vorher/nachher geprüft) – theme.css, server.py, NavBar.kt
 - 2026-12-24 – 3.28.1 PIN: Doppelklick-Fehler gefunden, Eingabe abgesichert, beim Festlegen lesbar, Test – library.html, tests/test_hardening.py
 - 2026-12-24 – 3.28.0 Download-Seite mit drei Kacheln, Link-Vorschlag, gemerkte Auswahl, Warteschlange in Gruppen, Mediathek-Filter hinter einem Knopf, Server-Einstellungen in fünf Seiten – popup.*, ui.css, common.js, library.html, MainActivity.kt
 - 2026-12-24 – 3.28.0 Profil-Seite nach Skizze, Leiste mit vier Punkten, ein Design für alle Seiten, „Neuer Token“ mit Rückfrage, Emoji-Knopf, PIN über Handy-Tastatur, Startanimation, Hinweise auch über offenen Fenstern sichtbar, „NaNp“ behoben – library.html, intro.js, common.js, options/popup, app.js, nav.js, MainActivity.kt, NavBar.kt
@@ -103,7 +104,6 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – Doku für Mitentwickler: CLAUDE.md, AGENTS.md, PROGRESS.md, CONTRIBUTING.md, branding/ ins Repo – README*.md, .gitignore
 - 2026-12-24 – 3.25.0 eigene Profilbilder mit Zuschneiden – server.py, library.html, i18n.js, extension/, tests/test_avatar.py
 - 2026-12-22 – 3.24.0 Startseite, Clips, Mini-Player, Karten-Vorschau – server.py, library.html, tests/test_home.py
-- 2026-12-02 – 3.23.0 Player: eigene Untertitel, Zahnrad-Menü, Online-Untertitel
-- 2026-11-23 – 3.22.0 automatische Sammlungen nach Hashtags
+- 2026-11-23 bis 12-02 – 3.22.0 automatische Sammlungen nach Hashtags, 3.23.0 Player: eigene Untertitel, Zahnrad-Menü, Online-Untertitel
 - 2026-11-09 bis 11-19 – 3.16.0–3.21.5 Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, Selbstheilung, eigener Player, Zoom, Spul-Vorschau, Tempolimit, Formatwahl, zuverlässige Handy-Downloads
 - 2026-09-27 bis 11-01 – 1.0–3.15.0 Server, Erweiterung, Mediathek, Profile, Umbenennung zu Kinbox, exe, Docker, Android-App, Bearbeiten, Fotos, Sammlungen, Abos

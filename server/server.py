@@ -28,7 +28,7 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "3.28.1"
+APP_VERSION = "3.28.2"
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno
@@ -3160,7 +3160,7 @@ def add_via_get():
     job = enqueue(opts)
     if "text/html" in (request.headers.get("Accept") or ""):
         return Response(f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
-<body style="font:18px system-ui;background:#121216;color:#eee;display:grid;place-items:center;height:90vh;text-align:center">
+<body style="-webkit-tap-highlight-color:transparent;font:18px system-ui;background:#121216;color:#eee;display:grid;place-items:center;height:90vh;text-align:center">
 <div><div style="font-size:48px">✓</div>Zur Warteschlange hinzugefügt<br><small style="color:#999">{html.escape(preset)}</small>
 <p><a style="color:#a48bff" href="/library">Zur Mediathek</a></p></div>""", mimetype="text/html")
     return jsonify(job.public()), 201

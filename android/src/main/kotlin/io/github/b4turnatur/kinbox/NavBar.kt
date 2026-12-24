@@ -102,8 +102,6 @@ class NavBar(c: Context, private val onTap: (Tab) -> Unit) : LinearLayout(c) {
             gravity = Gravity.CENTER
             isClickable = true
             isFocusable = true
-            val ripple = TypedValue().also { c.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, it, true) }
-            setBackgroundResource(ripple.resourceId)
             addView(icon, LayoutParams((44 * dp).toInt(), (30 * dp).toInt()))
             addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = (2 * dp).toInt() })
         }

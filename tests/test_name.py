@@ -41,6 +41,21 @@ assert a[a.index("--replace-in-metadata") + 3] == r"C:\\neu $HOME %(id)s"
 assert "--replace-in-metadata" not in server.build_args(base, Path("."))
 assert "%(title)s:%(meta_title)s" in server.build_args({**base, "mode": "audio", "musicTags": True, "name": "Lied"}, Path("."))
 
+# Ausschnitt: eigener Dateiname, sonst überschriebe er das ganze Video
+def out(**o): x = server.build_args({**base, **o}, Path(".")); return x[x.index("-o") + 1]
+assert out(trim={"start": "0:40", "end": "0:52"}) == "%(title)s [%(id)s] (0.40-0.52).%(ext)s"
+assert out(trim={"start": "", "end": "1:02:03"}) == "%(title)s [%(id)s] (0.00-1.02.03).%(ext)s"
+assert out(trim={"start": "5", "end": ""}, organize="channel").endswith("[%(id)s] (5-Ende).%(ext)s")
+assert out(trim={"start": "", "end": ""}) == out(trim={}) == out() == "%(title)s [%(id)s].%(ext)s"
+assert out(trim={"start": "0:40"}, filenameTemplate="%(title)s") == "%(title)s"       # eigene Vorlage ohne Endung: nicht anfassen
+for bad in ("../x", "%(id)s", "0:40;", "a"):
+    assert server.cut_of({"trim": {"start": bad}}) is None
+    try:
+        server.build_args({**base, "trim": {"start": bad}}, Path(".")); raise AssertionError(bad)
+    except server.OptionError:
+        pass
+assert server.cut_of({"trim": {"start": "1"}, "edit": {"x": 1}}) is None and server.cut_of({"trim": 5}) is None
+
 with tempfile.TemporaryDirectory() as d:
     d = Path(d); dl = d / "dl"
     server.SETTINGS.update(download_dir=str(dl), ytdlp_command=[sys.executable, str(d / "fake.py")], auto_retry=0,

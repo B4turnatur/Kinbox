@@ -212,6 +212,15 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     assert items(kc, k) == [n1, n2]
     f1 = load("f1", "favs"); assert f1 in server.USERS[k["id"]]["favs"]
     load("x1", mc); assert items(mc, a) == []                   # fremde Sammlung bleibt unberührt
+    # Ausschnitt: Titel und Länge des Stücks, nicht des ganzen Videos
+    def cut(file, meta, **o):
+        q = d / f"{file}.mp4"; q.write_bytes(b"x")
+        e = server.lib_add(str(q), {"title": "Film", **meta}, server.Job({"url": "https://example.com/c", **o}, owner=k["id"])); return e["title"], e["duration"]
+    assert cut("c1", {"duration": 635}, trim={"start": "0:40", "end": "0:52"}) == ("Film (0:40–0:52)", 12)
+    assert cut("c2", {"duration": 635}, trim={"start": "10:00", "end": ""}) == ("Film (10:00–Ende)", 35)
+    assert cut("c3", {"duration": 50}, trim={"start": "0:40", "end": "0:52"})[1] == 10       # Ende hinter dem Schluss
+    assert cut("c4", {"duration": 635}, trim={"start": "0:40", "end": "0:52"}, name="Mein Stück") == ("Film", 12)
+    assert cut("c5", {"duration": 635}) == ("Film", 635)
     for bad in ("weg", ["x"], {"a": 1}, 5): load("b", bad)      # gelöscht oder Unsinn → Datei trotzdem da, kein Absturz
     got = c.get("/api/collections", headers=kid).get_json()
     assert got["favs"] == 1 and {x["id"]: x["count"] for x in got["collections"]}[kc] == 2 and mc not in str(got), got

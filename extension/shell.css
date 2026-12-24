@@ -199,7 +199,7 @@
   & #view-profile { padding-top: 56px; }
   & #player { z-index: 7; }
   & .toast { bottom: 134px; }
-  & #collCard { scroll-margin-top: 64px; }
+  & :is(#collCard, #trimCard) { scroll-margin-top: 64px; }
 }
 /* Heller Hintergrund: weiße Schrift braucht das Bild bis unten */
 [data-layout=kino][data-style=paper] .media:not(.empty) .thumb { -webkit-mask: none; mask: none; }

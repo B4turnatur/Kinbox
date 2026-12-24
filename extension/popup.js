@@ -67,7 +67,8 @@ async function init() {
   checkServer();
   if ($("#url").value) loadInfo();
   else showEmpty();
-  if (params.get("url") && !inApp) toggleMore(true);          // „Mit Optionen …“ auf YouTube & Co.
+  if (params.has("cut")) startCut(Number(params.get("cut")));
+  if (params.get("url") && !inApp && !params.has("cut")) toggleMore(true);          // „Mit Optionen …“ auf YouTube & Co.
   bindClipboard();
   bindPlace();
   if (["queue", "library", "profile"].includes(params.get("view"))) showView(params.get("view")); else { globalThis.kbUp?.($("#view-download"), $("#actionbar")); pollJobs(); }
@@ -250,7 +251,7 @@ function summaries() {
   on("#playlistSummary", { single: "nur dieses Video", all: "ganze Playlist", items: "Auswahl" }[playlistMode], playlistMode !== "single");
 
   // „Mehr Optionen“ zeigt, was darin eingestellt ist – sonst wirkt etwas Verstecktes unbemerkt mit
-  const more = [tr && "Zuschneiden", chapterSel && "Kapitel", opts.subs.enabled && "Untertitel",
+  const more = [tr && inApp && "Zuschneiden", chapterSel && "Kapitel", opts.subs.enabled && "Untertitel",
     opts.sponsorblock.mode !== "off" && sbCats && "ohne Werbung", opts.when === "night" && "nachts"].filter(Boolean);
   on("#moreSummary", more.map(t).join(", "), more.length);
 
@@ -645,6 +646,14 @@ function bindTrim() {
   }));
   $("#trimReset").addEventListener("click", () => { trim = { start: null, end: null }; updateTrimUi(); render(); });
   $("#trimPrecise").addEventListener("change", render);
+}
+
+/** „Nur ein Stück laden“ auf YouTube: Anfang = Stelle, an der das Video gerade steht; das Ende trägt man hier ein */
+function startCut(sec) {
+  trim = { start: sec > 0 ? Math.round(sec * 10) / 10 : null, end: null };
+  updateTrimUi(); render();
+  $("#trimCard").open = true;
+  setTimeout(() => $("#tEnd").focus({ preventScroll: true }), 400);
 }
 
 function syncTrimInputs() {

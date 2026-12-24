@@ -82,6 +82,21 @@ with tempfile.TemporaryDirectory() as d:
     job, n = run(d, [{"rc": 1, "errors": ["Connection reset by peer"]}])
     assert (job.status, n) == ("error", 3) and job.error.startswith("Keine Verbindung zur Seite ("), (job.error, n)
 
+    # Ausschnitt: ffmpeg lädt selbst und meldet „403“ nur als Zahl → kein Fehler beim Umwandeln, sondern gleich nochmal (bis 6×)
+    H = server.ffmpeg_http
+    assert H("ffmpeg exited with code 3436169992") == H("ffmpeg exited with code -858797304") == "HTTP Error 403"
+    assert H(f"ffmpeg exited with code {2**32 - int.from_bytes(bytes([0xF8]) + b'404', 'little')}") == "HTTP Error 404"
+    assert H(f"ffmpeg exited with code {2**32 - int.from_bytes(bytes([0xF8]) + b'5XX', 'little')}") == "HTTP Error 500"
+    assert H("ffmpeg exited with code 1") == H("Postprocessing: ffmpeg not found") == H("") == H(None) == ""
+    server.CUT_WAIT = 0.1
+    no = {"rc": 1, "errors": ["ffmpeg exited with code 3436169992"]}
+    job, n = run(d, [no, no, no, {"files": ["stueck.mp4"]}], trim={"start": "0:40", "end": "0:52"})
+    assert (job.status, job.error, n) == ("finished", "", 4), (job.status, job.error, n)
+    job, n = run(d, [no], trim={"start": "0:40", "end": "0:52"})
+    assert (job.status, n) == ("error", 6) and job.error.startswith("Die Seite hat etwas geändert"), (job.error, n)
+    job, n = run(d, [{"rc": 1, "errors": ["ffmpeg exited with code 1"]}], trim={"start": "0:40", "end": "0:52"})
+    assert (job.status, n) == ("error", 1), (job.error, n)       # echtes Umwandeln-Problem: weiterhin nur ein Versuch
+
     # auto_retry = 0 → wie früher genau ein Versuch
     server.SETTINGS["auto_retry"] = 0
     job, n = run(d, [{"rc": 1, "errors": ["Connection reset by peer"]}])

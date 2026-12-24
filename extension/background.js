@@ -96,7 +96,7 @@ chrome.commands.onCommand.addListener(async (cmd, tab) => {
   if (cmd === "quick-mp3") await quickQueue(url, MP3_PRESET, meta, tab.id).catch(() => {});
 });
 
-const openOptionsWindow = (url, tabId) => openWindow({ url: url || "", tab: tabId ?? "" });
+const openOptionsWindow = (url, tabId, cut) => openWindow({ url: url || "", tab: tabId ?? "", ...(cut === undefined ? {} : { cut: Number(cut) || 0 }) });
 function openWindow(params) {
   const q = new URLSearchParams({ ...params, window: "1" });
   return chrome.windows.create({ url: chrome.runtime.getURL("popup.html?" + q), type: "popup", width: 460, height: 780 });
@@ -329,7 +329,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         case "queue":
           return reply({ ok: true, job: await queueJob(msg.options) });
         case "openCustom":
-          await openOptionsWindow(msg.url, sender.tab?.id);
+          await openOptionsWindow(msg.url, sender.tab?.id, msg.cut);
           return reply({ ok: true });
         case "track":
           await track(msg.id, { saveToPc: !!msg.saveToPc, title: msg.title });

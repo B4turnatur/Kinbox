@@ -9,11 +9,13 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Aktueller Stand
 - Version **4.4.0** (Erweiterung 4.4.0) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.3.0: Erweiterung aktualisiert sich selbst, Einrichten in drei Schritten.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
+- Auf `main`, noch nicht veröffentlicht: **4.4.1** (Erweiterung 4.4.1) – Zuschneiden repariert und leichter zu finden.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
+0. **4.4.1 veröffentlichen**, nur wenn der Nutzer es ausdrücklich sagt. Ist zugleich der erste echte Test, ob sich die Erweiterung mit aktualisiert.
 0. **4.4.0 an der echten Kinbox.exe prüfen:** Ordner `Erweiterung` erscheint nach dem Update, Erweiterung einmal daraus laden, beim nächsten Update kommt sie von selbst mit (bisher in Chrome mit nachgestelltem Ordner geprüft; Inhalt der veröffentlichten exe geprüft, nicht gestartet).
 0. **Neue Erweiterung im Alltag prüfen** (Nutzer wollte vor dem Release nicht testen): Knöpfe auf echtem TikTok/Instagram/X/Reddit, Abo und Sammlung mit der echten Mediathek. YouTube-Seite wurde in Chrome angesehen.
 0. **Rückmeldung zur neuen Webseite** mit der echten Mediathek am PC abwarten (bisher nur Testdaten).
@@ -58,6 +60,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 **Download**
 - Eigener Name wird erst nach dem Laden gesetzt (`place_named()`, eigener Arbeitsordner). VERWORFEN: Name in die yt-dlp-Vorlage – `%`, `$`, `~` würden ausgewertet und Vorhandenes überschrieben.
+- Ausschnitt (`--download-sections`): ffmpeg lädt selbst, YouTube lehnt dabei einzelne Abrufe zufällig ab (gemessen: 1 von 8); ffmpeg meldet das nur als Zahl → `ffmpeg_http()` übersetzt, bis zu 6 Versuche mit 2 s Pause (`CUT_WAIT`). Ausschnitt bekommt eigenen Dateinamen, Titel und echte Länge (`cut_of()`), sonst überschriebe er das ganze Video.
 - `-S`: Auflösung vor Codec vor fps – eigene Felder stehen bei yt-dlp vor dem Standard; Codec vorn hätte H.264-360p über VP9-1080p gestellt.
 - Einzelvideos mit `--force-overwrites` – sonst überspringt yt-dlp still und die alte (schlechte) Datei bleibt.
 - TikTok: Standard = Originalton; reine Musikspur (`audio`) ausgefiltert, nur per `musicOnly`. Sounds über die öffentliche Einbettungsseite `/embed/music/<Nr>`.
@@ -115,6 +118,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.4.1 Zuschneiden: Absagen von YouTube werden wiederholt, eigener Dateiname und richtige Länge, Zeile direkt sichtbar, „Nur ein Stück laden …“ im YouTube-Menü – server.py (`ffmpeg_http()`, `cut_of()`), popup.js (`startCut()`), shell.js, content/youtube.js, tests/test_retry.py, test_name.py, test_autocoll.py
 - 2026-12-24 – 4.4.0 Erweiterung aktualisiert sich selbst, Einrichten in drei Schritten, Hinweis auf anderen PCs – server.py (`ext_sync()`, `/api/extension`), background.js (`selfUpdate()`), shell.js (`updateHint()`), library.html, release.yml, tests/test_extension_update.py
 - 2026-12-24 – 4.3.0 Erweiterungs-Fenster neu: Leiste/Kino/Legacy passend zum Profil, kleine Mediathek mit Player, Profilseite, Anmelden mit PIN statt Token, Einstellungen mit Menü – extension/lib/shell.js, shell.css, popup.*, options.*, common.js (`ACCENTS`, `syncLook()`), theme.js, i18n.js; beim Herunterladen „In Sammlung“ wählen (Option `collection`, `coll_put()`, `GET /api/collections`) – server.py, tests/test_autocoll.py; Kanal/Playlist abonnieren; Knöpfe auf Webseiten im neuen Aussehen – content/ui.js, content/kb.css, tests/test_subs.py
 - 2026-12-24 – 4.2.1 Markierung gleitet beim Reiterwechsel, im Kino schiebt sich die ganze Seite nach links/rechts, Kino-Menü genau in der Seitenmitte, Kino mit Seite „Sammlungen“ – library.html (`markNav()`, `pageTurn()`, `showLib()`, `drawTiles()`), i18n.js
@@ -128,5 +132,4 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 4.0.0 Auswahl vereint, „Mehr Optionen“ als Liste, Player mit vier runden Knöpfen, Familie/Abos aufklappbar, Aufräumen mit Pillen, App-Einstellungen in vier Seiten, Felder/Schalter/Überschriften überall gleich – theme.css, ui.css, popup.*, options.*, library.html, app.js, i18n.js
 - 2026-12-24 – 3.29.0 vor dem Herunterladen umbenennen (Option `name`): Stift auf der Download-Seite, Feld im Link-Fenster, `/api/add?name=` – server.py (`custom_name()`, `place_named()`), popup.*, library.html, tests/test_name.py
 - 2026-12-24 – 3.28.2 (nie einzeln veröffentlicht) Knöpfe als Pillen, Suchleiste mit Filter-Symbol, Filter-Pille, Logo gleitet beim Wechsel zur Mediathek hin und zurück, kein blauer Antipp-Schleier – library.html, ui.css, theme.css (`.kbfrom`), app.js, nav.js, NavBar.kt
-- 2026-12-24 – 3.27.1–3.28.1 Standardfarbe Blau, App-Name in Unbounded, PIN-Eingabe gegen Doppelklick abgesichert, Download-Seite mit Link-Vorschlag und gemerkter Auswahl, Warteschlange in Gruppen, Profil-Seite, Leiste mit vier Punkten, ein Design für alle Seiten, PIN über Handy-Tastatur, Startanimation – popup.*, ui.css, library.html, intro.js, common.js, app.js, nav.js, MainActivity.kt, NavBar.kt
-- 2026-09-27 bis 12-24 – 1.0–3.27.0 eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player
+- 2026-09-27 bis 12-24 – 1.0–3.28.1 PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

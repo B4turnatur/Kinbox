@@ -68,6 +68,8 @@ export function initShell(c) {
   $("span", pc).insertAdjacentHTML("afterend", icon("download"));
   $("#moreBtn").before(pc);
   bindColl(pc);
+  $("#trimCard").classList.add("more"); pc.before($("#trimCard"));   // Zuschneiden direkt sichtbar statt unter „Mehr Optionen“
+  $("#trimCard").addEventListener("toggle", () => { if ($("#trimCard").open) $("#trimCard").scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" }); });
   pc.insertAdjacentHTML("beforebegin", `<label class="switch more" id="subRow" hidden><input type="checkbox"><span></span>${icon("refresh")}<div><b></b><small></small></div></label>`);
   $("#subRow input").addEventListener("change", (e) => toggleSub(e.target));
   for (const v of $$(".view")) v.addEventListener("scroll", () => { if (!v.hidden) document.body.classList.toggle("scrolled", v.scrollTop > 6); }, { passive: true });

@@ -28,8 +28,8 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "4.4.0"
-EXT_VERSION = "4.4.0"      # = version in extension/manifest.json (Test prüft es); ältere Erweiterungen zeigen dann einen Hinweis
+APP_VERSION = "4.4.1"
+EXT_VERSION = "4.4.1"      # = version in extension/manifest.json (Test prüft es); ältere Erweiterungen zeigen dann einen Hinweis
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno
@@ -219,6 +219,15 @@ def safe_name(name: str, maxlen: int, fallback: str) -> str:
     return "_" + n if WIN_RESERVED.match(n) else n
 
 
+def cut_of(opts: dict) -> tuple[str, str] | None:
+    """Gewählter Ausschnitt als ("0:40", "0:52"), leeres Ende = bis zum Schluss; None = ganzes Video (oder Bearbeiten-Auftrag)."""
+    trim = opts.get("trim")
+    if not isinstance(trim, dict) or opts.get("edit") or opts.get("mode") == "thumbnail":
+        return None
+    s, e = (str(trim.get(k) or "").strip() for k in ("start", "end"))
+    return (s or "0:00", e) if (s or e) and all(not t or TIME_RE.match(t) for t in (s, e)) else None
+
+
 def custom_name(opts: dict) -> str:
     """Vom Nutzer vor dem Laden vergebener Name („name“) – nur bei einem einzelnen Beitrag, nicht bei Playlists."""
     n = opts.get("name")
@@ -299,6 +308,9 @@ def _build_args(opts: dict, job_dir: Path, temp_dir: Path | None, archive_dir: P
     if ".." in tpl or tpl.startswith(("/", "\\", "~")) or re.match(r"^\w+:", tpl) or "$" in tpl \
             or re.search(r"%[A-Za-z_][\w()]*%", re.sub(r"%\([^)]*\)", "", tpl)):
         raise OptionError("Dateinamen-Vorlage darf keine absoluten Pfade oder '..' enthalten")
+    # Ausschnitt: eigener Dateiname, sonst überschriebe er das ganze Video (oder einen anderen Ausschnitt)
+    if (cut := cut_of(opts)) and tpl.endswith(".%(ext)s"):
+        tpl = f"{tpl[:-len('.%(ext)s')]} ({cut[0].replace(':', '.')}-{cut[1].replace(':', '.') or 'Ende'}).%(ext)s"
     a += ["-o", tpl]
     # Eigener Name: hier nur in die Titel-Angaben der Datei; den Dateinamen setzt place_named(), wenn alles fertig ist
     # (als Teil der Vorlage würden %, $ und ~ ausgewertet und Vorhandenes überschrieben)
@@ -810,6 +822,20 @@ ERR_TEXT = {
     "network": "Keine Verbindung zur Seite",
 }
 RETRY_WAITS = (5, 20, 60)        # Sekunden Pause vor Versuch 2, 3, 4 …
+CUT_WAIT = 2                     # Ausschnitt abgelehnt: gleich nochmal
+
+
+def ffmpeg_http(msg: str) -> str:
+    """Beim Zuschneiden lädt ffmpeg selbst und meldet eine Absage der Seite nur als Zahl („ffmpeg exited with code 3436169992“ = 403).
+    → „HTTP Error 403“ bzw. leer, wenn es etwas anderes ist. Linux kürzt den Code auf ein Byte (8), dort bleibt nur „403“ zu vermuten."""
+    m = re.search(r"ffmpeg exited with code (-?\d+)", msg or "")
+    if not m:
+        return ""
+    tag = (-int(m.group(1)) & 0xFFFFFFFF).to_bytes(4, "little")      # FFERRTAG(0xF8, '4', '0', '3')
+    if tag[0] == 0xF8 and re.fullmatch(rb"[45](\d\d|XX)", tag[1:]):
+        code = tag[1:].decode()
+        return f"HTTP Error {code.replace('XX', '03' if code[0] == '4' else '00')}"
+    return "HTTP Error 403" if int(m.group(1)) == 8 and not IS_WINDOWS else ""
 
 
 def error_kind(msg: str) -> str:
@@ -967,7 +993,9 @@ def _run_job(job: Job):
     spot = _tiktok(job.url) and job.options.get("mode", "video") == "video" and job.options.get("playlist", "single") == "single"
     tries, updated = 1 + retry_count(), False
     rc, last_error, n_err = 1, "", 0
-    for n in range(1, tries + 1):
+    n = 0
+    while True:
+        n += 1
         try:
             start_proc(job, cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
         except OptionError:
@@ -979,15 +1007,19 @@ def _run_job(job: Job):
         rc, last_error, n_err = _read_ytdlp(job, sound, spot_photos=spot)
         if rc == 0 or job.cancel_requested or job.slideshow:
             break
+        refused = ffmpeg_http(last_error)
+        if refused:                                  # Ausschnitt: YouTube lehnt einzelne Abrufe zufällig ab, der nächste klappt meist
+            last_error = refused
+            tries = max(tries, 6) if tries > 1 else tries
         kind = error_kind(last_error)
-        if kind in ERR_FINAL or n == tries:
+        if kind in ERR_FINAL or n >= tries:
             break
-        if kind == "extractor" and not updated:      # meist ist yt-dlp nur zu alt für die geänderte Seite
+        if kind == "extractor" and not updated and (not refused or n >= 3):      # meist ist yt-dlp nur zu alt für die geänderte Seite
             updated = True
             job.stage = "Aktualisiert yt-dlp"
             if ytdlp_autoupdate():
                 job.log.append("--- yt-dlp aktualisiert ---")
-        if not _retry_wait(job, n + 1, tries, RETRY_WAITS[min(n, len(RETRY_WAITS)) - 1] * (3 if kind == "rate" else 1)):
+        if not _retry_wait(job, n + 1, tries, CUT_WAIT if refused else RETRY_WAITS[min(n, len(RETRY_WAITS)) - 1] * (3 if kind == "rate" else 1)):
             break
     if job.cancel_requested:
         return _cancelled(job, job_dir)
@@ -1559,6 +1591,12 @@ def lib_add(path: str, meta: dict, job: "Job") -> dict:
     tags, desc = meta_tags(meta), str(meta.get("description") or "")[:DESC_MAX]
     # Infos kamen von yt-dlp/gallery-dl (auch wenn leer) → später nicht nochmal nachfragen
     fetched = any(k in meta for k in ("tags", "categories", "description"))
+    title, duration = meta.get("title") or job.title or Path(path).stem, meta.get("duration") or 0
+    if cut := cut_of(job.options):       # yt-dlp nennt Titel und Länge des ganzen Videos
+        end = to_seconds(cut[1]) if cut[1] else duration
+        duration = max(0, round((min(end, duration) if duration else end) - to_seconds(cut[0]), 1))
+        if not custom_name(job.options):
+            title = f"{title} ({cut[0]}–{cut[1] or 'Ende'})"
     with LIB_LOCK:
         # Profil inzwischen gelöscht (Auftrag lief noch) → Datei gehört dem Admin statt niemandem
         owner = job.owner if job.owner in USERS or not USERS else admin_user()["id"]
@@ -1573,11 +1611,11 @@ def lib_add(path: str, meta: dict, job: "Job") -> dict:
         else:
             entry = {
                 "id": uuid.uuid4().hex[:12], "path": str(path), "name": Path(path).name,
-                "title": meta.get("title") or job.title or Path(path).stem,
+                "title": title,
                 "url": meta.get("webpage_url") or job.url,
                 "thumbnail": meta.get("thumbnail") or job.thumbnail or "",
                 "vid": meta.get("id") or "", "extractor": meta.get("extractor_key") or "",
-                "uploader": meta.get("uploader") or "", "duration": meta.get("duration") or 0,
+                "uploader": meta.get("uploader") or "", "duration": duration,
                 "added": time.time(), "size": size, "kind": kind_of(path), "pinned": False,
                 "job_id": job.id, "pc_downloaded": None, "delete_at": None,
                 "owner": owner, "shared": False, "album": meta.get("album") or "",

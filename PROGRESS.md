@@ -13,7 +13,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-1. **3.25.1 veröffentlichen** (neues Logo, Erweiterung 3.11.7) – Tag nur auf Wunsch des Projektinhabers. Vorher Android-App einmal bauen und das Symbol auf einem echten Handy ansehen (bisher nur Ressourcen mit aapt2 geprüft).
+1. **3.25.1 veröffentlichen** (neues Logo, Erweiterung 3.11.7) – Tag nur auf Wunsch des Projektinhabers. Android-App gebaut und Symbol im Emulator (Android 15) geprüft; echtes Handy noch offen.
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo.
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
 4. **Mit echten Seiten prüfen:** liefert yt-dlp bei YouTube/TikTok Hashtags (`tags`/`desc`)? Online-Untertitel bei YouTube? Knöpfe der Erweiterung auf echtem YouTube/TikTok/Instagram?

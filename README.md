@@ -127,7 +127,7 @@ yt-dlp supports 1,000+ sites, and the popup and right-click menu work on all of 
 
 ### Easiest: Kinbox.exe (Windows, no Python needed)
 
-1. Download **`Kinbox.exe`** and **`Kinbox-Extension.zip`** from the [latest release](https://github.com/B4turnatur/Kinbox/releases/latest).
+1. Download **`Kinbox.exe`** from the [latest release](https://github.com/B4turnatur/Kinbox/releases/latest).
 2. Put `Kinbox.exe` in its own folder, e.g. `C:\Kinbox`, and double-click it. Windows may warn "Windows protected your PC". Click **More info → Run anyway**. The exe isn't signed.
 3. A setup window opens. Choose **Just this PC** or **Server for your home network** and click **Set up**. Kinbox downloads yt-dlp, gallery-dl, ffmpeg and deno (about 160 MB) into `tools\`. For the home network, allow access when the Windows firewall asks.
 4. The window shows the **address** and **token** for the extension (with copy buttons). Kinbox starts automatically when you sign in. Double-clicking `Kinbox.exe` again opens the library.
@@ -136,7 +136,7 @@ yt-dlp supports 1,000+ sites, and the popup and right-click menu work on all of 
 
 To update yt-dlp, click "Update yt-dlp" in the extension settings.
 
-To update **Kinbox itself**: open the library as admin → Profile → **Server settings** → "Update now". Kinbox downloads the latest release and restarts on its own (works for `Kinbox.exe` and for the Python install; wait until running downloads have finished). The browser extension is updated separately.
+To update **Kinbox itself**: open the library as admin → Profile → **Server settings** → "Update now". Kinbox downloads the latest release and restarts on its own (works for `Kinbox.exe` and for the Python install; wait until running downloads have finished). The browser extension on the same PC updates along with it.
 
 ### Windows with Python (install.bat)
 
@@ -183,9 +183,13 @@ python3 server/server.py
 
 ## 2. Install the browser extension
 
+**On the PC that runs `Kinbox.exe` – set it up once, after that it updates itself:** open Library → Profile → **App & connection** and follow the three steps. Kinbox keeps the extension in the folder `Erweiterung` next to `Kinbox.exe` up to date, and the extension restarts itself after an update. Developer mode must stay on in Chrome.
+
+**On other PCs:**
+
 1. Open `chrome://extensions` (Edge: `edge://extensions`).
 2. Turn on **Developer mode** (top right).
-3. **"Load unpacked"** → select the `extension` folder (or the unzipped `Kinbox-Extension.zip`).
+3. **"Load unpacked"** → select the `extension` folder (or the unzipped `Kinbox-Extension.zip`). When there is a new version the extension shows a hint: download the zip, replace the files in its folder, done.
 4. The settings page opens. Enter the address (`http://192.168.178.20:8765`) and the token, then click **Save & test**.
 5. Tip: pin the extension via the puzzle icon.
 

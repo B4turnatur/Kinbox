@@ -231,6 +231,8 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .hint { color: var(--muted); font-size: 12px; }
 code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 12px; word-break: break-all; }
 .copy { display: flex; gap: 6px; }
+.steps { display: flex; flex-direction: column; gap: 9px; margin-bottom: 8px; }
+.steps[hidden] { display: none; }
 .copy input { flex: 1; font-family: ui-monospace, monospace; font-size: 12px; }
 .log { font-size: 12px; color: var(--muted); max-height: 140px; overflow: auto; }
 .toast { position: fixed; inset: auto auto 22px 50%; margin: 0; color: var(--text); transform: translateX(-50%); background: var(--bg3); border: 1px solid var(--accent); padding: 11px 20px; border-radius: min(23px, var(--round)); z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
@@ -1228,7 +1230,16 @@ if (document.documentElement.classList.contains("in-app")) {
     <label class="switch"><input type="checkbox" id="introOn"><span></span>Startanimation beim Öffnen zeigen</label>
     <label class="switch" id="soundBox"><input type="checkbox" id="soundOn"><span></span><div>Startton<small>Viele Browser spielen ihn erst ab, wenn sie dieser Seite Ton erlauben</small></div></label>
     <h2><svg class="i"><use href="/static/icons.svg#plug"/></svg> Browser-Erweiterung einrichten</h2>
-    <div class="hint">In den Einstellungen der Erweiterung diese beiden Werte eintragen:</div>
+    <div id="extHere" class="steps" hidden>
+      <div class="hint">Einmal einrichten, danach hält Kinbox die Erweiterung von selbst aktuell.</div>
+      <div class="hint">1. Diese Adresse in einem neuen Tab öffnen und dort oben rechts den „Entwicklermodus“ einschalten:</div>
+      <div class="copy"><input id="extChrome" readonly value="chrome://extensions" aria-label="Seite der Erweiterungen"><button type="button" class="btn" data-copy="extChrome">Kopieren</button></div>
+      <div class="hint">2. Auf „Entpackte Erweiterung laden“ klicken, diesen Ordner einfügen und „Ordner auswählen“ drücken:</div>
+      <div class="copy"><input id="extFolder" readonly aria-label="Ordner der Erweiterung"><button type="button" class="btn" data-copy="extFolder">Kopieren</button><button type="button" class="btn" id="extOpen">Zeigen</button></div>
+      <div class="hint">3. Es öffnet sich ein Kinbox-Fenster: dein Profil antippen, fertig. Eine ältere Kinbox-Erweiterung danach entfernen.</div>
+    </div>
+    <div id="extThere" class="hint" hidden>Auf diesem PC läuft Kinbox nicht selbst: <a id="extZip" target="_blank" rel="noopener">Erweiterung herunterladen</a>, entpacken und in Chrome unter „chrome://extensions“ mit „Entpackte Erweiterung laden“ hinzufügen. Bei einer neuen Version zeigt sie einen Hinweis.</div>
+    <div class="hint">Zum Verbinden von Hand:</div>
     <div class="copy"><input id="extUrl" readonly aria-label="Server-Adresse"><button type="button" class="btn" data-copy="extUrl">Kopieren</button></div>
     <div class="copy"><input id="extToken" readonly type="password" aria-label="Token"><button type="button" class="btn" data-copy="extToken">Kopieren</button></div>
     <h2><svg class="i"><use href="/static/icons.svg#phone"/></svg> Android-App einrichten</h2>
@@ -3389,6 +3400,7 @@ async function copy(input) {
   try { await navigator.clipboard.writeText(input.value); } catch { document.execCommand("copy"); }
   input.type = was; toast("Kopiert");
 }
+$("#extOpen").onclick = () => api("/api/extension/open", { method: "POST" }).catch((e) => toast(e.message, true));
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copy($("#" + b.dataset.copy)); });
 
 // ---- Einstellungen ------------------------------------------------------
@@ -3629,6 +3641,10 @@ async function openSettings(tab = "home", restore = false) {
     $("#profPin").placeholder = me.has_pin ? "unverändert" : "keine PIN";
     $("#profInfo").innerHTML = `${isAdmin ? "Admin · " : ""}${fmtBytes(p.usage) || "0 B"} genutzt${p.quota_gb ? ` von ${p.quota_gb} GB` : ""} · Ordner: <code>${esc(me.folder || "(Hauptordner)")}</code>`;
     $("#extUrl").value = location.origin; $("#extToken").value = m.token;
+    api("/api/extension").then((x) => {
+      $("#extHere").hidden = !x.folder; $("#extThere").hidden = !!x.folder;
+      $("#extFolder").value = x.folder; $("#extOpen").hidden = !x.can_open; $("#extZip").href = x.zip;
+    }).catch(() => {});
     $("#appConnect").href = `kinbox://setup?server=${encodeURIComponent(location.origin)}&token=${encodeURIComponent(m.token)}`;
     drawClean(p.cleanup);
     renderLog(p.cleanup_log);
@@ -3990,8 +4006,8 @@ let toastT;
 function toast(msg, err = false) { const el = $("#toast"); el.textContent = msg; el.className = "toast" + (err ? " err" : ""); el.hidden = false; try { el.hidePopover(); el.showPopover(); } catch {}   // Popover: auch über offenen Fenstern sichtbar
   clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3000); }
 
-const setAt = history.state?.set || (location.hash === "#profil" ? "home" : "");   // zurück aus den Einstellungen der App
-if (location.hash === "#profil") history.replaceState(null, "", location.pathname);
+const setAt = history.state?.set || ({ "#profil": "home", "#erweiterung": "app" }[location.hash] || "");   // zurück aus den Einstellungen der App
+if (["#profil", "#erweiterung"].includes(location.hash)) history.replaceState(null, "", location.pathname);
 if (token) { openLib(); pollJobs(); if (setAt) openSettings(setAt, !!history.state?.set); } else showPicker();
 </script>
 </body>

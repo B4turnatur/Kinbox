@@ -45,7 +45,7 @@ Android (JDK 21 + Android SDK, Pfad in `android/local.properties` als `sdk.dir=�
 
 ## Release
 
-1. `APP_VERSION` in `server/server.py` erhöhen, bei Änderungen in `extension/` auch `version` in `manifest.json`.
+1. `APP_VERSION` in `server/server.py` erhöhen, bei Änderungen in `extension/` auch `version` in `manifest.json` und `EXT_VERSION` in `server/server.py` (beide gleich) – nur mit neuer Nummer erneuert sich die Erweiterung bei den Nutzern.
 2. Tests, READMEs (`README.md` Englisch, `README.de.md` Deutsch) und `PROGRESS.md` aktualisieren, committen, pushen.
 3. `git tag vX.Y.Z` und `git push origin vX.Y.Z`. Der Tag muss zu `APP_VERSION` passen.
 

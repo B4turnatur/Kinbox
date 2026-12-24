@@ -92,7 +92,7 @@ Der Nutzer bedient alles ohne Terminal. Antworten auf **Deutsch**, einfach erkl�
 - Jede neue Download-Option: in `build_args()` validieren (Whitelist/Regex), nie Nutzereingaben ungeprüft an yt-dlp/ffmpeg geben; Pfade nur unterhalb des Download-Ordners.
 - Mehrbenutzer: jede API-Route prüft Besitz (`me()`, `is_admin()`, `_entry(write=...)`, `_get()`); Admin-only via `need_admin()`.
 - Abwärtskompatibel bleiben: alte `settings.json`/`library.json`/`jobs.json` müssen beim Start migriert werden (siehe `users_load()`, `migrate_owners()`).
-- Bei Änderungen an Erweiterung: `manifest.json`-Version erhöhen. Bei Server: `APP_VERSION`.
+- Bei Änderungen an Erweiterung: `manifest.json`-Version und `EXT_VERSION` in `server.py` erhöhen (gleich halten). Bei Server: `APP_VERSION`.
 - UI-Texte auf Deutsch schreiben **und** in `extension/lib/i18n.js` (EN bzw. PAT) übersetzen; danach nach `server/static/i18n.js` kopieren und `node tests/test_i18n.mjs` laufen lassen. Texte, die nicht im DOM landen (alert/prompt/Benachrichtigung/Kontextmenü/Content-Skripte), mit `t()` umschließen; keine lokale Variable `t` nennen.
 - README.md (Englisch) und README.de.md (Deutsch) beide pflegen.
 - Nach Änderungen testen (siehe CONTRIBUTING.md → „Testen“), dann README.md aktualisieren, wenn sich Bedienung ändert.

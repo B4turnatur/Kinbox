@@ -9,11 +9,13 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Aktueller Stand
 - Version **4.3.0** (Erweiterung 4.3.0) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.2.1: neues Erweiterungs-Fenster (Leiste, Kino, Legacy), Sammlung beim Herunterladen, Abonnieren, neue Knöpfe auf Webseiten.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
+- Auf `main`, noch nicht veröffentlicht: **4.4.0** (Erweiterung 4.4.0) – Erweiterung aktualisiert sich selbst.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
+0. **4.4.0 veröffentlichen**, nur wenn der Nutzer es ausdrücklich sagt. Danach an der echten Kinbox.exe prüfen: Ordner `Erweiterung` erscheint, einmal laden, beim nächsten Update kommt die Erweiterung von selbst mit (bisher in Chrome mit nachgestelltem Ordner geprüft, exe nur gebaut, nicht gestartet).
 0. **Neue Erweiterung im Alltag prüfen** (Nutzer wollte vor dem Release nicht testen): Knöpfe auf echtem TikTok/Instagram/X/Reddit, Abo und Sammlung mit der echten Mediathek. YouTube-Seite wurde in Chrome angesehen.
 0. **Rückmeldung zur neuen Webseite** mit der echten Mediathek am PC abwarten (bisher nur Testdaten).
 1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.3.0 selbst anbieten, sobald der Server auf 4.3.0 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
@@ -45,7 +47,8 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Kein Build-Schritt für Mediathek und Erweiterung (reines HTML/CSS/JS).
 - Übersetzung per Wörterbuch DE→EN + MutationObserver (`i18n.js`) statt Schlüsseln überall – kleiner Umbau, Server-Fehlertexte werden mit übersetzt.
 - Icons als SVG-Sprite, Design per CSS-Variablen + `data-style`; Aussehen liegt pro Profil auf dem Server.
-- VERWORFEN: Erweiterungs-Auto-Update (nicht gewünscht; Off-Store geht auf privaten Windows-PCs nicht). PWA mit Share-Target (braucht HTTPS).
+- Erweiterung aktualisiert sich seit 4.4 selbst (vom Nutzer gewünscht): exe bringt sie mit, `ext_sync()` hält `Erweiterung/` neben der exe aktuell (`manifest.json` zuletzt), `selfUpdate()` in background.js startet neu, wenn kein Kinbox-Fenster offen ist. `kinbox-server.json` im Ordner nennt nur die Adresse, nie den Token. Erstes Laden bleibt Handarbeit (Chrome erlaubt es nicht anders); Entwicklermodus muss an bleiben. VERWORFEN: Chrome Web Store (YouTube-Downloader werden abgelehnt), Registry-/Richtlinien-Tricks, `key` im Manifest (neue ID, Einstellungen weg).
+- VERWORFEN: PWA mit Share-Target (braucht HTTPS).
 
 **Profile & Sicherheit**
 - Token pro Person statt Benutzername/Passwort; PIN nur für die Profil-Auswahl. Admin behält den Hauptordner, andere bekommen `download_dir/<Name>`.
@@ -113,6 +116,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.4.0 Erweiterung aktualisiert sich selbst, Einrichten in drei Schritten, Hinweis auf anderen PCs – server.py (`ext_sync()`, `/api/extension`), background.js (`selfUpdate()`), shell.js (`updateHint()`), library.html, release.yml, tests/test_extension_update.py
 - 2026-12-24 – 4.3.0 Erweiterungs-Fenster neu: Leiste/Kino/Legacy passend zum Profil, kleine Mediathek mit Player, Profilseite, Anmelden mit PIN statt Token, Einstellungen mit Menü – extension/lib/shell.js, shell.css, popup.*, options.*, common.js (`ACCENTS`, `syncLook()`), theme.js, i18n.js; beim Herunterladen „In Sammlung“ wählen (Option `collection`, `coll_put()`, `GET /api/collections`) – server.py, tests/test_autocoll.py; Kanal/Playlist abonnieren; Knöpfe auf Webseiten im neuen Aussehen – content/ui.js, content/kb.css, tests/test_subs.py
 - 2026-12-24 – 4.2.1 Markierung gleitet beim Reiterwechsel, im Kino schiebt sich die ganze Seite nach links/rechts, Kino-Menü genau in der Seitenmitte, Kino mit Seite „Sammlungen“ – library.html (`markNav()`, `pageTurn()`, `showLib()`, `drawTiles()`), i18n.js
 - 2026-12-24 – 4.2.0 Webseite am PC mit drei Aufbauten zur Auswahl (Seitenleiste, Kino, Legacy) unter Profil → Design; Logo in Papier/Terminal sitzt wieder im Rahmen – library.html (`kbPlace()`, `drawColls()`), server.py (`LOOK_LAYOUTS`), intro.js, i18n.js, tests/test_hardening.py
@@ -126,5 +130,4 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 3.29.0 vor dem Herunterladen umbenennen (Option `name`): Stift auf der Download-Seite, Feld im Link-Fenster, `/api/add?name=` – server.py (`custom_name()`, `place_named()`), popup.*, library.html, tests/test_name.py
 - 2026-12-24 – 3.28.2 (nie einzeln veröffentlicht) Knöpfe als Pillen, Suchleiste mit Filter-Symbol, Filter-Pille, Logo gleitet beim Wechsel zur Mediathek hin und zurück, kein blauer Antipp-Schleier – library.html, ui.css, theme.css (`.kbfrom`), app.js, nav.js, NavBar.kt
 - 2026-12-24 – 3.27.1–3.28.1 Standardfarbe Blau, App-Name in Unbounded, PIN-Eingabe gegen Doppelklick abgesichert, Download-Seite mit Link-Vorschlag und gemerkter Auswahl, Warteschlange in Gruppen, Profil-Seite, Leiste mit vier Punkten, ein Design für alle Seiten, PIN über Handy-Tastatur, Startanimation – popup.*, ui.css, library.html, intro.js, common.js, app.js, nav.js, MainActivity.kt, NavBar.kt
-- 2026-12-24 – 3.25.0–3.27.0 eigene Profilbilder, neues Logo, App aktualisiert sich über den Server, Leiste unten in der App – NavBar.kt, nav.js, Update.kt, MainActivity.kt, server.py, library.html, tests/test_avatar.py, tests/test_android_update.py
-- 2026-09-27 bis 12-22 – 1.0–3.24.0 Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player
+- 2026-09-27 bis 12-24 – 1.0–3.27.0 eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

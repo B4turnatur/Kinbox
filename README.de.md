@@ -84,16 +84,16 @@ Läuft auf deinem PC, keine Cloud, kein Konto. Nur dieser PC oder fürs ganze He
 
 ### Am einfachsten: Kinbox.exe (Windows, ohne Python)
 
-1. Im [neuesten Release](https://github.com/B4turnatur/Kinbox/releases/latest) **`Kinbox.exe`** und **`Kinbox-Extension.zip`** herunterladen.
+1. Im [neuesten Release](https://github.com/B4turnatur/Kinbox/releases/latest) **`Kinbox.exe`** herunterladen. Die Browser-Erweiterung ist schon dabei.
 2. `Kinbox.exe` in einen eigenen Ordner legen, z. B. `C:\Kinbox`, und doppelklicken. Windows warnt eventuell „Der Computer wurde durch Windows geschützt“. Dann auf **Weitere Informationen → Trotzdem ausführen** klicken. Die exe ist nicht signiert.
 3. Ein Einrichtungsfenster öffnet sich. **Nur auf diesem PC** oder **Server fürs Heimnetz** wählen und auf **Einrichten** klicken. Kinbox lädt yt-dlp, gallery-dl, ffmpeg und deno herunter (ca. 160 MB) und legt sie in `tools\` ab. Beim Heimnetz die Nachfrage der Windows-Firewall mit „Zugriff zulassen“ bestätigen.
-4. Das Fenster zeigt **Adresse** und **Token** für die Erweiterung an (mit Kopieren-Knopf). Kinbox startet ab jetzt bei der Anmeldung automatisch. Ein erneuter Doppelklick auf `Kinbox.exe` öffnet die Mediathek.
+4. Danach auf **Erweiterung einrichten** klicken: Die Mediathek zeigt die drei Schritte dafür (siehe Abschnitt 2). Adresse und Token stehen auch im Fenster. Kinbox startet ab jetzt bei der Anmeldung automatisch. Ein erneuter Doppelklick auf `Kinbox.exe` öffnet die Mediathek.
 
 <p align="center"><img src="docs/images/setup-de.png" alt="Kinbox-Einrichtungsfenster"></p>
 
 yt-dlp aktualisierst du in den Einstellungen der Erweiterung mit „yt-dlp aktualisieren“.
 
-**Kinbox selbst** aktualisierst du in der Mediathek als Admin → Profil → **Server-Einstellungen** → „Jetzt aktualisieren“. Kinbox lädt die neueste Version von GitHub und startet sich selbst neu (geht mit `Kinbox.exe` und mit der Python-Installation; vorher laufende Downloads abwarten). Die Browser-Erweiterung wird weiterhin separat aktualisiert.
+**Kinbox selbst** aktualisierst du in der Mediathek als Admin → Profil → **Server-Einstellungen** → „Jetzt aktualisieren“. Kinbox lädt die neueste Version von GitHub und startet sich selbst neu (geht mit `Kinbox.exe` und mit der Python-Installation; vorher laufende Downloads abwarten). Die Browser-Erweiterung auf demselben PC aktualisiert sich dabei mit.
 
 ### Windows mit Python (install.bat)
 
@@ -138,9 +138,13 @@ python3 server/server.py
 
 ## 2. Erweiterung im Browser installieren
 
+**Auf dem PC, auf dem `Kinbox.exe` läuft – einmal einrichten, danach aktualisiert sie sich von selbst:** Mediathek → Profil → **App & Verbindung** öffnen und den drei Schritten folgen. Kinbox legt die Erweiterung dafür in den Ordner `Erweiterung` neben `Kinbox.exe` und hält ihn aktuell; die Erweiterung startet sich nach einem Update selbst neu. Der Entwicklermodus muss in Chrome eingeschaltet bleiben.
+
+**Auf anderen PCs:**
+
 1. `chrome://extensions` öffnen (Edge: `edge://extensions`).
 2. Oben rechts **Entwicklermodus** einschalten.
-3. **„Entpackte Erweiterung laden"** → den Ordner `extension` auswählen (oder die entpackte `Kinbox-Extension.zip`).
+3. **„Entpackte Erweiterung laden"** → den Ordner `extension` auswählen (oder die entpackte `Kinbox-Extension.zip` aus dem [neuesten Release](https://github.com/B4turnatur/Kinbox/releases/latest)). Bei einer neuen Version zeigt die Erweiterung einen Hinweis: Zip laden, Dateien im Ordner ersetzen, fertig.
 4. Die Einstellungsseite öffnet sich: Adresse `http://192.168.178.20:8765` und Token eintragen → **Speichern & testen**.
 5. Tipp: Erweiterung über das Puzzle-Symbol anheften.
 

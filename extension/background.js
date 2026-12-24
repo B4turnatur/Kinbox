@@ -1,5 +1,5 @@
 import "./lib/i18n.js";
-import { api, getSettings, allPresets, presetOptions, fileUrl, libraryUrl, youtubeId, isSocial, mediaUrlForTab, injectContent } from "./lib/common.js";
+import { api, getSettings, allPresets, presetOptions, fileUrl, libraryUrl, youtubeId, isSocial, mediaUrlForTab, injectContent, newer, folderVersion, normalizeUrl, saveSettings } from "./lib/common.js";
 
 // ------------------------------------------------------------------------
 // Kontextmenü
@@ -25,7 +25,8 @@ async function rebuildMenus() {
 chrome.runtime.onInstalled.addListener(async (d) => {
   await buildMenus();
   const s = await getSettings();
-  if (d.reason === "install" || !s.serverUrl) chrome.runtime.openOptionsPage();
+  if (!s.serverUrl && await knownServer()) openWindow({ view: "profile" });   // aus dem Kinbox-Ordner geladen: nur noch Profil antippen
+  else if (d.reason === "install" || !s.serverUrl) chrome.runtime.openOptionsPage();
   // Schon offene Tabs bekommen die Content-Skripte sonst erst nach dem Neuladen (nach Updates: tote Knöpfe)
   if (d.reason === "install" || d.reason === "update") {
     for (const cs of chrome.runtime.getManifest().content_scripts) {
@@ -33,7 +34,32 @@ chrome.runtime.onInstalled.addListener(async (d) => {
     }
   }
 });
-chrome.runtime.onStartup.addListener(() => { buildMenus(); poll(); });
+chrome.runtime.onStartup.addListener(() => { buildMenus(); poll(); selfUpdate(); });
+
+/** Kinbox legt seine Adresse in den Ordner der Erweiterung (kinbox-server.json, ext_sync() in server.py) */
+async function knownServer() {
+  try {
+    const url = normalizeUrl((await (await fetch(chrome.runtime.getURL("kinbox-server.json"))).json()).server);
+    if (!/^https?:\/\//.test(url)) return false;
+    await saveSettings({ serverUrl: url });
+    return true;
+  } catch { return false; }                                // von Hand geladene Erweiterung: Datei gibt es nicht
+}
+
+/** Liegt im Ordner eine neuere Version, neu starten – aber nicht, während ein Kinbox-Fenster offen ist.
+    Klappt der Neustart nicht, erst nach einer Stunde wieder versuchen (sonst Endlosschleife). */
+async function selfUpdate(now = false) {
+  const have = chrome.runtime.getManifest().version, disk = await folderVersion();
+  if (newer(disk, have) !== 1) return false;
+  const { selfUpd } = await chrome.storage.local.get("selfUpd");
+  if (!now) {
+    if (selfUpd?.v === disk && Date.now() - selfUpd.at < 3600000) return false;
+    if ((await chrome.runtime.getContexts({ contextTypes: ["POPUP", "TAB"] })).length) return false;
+  }
+  await chrome.storage.local.set({ selfUpd: { v: disk, at: Date.now() } });
+  chrome.runtime.reload();
+  return true;
+}
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "sync" && (changes.presets || changes.hiddenBuiltins)) buildMenus();
@@ -70,8 +96,9 @@ chrome.commands.onCommand.addListener(async (cmd, tab) => {
   if (cmd === "quick-mp3") await quickQueue(url, MP3_PRESET, meta, tab.id).catch(() => {});
 });
 
-function openOptionsWindow(url, tabId) {
-  const q = new URLSearchParams({ url: url || "", tab: tabId ?? "", window: "1" });
+const openOptionsWindow = (url, tabId) => openWindow({ url: url || "", tab: tabId ?? "" });
+function openWindow(params) {
+  const q = new URLSearchParams({ ...params, window: "1" });
   return chrome.windows.create({ url: chrome.runtime.getURL("popup.html?" + q), type: "popup", width: 460, height: 780 });
 }
 
@@ -275,7 +302,7 @@ chrome.notifications.onClicked.addListener(async (nid) => {
 });
 
 chrome.alarms.get("poll").then((a) => a || chrome.alarms.create("poll", { periodInMinutes: 5 })).catch(() => {});
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === "poll") poll(); });
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === "poll") { poll(); selfUpdate(); } });
 
 // ------------------------------------------------------------------------
 // Nachrichten von Popup und YouTube-Skript
@@ -308,6 +335,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
           await track(msg.id, { saveToPc: !!msg.saveToPc, title: msg.title });
           poll();
           return reply({ ok: true });
+        case "selfUpdate":
+          return reply({ ok: await selfUpdate(true) });
         case "poll":
           poll();
           return reply({ ok: true });

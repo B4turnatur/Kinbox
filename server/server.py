@@ -28,7 +28,8 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "4.3.0"
+APP_VERSION = "4.4.0"
+EXT_VERSION = "4.4.0"      # = version in extension/manifest.json (Test prüft es); ältere Erweiterungen zeigen dann einen Hinweis
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno
@@ -2911,7 +2912,7 @@ def _my_log(limit: int) -> list:
 @app.get("/api/ping")
 def ping():
     u = me()
-    return jsonify(ok=True, version=APP_VERSION, ytdlp=ytdlp_version(),
+    return jsonify(ok=True, version=APP_VERSION, extension=EXT_VERSION, ytdlp=ytdlp_version(),
                    ffmpeg=cached("ffmpeg", has_ffmpeg), js_runtime=cached("js", js_runtime),
                    download_dir=str(user_root(u)) if not is_admin() else str(download_root()),
                    max_parallel=SETTINGS["max_parallel"],
@@ -4365,6 +4366,71 @@ def app_update_check():
     return jsonify(current=APP_VERSION, latest=latest, available=_vtuple(latest) > _vtuple(APP_VERSION))
 
 
+# ---- Browser-Erweiterung aktuell halten ----
+# Chrome erlaubt auf privaten PCs keine automatische Installation. Die Erweiterung wird deshalb einmal von Hand aus einem festen
+# Ordner geladen; Kinbox hält diesen Ordner aktuell, und sie startet sich selbst neu, sobald dort eine neuere Version liegt
+# (selfUpdate() in extension/background.js).
+
+def ext_dir() -> Path | None:
+    """Ordner, aus dem der Browser die Erweiterung lädt. exe: „Erweiterung“ neben Kinbox.exe, Quelltext: extension/ daneben."""
+    if FROZEN:
+        return BASE_DIR / "Erweiterung"
+    d = BASE_DIR.parent / "extension"
+    return d if (d / "manifest.json").is_file() else None
+
+
+def ext_write(files: dict[Path, bytes]) -> bool:
+    """Geänderte Dateien ersetzen, manifest.json zuletzt – erst dann sieht die Erweiterung die neue Version, nie eine halbe."""
+    changed = False
+    for dest, data in sorted(files.items(), key=lambda x: x[0].name == "manifest.json"):
+        if dest.is_file() and dest.read_bytes() == data:
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_name(dest.name + ".neu")
+        tmp.write_bytes(data)
+        os.replace(tmp, dest)
+        changed = True
+    return changed
+
+
+def ext_sync(src: Path | None = None) -> bool:
+    """Kinbox.exe: mitgelieferte Erweiterung in ihren Ordner legen. Dazu die Adresse dieses Servers, damit niemand sie eintippen muss."""
+    src, dst = src or Path(getattr(sys, "_MEIPASS", BASE_DIR)) / "extension", ext_dir()
+    if not dst or not (src / "manifest.json").is_file():
+        return False
+    files = {dst / f.relative_to(src): f.read_bytes() for f in src.rglob("*") if f.is_file()}
+    files[dst / "kinbox-server.json"] = json.dumps({"server": f"http://127.0.0.1:{int(SETTINGS['port'])}"}).encode()
+    try:
+        return ext_write(files)
+    except OSError as e:                  # Datei gerade gesperrt: beim nächsten Start klappt es
+        print(f"[!] Erweiterung nicht aktualisiert: {e}")
+        return False
+
+
+def _this_pc() -> bool:
+    """Kommt die Anfrage vom selben PC, auf dem Kinbox läuft?"""
+    return not DOCKER and (request.remote_addr or "") in ("127.0.0.1", "::1", lan_ip())
+
+
+@app.get("/api/extension")
+def extension_info():
+    """Wie kommt die Erweiterung in den Browser? folder nur auf diesem PC (und nur für Admins: verrät einen Pfad)."""
+    here = _this_pc() and is_admin() and (d := ext_dir())
+    return jsonify(version=EXT_VERSION, folder=str(d) if here else "", can_open=bool(here and IS_WINDOWS),
+                   zip=f"https://github.com/{REPO}/releases/download/v{APP_VERSION}/Kinbox-Extension.zip")
+
+
+@app.post("/api/extension/open")
+def extension_open():
+    """Ordner der Erweiterung im Explorer zeigen – nur, wenn man vor diesem PC sitzt."""
+    need_admin()
+    d = ext_dir()
+    if not _this_pc() or not IS_WINDOWS or not d or not d.is_dir():
+        return err("Das geht nur auf dem PC, auf dem Kinbox läuft")
+    os.startfile(d)                       # fester Ordner, keine Eingabe von außen
+    return jsonify(ok=True)
+
+
 def _fetch_update(rel: dict) -> None:
     """Neue Version einspielen: exe → umbenennen + austauschen, sonst server.py + static/ überschreiben."""
     if FROZEN:
@@ -4387,9 +4453,14 @@ def _fetch_update(rel: dict) -> None:
     import zipfile
     with _https(f"https://github.com/{REPO}/archive/refs/tags/{rel['tag_name']}.zip", 120) as r:
         z = zipfile.ZipFile(io.BytesIO(r.read()))
-    files = {}
+    files, ext_files = {}, {}
     for m in z.namelist():
         path = m.split("/", 1)[-1]  # Archiv-Ordner „Kinbox-3.x.y/“ abschneiden
+        if path.startswith("extension/") and not m.endswith("/") and not DOCKER and (ext := ext_dir()):
+            dest = (ext / path[len("extension/"):]).resolve()
+            if ext.resolve() in dest.parents:
+                ext_files[dest] = z.read(m)
+            continue
         if m.endswith("/") or not (path == "server/server.py" or path.startswith("server/static/")):
             continue
         dest = (BASE_DIR / path[len("server/"):]).resolve()
@@ -4401,6 +4472,7 @@ def _fetch_update(rel: dict) -> None:
     for dest, data in files.items():  # erst alles laden, dann schreiben – kein halbes Update bei Netzfehler
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
+    ext_write(ext_files)
 
 
 def _restart() -> None:
@@ -4797,6 +4869,8 @@ def main():
     for _ in range(8):
         threading.Thread(target=_worker, daemon=True).start()
     threading.Thread(target=_saver, daemon=True).start()
+    if FROZEN:
+        threading.Thread(target=ext_sync, daemon=True).start()
     # exe startet immer mit Windows; alte PowerShell-Verknüpfung (≤3.5.0, evtl. von Defender entfernt) → Registry
     if IS_WINDOWS and (FROZEN or (Path(os.environ.get("APPDATA", "")) / STARTUP_LNK).exists()):
         try:
@@ -5113,16 +5187,18 @@ def setup_gui() -> None:
         users_load()
         local, port, token = st["mode"] == "local", int(SETTINGS["port"]), admin_user()["token"]
         header(L("Fertig! Kinbox läuft.", "Done! Kinbox is running."),
-               L("Trag Adresse und Token in der Browser-Erweiterung unter Einstellungen ein. "
-                 "Kinbox startet ab jetzt automatisch – ein Doppelklick auf Kinbox.exe öffnet die Mediathek.",
-                 "Enter the address and token in the browser extension's settings. "
-                 "Kinbox now starts automatically – double-click Kinbox.exe to open the library."))
+               L("Als Nächstes die Browser-Erweiterung einrichten – einmal, danach aktualisiert sie sich selbst. "
+                 "Kinbox startet ab jetzt automatisch; ein Doppelklick auf Kinbox.exe öffnet die Mediathek.",
+                 "Next, set up the browser extension – once, after that it updates itself. "
+                 "Kinbox now starts automatically; double-click Kinbox.exe to open the library."))
         field(L("Adresse", "Address"), f"http://{'127.0.0.1' if local else lan_ip()}:{port}")
         field("Token", token)
         bar = tk.Frame(body, bg=BG)
         bar.pack(fill="x", pady=(24, 0))
+        button(bar, L("Erweiterung einrichten", "Set up extension"),
+               lambda: webbrowser.open(f"http://127.0.0.1:{port}/library?token={token}#erweiterung")).pack(side="right")
         button(bar, L("Mediathek öffnen", "Open library"),
-               lambda: webbrowser.open(f"http://127.0.0.1:{port}/library?token={token}")).pack(side="right")
+               lambda: webbrowser.open(f"http://127.0.0.1:{port}/library?token={token}"), primary=False).pack(side="right", padx=8)
         button(bar, L("Schließen", "Close"), root.destroy, primary=False).pack(side="right", padx=8)
         center()
 

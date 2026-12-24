@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
       - run: pip install "pyinstaller>=6.9" flask waitress certifi pillow
       - run: python .github/version_info.py "${{ github.ref_name }}"
-      - run: pyinstaller --onefile --noconsole --name Kinbox --icon server/static/icon.png --version-file version.txt --add-data "server/static;static" server/server.py
+      - run: pyinstaller --onefile --noconsole --name Kinbox --icon server/static/icon.png --version-file version.txt --add-data "server/static;static" --add-data "extension;extension" server/server.py
       - run: Compress-Archive -Path extension/* -DestinationPath dist/Kinbox-Extension.zip
       # Android-App: nur mit Signaturschlüssel (Secrets KINBOX_KEYSTORE_B64 + KINBOX_KEYSTORE_PASSWORD),
       # sonst könnten Nutzer spätere Versionen nicht als Update installieren.

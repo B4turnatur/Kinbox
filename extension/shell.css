@@ -41,6 +41,10 @@
   & .primary small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   & .primary { min-height: 50px; justify-content: center; padding: 6px 16px; font-size: 16px; font-weight: 650; }
   & .notice { border-radius: min(22px, var(--round)); }
+  & #updHint { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; background: var(--accent-bg); }
+  & #updHint b { flex-basis: 100%; }
+  & #updHint span { flex: 1 1 180px; color: var(--muted); font-size: 12.5px; }
+  & #updHint .act { background: var(--grad); color: var(--on); }
   & #view-download > .spacer { height: 0; }
   & .kinds { margin: 0 0 9px; padding: 4px; background: var(--bg2); }
   & .kinds button { min-height: 34px; }
@@ -185,6 +189,8 @@
   & .actionbar { padding-bottom: 9px; }
   & #view-download { padding-top: 0; }
   & #view-download:has(.media.empty) { padding-top: 64px; }
+  & #updHint { margin-top: 62px; }
+  & #view-download:has(.media.empty) #updHint { margin-top: 0; }
   & .media:not(.empty) { height: 206px; margin-inline: calc(-1 * var(--side)); border-radius: 0; background: none; }
   & .media:not(.empty) .thumb { -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
   & .media:not(.empty) .thumb::after { background: linear-gradient(rgba(6, 6, 12, .58), transparent 42%, transparent 48%, rgba(6, 6, 12, .74) 92%); }

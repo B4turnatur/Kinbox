@@ -272,6 +272,17 @@ export async function api(path, { method = "GET", body, timeout = 20000, setting
   return data;
 }
 
+/** Version vergleichen: 1 = a neuer, 0 = gleich, -1 = älter */
+export function newer(a, b) {
+  const p = (v) => String(v || "").split(".").map((x) => parseInt(x, 10) || 0), x = p(a), y = p(b);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) ? 1 : -1;
+  return 0;
+}
+/** Version, die im Ordner der (entpackt geladenen) Erweiterung liegt – nach einem Kinbox-Update neuer als die laufende */
+export async function folderVersion() {
+  try { return (await (await fetch(chrome.runtime.getURL("manifest.json"), { cache: "no-store" })).json()).version || ""; } catch { return ""; }
+}
+
 export async function libraryUrl() {
   const s = await getSettings();
   return `${await serverBase(s)}/library?token=${encodeURIComponent(s.token)}`;

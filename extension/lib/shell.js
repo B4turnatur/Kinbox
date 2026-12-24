@@ -2,7 +2,7 @@
 // Nur im Browser geladen – in der Android-App übernehmen Leiste (NavBar.kt) und Mediathek diese Aufgaben.
 // Aussehen: shell.css unter [data-layout] (side = Leiste, kino = Kino, legacy = Legacy; kommt aus dem Profil auf dem Server).
 import {
-  api, getSettings, saveSettings, serverBase, libraryUrl, escapeHtml, userPic, icon, fmtTime, fmtBytes, ACCENTS,
+  api, getSettings, saveSettings, serverBase, libraryUrl, escapeHtml, userPic, icon, fmtTime, fmtBytes, ACCENTS, newer, folderVersion,
 } from "./common.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -87,6 +87,19 @@ export async function setUser(user, text = "") {
   const base = await serverBase(ctx.settings());
   $("#whoami").innerHTML = user ? avatarHtml(user, base) : `<span class="av none">${icon("user")}</span>`;
   drawProfile(base);
+}
+/** Neue Version der Erweiterung? Liegt sie schon im Ordner, genügt ein Neustart; sonst (anderer PC) Download anbieten */
+export async function updateHint(ping) {
+  const have = chrome.runtime.getManifest().version, disk = await folderVersion(), box = $("#updHint");
+  const ready = newer(disk, have) === 1, away = !ready && newer(ping.extension, have) === 1;
+  box.hidden = !ready && !away;
+  if (box.hidden) return;
+  box.innerHTML = `<b></b><span></span><button class="act"></button>`;
+  $("b", box).textContent = "Neue Version der Erweiterung";
+  $("span", box).textContent = ready ? "Sie liegt schon bereit." : "Herunterladen, entpacken und die Dateien im Ordner der Erweiterung ersetzen. Den Rest macht sie selbst.";
+  $("button", box).textContent = ready ? "Jetzt neu starten" : "Herunterladen";
+  $("button", box).onclick = () => ready ? chrome.runtime.sendMessage({ type: "selfUpdate" })
+    : chrome.tabs.create({ url: `https://github.com/B4turnatur/Kinbox/releases/download/v${encodeURIComponent(ping.version)}/Kinbox-Extension.zip` });
 }
 /** Einstellungen anderswo geändert (Einstellungs-Tab, Webseite): Aussehen und Profilseite nachziehen */
 export function refresh() { globalThis.kbLook(ctx.settings()); drawProfile(); }
@@ -266,7 +279,7 @@ function bindProfile() {
 async function drawProfile(b) {
   const s = ctx.settings(), u = who?.user, at = b ?? await serverBase(s);
   $("#profHead").innerHTML = `<span class="avdot ${u ? "on" : "off"}">${u ? avatarHtml(u, at, "xl") : `<span class="av xl none">${icon("user")}</span>`}</span>
-    <b translate="no">${escapeHtml(u?.name || "Kinbox")}</b><small>${escapeHtml(u ? "Verbunden" : who?.text || (s.serverUrl ? "Verbinde …" : "Kein Server eingestellt"))}</small>`;
+    <b translate="no">${escapeHtml(u?.name || "Kinbox")}</b><small>${escapeHtml(u ? "Verbunden" : s.serverUrl && !s.token && who ? "Noch nicht angemeldet – wähle dein Profil" : who?.text || (s.serverUrl ? "Verbinde …" : "Kein Server eingestellt"))}</small>`;
   for (const c of $$("#profRows [data-set]")) c.checked = !!s[c.dataset.set];
   $("#pSwitch").hidden = !s.serverUrl;
   $("#pSwitch .t").textContent = u || s.token ? "Profil wechseln" : "Anmelden";

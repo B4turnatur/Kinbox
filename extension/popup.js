@@ -882,6 +882,7 @@ async function checkServer() {
     const look = await syncLook(p.user);
     if (look) Object.assign(settings, look);
     shell?.setUser(p.user || null);
+    shell?.updateHint(p);
     if (p.user && shell) st.title = `${p.user.name} · ` + st.title;
     else if (p.user) {
       const w = $("#whoami");

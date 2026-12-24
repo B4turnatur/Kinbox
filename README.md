@@ -93,6 +93,7 @@ Runs on your PC, no cloud, no account. Just this PC or your whole home network.
 - **Download at night** (scheduled window), duplicate warning (downloading a single video again – e.g. in better quality – replaces the old file), matching pills for every kind plus your own saved selections
 - **One-click buttons** on YouTube, TikTok, Instagram, X and Reddit, right-click menu, keyboard shortcuts, notifications with "Save to this PC". The floating button can be moved to any corner of the video or hidden per site (button menu ▾ or *Settings → Behavior*)
 - **Your layout**: on a computer the website comes in three layouts (Profile → Design): **Sidebar** (default, menu and collections on the left), **Cinema** (edge-to-edge picture with a floating menu) and **Legacy** (as in versions up to 4.1); phones and the app keep their layout
+- **Extension window** with four pages: Download, Queue, a small **Library** (search and play recent downloads) and **Profile** (switch with PIN, design, buttons on websites); layout, style and colour come from your profile on the server
 - **Your look**: five styles (Classic, Clean = pure black for OLED, Paper, Terminal, Gradient with one or two colours), eight accent colors plus **your own** from a colour wheel or hex code, clean line icons – in the extension under *Settings → Appearance*, in the library per profile under *your profile → Design*
 - **Home screen:** a large stage with the video you last started or the newest one (plays briefly on mute) plus rows to browse – continue watching, new for you, clips, from the family, favourites, your collections, music. **Surprise me** starts a random video
 - **Clips:** portrait videos (up to 10 minutes) full screen, swipe to the next. Tap = pause, double tap = favourite, ↑/↓ on a PC; optional autoplay
@@ -255,7 +256,7 @@ This file is created on first start. Restart the server after editing it.
 - **YouTube downloads suddenly fail:** Settings → "Update yt-dlp".
 - **Windows Defender reports `Kinbox.exe` as a trojan (e.g. `Bearfoos!ml`):** a false positive of the AI heuristic – unsigned tools that download programs and start with Windows look suspicious to it. Versions before 3.5.1 triggered it more often (hidden PowerShell); please update. You can report the file to Microsoft as a false positive: [microsoft.com/wdsi/filesubmission](https://www.microsoft.com/wdsi/filesubmission). The source code is all in `server/server.py`.
 - **"Sign in to confirm you're not a bot" / Instagram "login required":** set up cookies (see above).
-- **No "Kinbox" button on TikTok etc.:** reload the page and check *Settings → Behavior → Show on*. The right-click menu and the popup always work.
+- **No "Kinbox" button on TikTok etc.:** reload the page and check *Settings → Buttons and notifications → Show on*. The right-click menu and the popup always work.
 - **The floating button covers something:** button menu ▾ → "Move button to another corner" or "Hide on this site".
 - **A video won't play in the library:** the browser can't play that format (e.g. MKV/H.265). Download it to the device instead, or choose MP4.
 - **Error details:** queue → "⋯" on the job → "Details".

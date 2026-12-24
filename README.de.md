@@ -212,6 +212,7 @@ Jede Person hat ihren **eigenen Bereich**: eigener Ordner, eigene Mediathek, eig
 | **Schnellzugriff** | „Kinbox"-Button unter YouTube-Videos, schwebender Button auf TikTok, Instagram, X und Reddit (Ecke wählbar, pro Seite abschaltbar: Menü ▾ am Knopf oder *Einstellungen → Verhalten*), Rechtsklick, Tastenkürzel |
 | **Benachrichtigung** | wenn fertig – mit Knopf „Auf diesen PC speichern" |
 | **Aufbau der Webseite** | am Computer drei zur Auswahl (Profil → Design): **Seitenleiste** (Standard: Menü und Sammlungen links), **Kino** (großes Bild bis zum Rand, Menü schwebt darüber) und **Legacy** (wie bis Version 4.1); am Handy und in der App bleibt der Aufbau gleich |
+| **Erweiterungs-Fenster** | vier Seiten: Download, Warteschlange, kleine **Mediathek** (zuletzt Geladenes suchen und abspielen) und **Profil** (mit PIN wechseln, Design, Knöpfe auf Webseiten); Aufbau, Stil und Farbe kommen aus deinem Profil auf dem Server |
 | **Aussehen** | fünf Stile (Klassisch, Schlicht = Tiefschwarz für OLED, Papier, Terminal, Verlauf mit einer oder zwei Farben), acht fertige Farben und eine **eigene Farbe** aus dem Farbkreis oder per Hex-Code, schlichte Linien-Icons – Erweiterung: *Einstellungen → Aussehen*, Mediathek (pro Profil): *dein Profil → Design* |
 
 Tastenkürzel: **Alt+Shift+D** Popup · **Alt+Shift+Q** aktuelle Seite sofort laden · **Alt+Shift+M** als MP3. Unter `chrome://extensions/shortcuts` änderbar.
@@ -287,7 +288,7 @@ Wird beim ersten Start angelegt. Nach Änderungen den Server neu starten.
 - **YouTube-Downloads scheitern plötzlich** – Einstellungen → „yt-dlp aktualisieren".
 - **Windows Defender meldet `Kinbox.exe` als Trojaner (z. B. `Bearfoos!ml`)** – Fehlalarm der KI-Erkennung: Unsignierte Programme, die andere Programme herunterladen und mit Windows starten, wirken auf sie verdächtig. Versionen vor 3.5.1 lösten das häufiger aus (unsichtbares PowerShell); bitte aktualisieren. Die Datei kannst du bei Microsoft als Fehlalarm melden: [microsoft.com/wdsi/filesubmission](https://www.microsoft.com/wdsi/filesubmission). Der komplette Quellcode steht in `server/server.py`.
 - **„Sign in to confirm you're not a bot" / Instagram „login required"** – Cookies einrichten (siehe oben).
-- **Kein „Kinbox"-Button auf TikTok & Co.** – Seite neu laden und *Einstellungen → Verhalten → Anzeigen auf* prüfen. Rechtsklick → „Mit Kinbox herunterladen" und das Popup funktionieren immer.
+- **Kein „Kinbox"-Button auf TikTok & Co.** – Seite neu laden und *Einstellungen → Knöpfe und Hinweise → Anzeigen auf* prüfen. Rechtsklick → „Mit Kinbox herunterladen" und das Popup funktionieren immer.
 - **Der schwebende Knopf verdeckt etwas** – Menü ▾ am Knopf → „Knopf in andere Ecke“ oder „Auf dieser Seite ausblenden“.
 - **Video spielt in der Mediathek nicht** – Format (z. B. MKV/H.265) kann der Browser nicht; „Auf dieses Gerät" laden oder MP4 wählen.
 - **Fehlerdetails** – in der Warteschlange beim Auftrag auf „⋯“ und dann auf „Details“ klicken.

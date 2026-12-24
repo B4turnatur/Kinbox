@@ -62,10 +62,16 @@ export const DEFAULT_SETTINGS = {
   style: "classic",     // classic | clean | paper | mono | gradient
   accent: "#3d6af2",    // Blau aus dem Logo
   accentB: "",          // zweite Farbe im Stil „Verlauf“, leer = eine Farbe
+  layout: "side",       // Aufbau: side | kino | legacy (wie bei der Webseite, kommt aus dem Profil)
   defaults: { ...DEFAULT_OPTIONS },
   presets: [],          // eigene Presets: {id, name, icon, options}
   hiddenBuiltins: [],   // ausgeblendete eingebaute Presets
 };
+
+export const ACCENTS = [
+  ["#3d6af2", "Blau"], ["#7d5cff", "Violett"], ["#11968a", "Petrol"], ["#2f9e44", "Grün"],
+  ["#e8590c", "Orange"], ["#e03131", "Rot"], ["#d6336c", "Pink"], ["#5c5f66", "Graphit"],
+];
 
 // Token liegt in storage.sync (wie bis 3.9) und zusätzlich als Kopie in storage.local.
 // 3.10.0 hatte ihn aus sync gelöscht – Chrome hat das Löschen auf alle PCs mit demselben Google-Konto
@@ -107,9 +113,10 @@ export function splitError(msg) {
 // Aussehen (Stil + Farbe) gehört zum Profil auf dem Server und gilt überall. `user` kommt aus /api/ping.
 export async function syncLook(user) {
   if (!user || user.look === undefined) return null;      // älterer Server
-  const look = { style: user.look?.style || DEFAULT_SETTINGS.style, accent: user.look?.accent || DEFAULT_SETTINGS.accent, accentB: user.look?.accentB || "" };
+  const look = { style: user.look?.style || DEFAULT_SETTINGS.style, accent: user.look?.accent || DEFAULT_SETTINGS.accent, accentB: user.look?.accentB || "",
+    layout: user.look?.layout || DEFAULT_SETTINGS.layout };
   const s = await getSettings();
-  if (["style", "accent", "accentB"].some((k) => (s[k] || "") !== look[k])) { await saveSettings(look); globalThis.kbLook?.(look); }
+  if (["style", "accent", "accentB", "layout"].some((k) => (s[k] || "") !== look[k])) { await saveSettings(look); globalThis.kbLook?.(look); }
   return look;
 }
 

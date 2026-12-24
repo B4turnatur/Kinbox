@@ -1,4 +1,4 @@
-import { syncLook, api, serverBase, getSettings, saveSettings, normalizeUrl, BUILTIN_PRESETS, DEFAULT_OPTIONS, DEFAULT_SETTINGS, escapeHtml, userPic, libraryUrl, fmtBytes, presetOptions, sanitizeImport, presetIcon } from "./lib/common.js";
+import { icon, syncLook, api, serverBase, getSettings, saveSettings, normalizeUrl, BUILTIN_PRESETS, DEFAULT_OPTIONS, DEFAULT_SETTINGS, escapeHtml, userPic, libraryUrl, fmtBytes, presetOptions, sanitizeImport, presetIcon } from "./lib/common.js";
 
 const $ = (s) => document.querySelector(s);
 let settings;
@@ -26,7 +26,8 @@ async function init() {
     if (c.socialOff) for (const x of sites) x.checked = !c.socialOff.newValue.includes(x.value);
   });
   renderPresets();
-  renderLook();
+  await renderLook();
+  pages();
   if (settings.serverUrl) test(false);
 
   $("#test").addEventListener("click", () => test(true));
@@ -89,7 +90,8 @@ async function test(save) {
     fillCleanup(p);
   } catch (e) {
     let hint = "";
-    if (e.status === 401) hint = "Der Token stimmt nicht. Kopiere ihn aus dem Server-Fenster oder lass dir einen neuen Einladungslink schicken.";
+    if (e.status === 401 && !token && !globalThis.KinboxApp) hint = "Die Adresse stimmt. Klick jetzt oben im Browser auf das Kinbox-Symbol, dann auf „Profil“ und wähle dein Profil aus.";
+    else if (e.status === 401) hint = "Der Token stimmt nicht. Kopiere ihn aus dem Server-Fenster oder lass dir einen neuen Einladungslink schicken.";
     else if (e.status === 0) hint = "Prüfe: Läuft start.bat auf dem Server? Stimmt die IP? Ist Port 8765 in der Windows-Firewall freigegeben (install.bat als Admin)?";
     result($("#testResult"), false, `<b>${escapeHtml(e.message)}</b><br>${hint}`);
     $("#serverPanel").hidden = true;
@@ -217,26 +219,33 @@ function renderPresets() {
   };
 }
 
-const ACCENTS = [
-  ["#3d6af2", "Blau"], ["#7d5cff", "Violett"], ["#11968a", "Petrol"], ["#2f9e44", "Grün"],
-  ["#e8590c", "Orange"], ["#e03131", "Rot"], ["#d6336c", "Pink"], ["#5c5f66", "Graphit"],
-];
+let design = null;
+const markLook = () => design?.draw();
+async function renderLook() {
+  if (globalThis.KinboxApp) return;                        // in der App steht das Design auf der Profil-Seite der Mediathek
+  const { designUi } = await import("./lib/shell.js");
+  design = designUi($("#design"), () => settings);
+}
 
-let colorUi = null;
-const markLook = () => {
-  for (const b of document.querySelectorAll("#looks .look")) b.classList.toggle("active", b.dataset.style === settings.style);
-  colorUi?.draw();
-};
-
-function renderLook() {
-  const set = (patch) => {
-    Object.assign(settings, patch); kbLook(settings); saveSettings(patch); markLook();
-    // ins Profil, damit Mediathek und App gleich aussehen
-    if (settings.serverUrl) api("/api/me", { method: "POST", body: { look: { style: settings.style, accent: settings.accent, accentB: settings.accentB } } }).catch(() => {});
+// Am PC: Menü links (Kino: oben), jeder Bereich eine eigene Seite. In der App macht das app.js.
+const PAGES = [["connPanel", "plug", "Verbindung"], ["lookPanel", "palette", "Design"], ["behaviorPanel", "video", "Knöpfe und Hinweise"],
+  ["presetPanel", "star", "Gemerkte Auswahl"], ["cleanupPanel", "eraser", "Aufräumen"], ["serverPanel", "server", "Server"]];
+function pages() {
+  if (globalThis.KinboxApp) return;
+  const nav = document.createElement("nav");
+  nav.className = "onav";
+  nav.innerHTML = PAGES.map(([id, ic, name]) => `<button data-p="${id}">${icon(ic)}<span>${name}</span></button>`).join("");
+  document.querySelector("h1").after(nav);
+  const show = () => {
+    const free = (id) => PAGES.some(([x]) => x === id) && !$("#" + id).hidden, want = location.hash.slice(1), id = free(want) ? want : "connPanel";
+    for (const [x] of PAGES) $("#" + x).classList.toggle("off", x !== id);
+    for (const b of nav.children) { b.hidden = $("#" + b.dataset.p).hidden; b.setAttribute("aria-current", b.dataset.p === id ? "page" : "false"); }
   };
-  $("#looks").addEventListener("click", (e) => { const b = e.target.closest(".look"); if (b) set({ style: b.dataset.style }); });
-  colorUi = kbColors($("#accents"), { accents: ACCENTS, get: () => settings, preview: kbLook, set });
-  markLook();
+  nav.onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) { history.replaceState(null, "", "#" + b.dataset.p); show(); scrollTo(0, 0); } };
+  addEventListener("hashchange", show);
+  const mo = new MutationObserver(show);                   // Aufräumen und Server erscheinen erst, wenn die Verbindung steht
+  for (const [x] of PAGES) mo.observe($("#" + x), { attributes: true, attributeFilter: ["hidden"] });
+  show();
 }
 
 function flash(el, text) {

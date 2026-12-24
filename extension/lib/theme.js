@@ -15,8 +15,9 @@
     d.style.setProperty("--accent", accent);
     for (const [k, v] of [["--accent-b", s.accentB], ["--on-b", s.accentB && onBoth(accent, s.accentB)]])   // nur im Stil „Verlauf“
       v ? d.style.setProperty(k, v) : d.style.removeProperty(k);
-    try { localStorage.kbLook = JSON.stringify({ style: s.style, accent: s.accent, accentB: s.accentB }); } catch {}
+    if (!window.KinboxApp) d.dataset.layout = ["side", "kino", "legacy"].includes(s.layout) ? s.layout : "side";   // Aufbau (shell.css), nur im Browser
+    try { localStorage.kbLook = JSON.stringify({ style: s.style, accent: s.accent, accentB: s.accentB, layout: s.layout }); } catch {}
   };
   try { apply(JSON.parse(localStorage.kbLook || "{}")); } catch {}
-  chrome.storage.sync.get({ style: "classic", accent: "#3d6af2", accentB: "" }, apply);
+  chrome.storage.sync.get({ style: "classic", accent: "#3d6af2", accentB: "", layout: "side" }, apply);
 })();

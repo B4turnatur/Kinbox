@@ -5,6 +5,7 @@
 <title>Kinbox – Einstellungen</title>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="shell.css">
 <script src="lib/theme.js"></script>
 <style>
   body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; font-size: 14px; }
@@ -34,22 +35,15 @@
   .pitem .d { color: var(--muted); font-size: 12px; }
   code { background: var(--bg3); padding: 1px 5px; border-radius: 4px; }
   .muted { color: var(--muted); }
-  .looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-  .look { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; text-align: left; display: flex; flex-direction: column; gap: 6px; outline: 2px solid transparent; outline-offset: 2px; }
-  .look.active { outline-color: var(--accent); }
-  .look i { display: block; height: 8px; border-radius: min(4px, var(--round)); background: var(--bg3); }
-  .look i:nth-child(2) { width: 60%; }
-  .look i.b { height: 16px; background: var(--grad); }
-  .look b { font-weight: 600; margin-top: 2px; }
-  @media (max-width: 560px) { .looks { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
-<body>
+<body class="opts">
 <h1><span class="logo"><svg class="i"><use href="icons.svg#logo"/></svg></span> <span class="appname">Kinbox</span></h1>
 
 <section class="panel" id="connPanel">
   <h2>Mit deinem Server verbinden</h2>
   <p>Adresse und Token stehen im Fenster des Servers, wenn du Kinbox dort startest.</p>
+  <p class="noapp">Den Token kannst du auch leer lassen und dich danach im Kinbox-Fenster unter „Profil“ anmelden.</p>
   <div class="row">
     <label class="field">Server-Adresse <input id="serverUrl" placeholder="http://192.168.178.20:8765" spellcheck="false"></label>
     <label class="field">Token <input id="token" type="password" placeholder="aus dem Fenster des Servers" spellcheck="false"></label>
@@ -104,7 +98,7 @@
 </section>
 
 <section class="panel" id="behaviorPanel">
-  <h2>Verhalten</h2>
+  <h2>Knöpfe und Hinweise</h2>
   <div class="plist">
   <label class="switch"><input type="checkbox" id="showYoutubeButton"><span></span>„Kinbox"-Button unter YouTube-Videos anzeigen</label>
   <label class="switch"><input type="checkbox" id="showSocialButtons"><span></span>„Kinbox"-Button über Videos auf TikTok, Instagram, X und Reddit</label>
@@ -128,18 +122,8 @@
 </section>
 
 <section class="panel" id="lookPanel">
-  <h2>Aussehen</h2>
-  <p>Gilt für dein Profil – auch in der Mediathek und in der App.</p>
-  <label class="lbl">Stil</label>
-  <div class="looks" id="looks">
-    <button class="look" data-style="classic"><i></i><i></i><i class="b"></i><b>Klassisch</b><small>Hell oder dunkel</small></button>
-    <button class="look" data-style="clean"><i></i><i></i><i class="b"></i><b>Schlicht</b><small>Tiefschwarz für OLED</small></button>
-    <button class="look" data-style="paper"><i></i><i></i><i class="b"></i><b>Papier</b><small>Warm und hell</small></button>
-    <button class="look" data-style="mono"><i></i><i></i><i class="b"></i><b>Terminal</b><small>Eckig, Computer-Schrift</small></button>
-    <button class="look" data-style="gradient"><i></i><i></i><i class="b"></i><b>Verlauf</b><small>Eine oder zwei Farben</small></button>
-  </div>
-  <label class="lbl">Farbe</label>
-  <div id="accents"></div>
+  <h2>Design</h2>
+  <div id="design"></div>
 </section>
 
 <section class="panel" id="presetPanel">

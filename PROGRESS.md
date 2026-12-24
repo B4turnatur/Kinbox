@@ -9,12 +9,14 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Aktueller Stand
 - Version **4.2.1** (Erweiterung 4.2.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.2.0: Animationen beim Reiterwechsel (Seitenleiste, Kino), Kino-Menü mittig, Reiter „Sammlungen“ im Kino.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
+- Auf `main`, noch nicht veröffentlicht: **4.3.0** mit neuem Erweiterungs-Fenster (Leiste, Kino, aufgefrischtes Legacy).
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-0. **Erweiterung erneuern:** Entwürfe gezeigt (Leiste, Kino; lokal in `.claude/entwurf-erweiterung/`), Vorschlag: Fenster übernimmt den Aufbau des Profils (`side` → Leiste, `kino` → Kino, `legacy` → wie heute). Antwort des Nutzers abwarten. Reihenfolge: Fenster mit vier Seiten (Download, Warteschlange, Mediathek, Profil) → „In Sammlung“ beim Laden (braucht Server) und Profilwechsel mit PIN → Kanal abonnieren, Knöpfe auf Webseiten.
+0. **Erweiterung erneuern, Schritt 2 und 3:** beim Herunterladen „In Sammlung“ wählen (braucht neue Option auf dem Server) → Kanal/Playlist abonnieren aus dem Fenster → Knöpfe auf YouTube, TikTok & Co. im neuen Aussehen, mit Sammlung. Schritt 1 (Fenster mit vier Seiten, Profilwechsel mit PIN, neue Einstellungsseite) ist auf `main`, Rückmeldung des Nutzers steht aus.
+0. **4.3.0 veröffentlichen**, nur wenn der Nutzer es ausdrücklich sagt.
 0. **Rückmeldung zur neuen Webseite** mit der echten Mediathek am PC abwarten (bisher nur Testdaten).
 1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.2.1 selbst anbieten, sobald der Server auf 4.2.1 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo und das alte Violett.
@@ -27,6 +29,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Aufbau der Webseite (`user.look.layout`: `side`/`kino`/`legacy`, leer = `side`): jedes Bedienteil gibt es nur einmal, `kbPlace()` setzt es um, Aussehen im CSS unter `[data-layout]`. Unter 901 px und in der App immer `legacy`. Neue Teile im Kopf in `PLACES` für alle drei eintragen.
 - Reiterwechsel: `markNav()` lässt eine Markierung (`.navglide`) gleiten; im Kino schiebt `pageTurn()` die ganze Seite per View Transition, Richtung aus `navPlace()`, Tempo in `TURN` und im CSS (0,7 s mit sanftem Anfang und Ende; 0,52 s war dem Nutzer zu hektisch, 0,95 s zu langsam). Kopf (`.bar`) und Mini-Player stehen still. `view-transition-name` nur während des Wechsels (`.kb-turn`), sonst verliert das Menü seine Unschärfe. Legacy bleibt ohne.
 - Kino: Reiter „Sammlungen“ (`scope` = `colls`, nur im Browser; Daten kommen vom Bereich `home`) mit Kacheln (`drawTiles()`); Favoriten und einzelne Sammlungen gehören zu diesem Reiter. „Auswählen“ steht dort neben dem Seitentitel (`#pageSel`).
+- Erweiterungs-Fenster am PC: Rahmen in `lib/shell.js` + `shell.css`, alles unter `[data-layout]` (setzt `theme.js`, nicht in der App). Aufbau, Stil und Farbe kommen per `syncLook()` aus dem Profil. Die App nutzt dieselbe `popup.html` und muss pixelgleich bleiben: neue Teile nie in `ui.css`, immer hinter `[data-layout]` bzw. `!inApp`.
 - Drei Entwürfe gezeigt; „Kacheln“ (Mosaik) nicht genommen.
 - WebView vergrößert bei geänderter Android-Schriftgröße kleine und große Schrift verschieden stark: Größen nachmessen (`getBoundingClientRect`), nie `getComputedStyle().fontSize` weiterrechnen.
 - Startton wird im Browser erzeugt (Web Audio) statt als Datei mitgeliefert – klein, keine fremden Rechte. Auf der Webseite bleibt er meist still, weil Browser Ton ohne Antippen sperren.
@@ -93,7 +96,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - `CLAUDE.md` (Claude) / `AGENTS.md` (Codex) – Arbeitsregeln, inhaltlich gleich halten · `CONTRIBUTING.md` – Einrichten, Testen, Release
 - `server/server.py` – alles Serverseitige: `build_args()` (Optionen → yt-dlp), `_run_job()`, `run_photos()`, `run_edit()`, `lib_add()`/`lib_delete()`, `users_load()`/`check_pin()`, `avatar_save()`, `auth()`
 - `server/static/library.html` – Mediathek, Player, Profil-Auswahl, Einstellungen
-- `extension/popup.js`, `background.js`, `options.js`, `content/social.js`, `content/youtube.js`, `lib/common.js`
+- `extension/popup.js`, `lib/shell.js` + `shell.css` (Rahmen am PC), `background.js`, `options.js`, `content/social.js`, `content/youtube.js`, `lib/common.js`
 - Doppelte Dateien, müssen gleich sein (Test prüft es): `i18n.js`, `theme.css`, `icons.svg`, `logo.svg` in `extension/` und `server/static/`
 - `android/src/main/kotlin/…/MainActivity.kt` – Android-Hülle; `NavBar.kt` + `assets/nav.js` – Leiste unten; `Update.kt` – App-Update; `android/src/main/assets/app.js` – Ersatz für chrome.*
 - `docs/superpowers/` – Entwurf und Plan der automatischen Sammlungen · `branding/concepts/` – Logo-Entwürfe
@@ -109,6 +112,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.3.0 Erweiterungs-Fenster neu: Leiste/Kino/Legacy passend zum Profil, kleine Mediathek mit Player, Profilseite, Anmelden mit PIN statt Token, Einstellungen mit Menü – extension/lib/shell.js, shell.css, popup.*, options.*, common.js (`ACCENTS`, `syncLook()`), theme.js, i18n.js
 - 2026-12-24 – 4.2.1 Markierung gleitet beim Reiterwechsel, im Kino schiebt sich die ganze Seite nach links/rechts, Kino-Menü genau in der Seitenmitte, Kino mit Seite „Sammlungen“ – library.html (`markNav()`, `pageTurn()`, `showLib()`, `drawTiles()`), i18n.js
 - 2026-12-24 – 4.2.0 Webseite am PC mit drei Aufbauten zur Auswahl (Seitenleiste, Kino, Legacy) unter Profil → Design; Logo in Papier/Terminal sitzt wieder im Rahmen – library.html (`kbPlace()`, `drawColls()`), server.py (`LOOK_LAYOUTS`), intro.js, i18n.js, tests/test_hardening.py
 - 2026-12-24 – 4.1.1 App merkt sich je Seite Stelle, Bereich, Filter und Aufgeklapptes (`kbMem`), nochmal Antippen scrollt nach oben, Kopf der Mediathek bleibt stehen, Zurück-Taste aus Unterseiten zur Übersicht; Startanimation ohne Sprung bei anderer Android-Schriftgröße – intro.js, popup.js, library.html, app.js, nav.js, MainActivity.kt
@@ -122,5 +126,4 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 3.28.2 (nie einzeln veröffentlicht) Knöpfe als Pillen, Suchleiste mit Filter-Symbol, Filter-Pille, Logo gleitet beim Wechsel zur Mediathek hin und zurück, kein blauer Antipp-Schleier – library.html, ui.css, theme.css (`.kbfrom`), app.js, nav.js, NavBar.kt
 - 2026-12-24 – 3.27.1–3.28.1 Standardfarbe Blau, App-Name in Unbounded, PIN-Eingabe gegen Doppelklick abgesichert, Download-Seite mit Link-Vorschlag und gemerkter Auswahl, Warteschlange in Gruppen, Profil-Seite, Leiste mit vier Punkten, ein Design für alle Seiten, PIN über Handy-Tastatur, Startanimation – popup.*, ui.css, library.html, intro.js, common.js, app.js, nav.js, MainActivity.kt, NavBar.kt
 - 2026-12-24 – 3.25.0–3.27.0 eigene Profilbilder, neues Logo, App aktualisiert sich über den Server, Leiste unten in der App – NavBar.kt, nav.js, Update.kt, MainActivity.kt, server.py, library.html, tests/test_avatar.py, tests/test_android_update.py
-- 2026-11-23 bis 12-22 – 3.24.0 Startseite, Clips, Mini-Player, Karten-Vorschau; 3.22.0 automatische Sammlungen nach Hashtags, 3.23.0 Player: eigene Untertitel, Zahnrad-Menü, Online-Untertitel
-- 2026-09-27 bis 11-19 – 1.0–3.21.5 Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player
+- 2026-09-27 bis 12-22 – 1.0–3.24.0 Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

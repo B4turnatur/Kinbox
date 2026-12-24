@@ -10,6 +10,7 @@ const isWindow = params.get("window") === "1";
 if (isWindow) document.body.classList.add("window");
 const inApp = !!globalThis.KinboxApp;          // läuft in der Android-App (android/)
 const DEVICE = inApp ? "Aufs Handy" : "Auf PC";
+const shell = inApp ? null : await import("./lib/shell.js");   // Rahmen am PC: Reiter, kleine Mediathek, Profil
 
 let settings;
 let opts;                    // aktuelle Optionen (werden an den Server geschickt)
@@ -56,6 +57,7 @@ async function init() {
   if (yt) prefill.thumbnail = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
 
   $("#url").value = /^https?:/.test(tabUrl) ? tabUrl : "";
+  shell?.initShell({ settings: () => settings, toast, reload: async () => { settings = await getSettings(); lastJobsJson = ""; await checkServer(); pollJobs(); } });
   bindControls();
   bindTrim();
   bindChapters();
@@ -68,8 +70,9 @@ async function init() {
   if (params.get("url") && !inApp) toggleMore(true);          // „Mit Optionen …“ auf YouTube & Co.
   bindClipboard();
   bindPlace();
-  if (params.get("view") === "queue") showView("queue"); else { globalThis.kbUp?.($("#view-download"), $("#actionbar")); pollJobs(); }
+  if (["queue", "library", "profile"].includes(params.get("view"))) showView(params.get("view")); else { globalThis.kbUp?.($("#view-download"), $("#actionbar")); pollJobs(); }
   document.body.classList.add("kbready");
+  shell?.onView(currentView);
 }
 
 // ---- App: jede Ansicht merkt sich ihre Stelle, die Download-Seite auch die aufgeklappten Zeilen (intro.js kbMem)
@@ -174,7 +177,6 @@ function bindControls() {
   }
   $("#url").addEventListener("change", () => { tabUrl = $("#url").value.trim(); prefill = { title: "", thumbnail: "" }; resetPerVideo(); loadInfo(); });
   $("#reload").addEventListener("click", () => { tabUrl = $("#url").value.trim(); loadInfo(true); });
-  $("#openSettings").addEventListener("click", () => chrome.runtime.openOptionsPage());
   $("#openLibrary").addEventListener("click", async () => {
     if (!settings.serverUrl) return chrome.runtime.openOptionsPage();
     chrome.tabs.create({ url: await libraryUrl() });
@@ -426,7 +428,7 @@ function showEmpty() {
 function showMedia({ title, sub = "", thumb = "", duration = null, error = "", loading = false }) {
   realTitle = title;
   nameHint = loading || error ? prefill.title || "" : title;
-  $("#uploader").textContent = sub;
+  $("#uploader").textContent = [sub, !inApp && duration ? fmtTime(duration) : ""].filter(Boolean).join(" · ");
   $("#thumb").style.backgroundImage = thumb ? `url("${thumb.replace(/"/g, "%22")}")` : "";
   $("#thumb").classList.toggle("none", !thumb);
   $("#duration").textContent = duration ? fmtTime(duration) : "";
@@ -858,14 +860,17 @@ function bindClipboard() {
 
 async function checkServer() {
   const st = $("#status");
-  if (!settings.serverUrl) { st.className = "status bad"; st.title = "Kein Server eingestellt"; return; }
+  if (!settings.serverUrl) { st.className = "status bad"; st.title = "Kein Server eingestellt"; shell?.setUser(null, "Kein Server eingestellt"); return; }
   try {
     const p = await api("/api/ping", { timeout: 6000, settings });
     st.className = "status ok";
     st.title = `Verbunden · yt-dlp ${p.ytdlp} · ffmpeg ${p.ffmpeg ? "✓" : "✗"} · JS ${p.js_runtime || "✗"}`;
     $("#serverInfo").textContent = "";
-    syncLook(p.user);
-    if (p.user) {
+    const look = await syncLook(p.user);
+    if (look) Object.assign(settings, look);
+    shell?.setUser(p.user || null);
+    if (p.user && shell) st.title = `${p.user.name} · ` + st.title;
+    else if (p.user) {
       const w = $("#whoami");
       w.style.display = "inline-flex";
       w.innerHTML = `<span style="position:relative;overflow:hidden;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:${escapeHtml(p.user.color)}">${escapeHtml(p.user.avatar)}${userPic(p.user, await serverBase(settings))}</span>${escapeHtml(p.user.name)}`;
@@ -876,6 +881,7 @@ async function checkServer() {
   } catch (e) {
     st.className = "status bad";
     st.title = e.message;
+    shell?.setUser(null, e.message);
     $("#serverInfo").textContent = e.message;
   }
 }
@@ -892,13 +898,17 @@ const openMenus = new Set();
 const confirmDelete = new Set();
 
 function showView(v) {
-  const other = currentView !== v;
+  const other = currentView !== v, before = currentView;
   if (!other && document.body.classList.contains("kbready")) viewEl(v).scrollTo({ top: 0, behavior: "smooth" });   // nochmal angetippt: nach oben
   currentView = v;
-  for (const tb of $$(".tab")) tb.classList.toggle("active", tb.dataset.view === v);
-  $("#view-download").hidden = v !== "download";
-  $("#actionbar").hidden = v !== "download";
-  $("#view-queue").hidden = v !== "queue";
+  const change = () => {
+    for (const tb of $$(".tab")) { tb.classList.toggle("active", tb.dataset.view === v); tb.setAttribute("aria-current", tb.dataset.view === v ? "page" : "false"); }
+    for (const x of ["download", "queue", "library", "profile"]) viewEl(x).hidden = v !== x;
+    $("#actionbar").hidden = v !== "download";
+    $("#libBar").hidden = v !== "library";
+    shell?.onView(v);
+  };
+  if (shell && other && document.body.classList.contains("kbready")) shell.turn(before, v, change); else change();
   if (other && globalThis.kbUp) {                        // App: Inhalt gleitet herein – die Liste erst, wenn sie da ist
     if (v === "queue") $("#view-queue").classList.add("kbwait"); else { kbUp($("#view-download"), $("#actionbar")); backTo("download"); }
   }
@@ -1048,6 +1058,7 @@ chrome.storage.onChanged.addListener(async (c, area) => {
   if (area !== "sync") return;
   settings = await getSettings();
   if (c.presets) render();
+  shell?.refresh();
   $("#setupHint").hidden = !!settings.serverUrl;
 });
 

@@ -5,6 +5,7 @@
 <title>Kinbox</title>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="shell.css">
 <script src="lib/theme.js"></script>
 </head>
 <body class="popup">
@@ -14,11 +15,11 @@
     <span class="appname">Kinbox</span>
     <span class="status" id="status" title="Verbinde …"><span id="whoami" style="display:none;align-items:center;gap:5px;color:var(--text)"></span><i></i></span>
   </div>
-  <nav class="tabs">
-    <button class="tab active" data-view="download">Download</button>
-    <button class="tab" data-view="queue">Warteschlange <b id="queueCount" hidden></b></button>
-    <button class="icon-btn" id="openLibrary" title="Mediathek öffnen" style="margin-left:auto"><svg class="i"><use href="icons.svg#library"/></svg></button>
-    <button class="icon-btn" id="openSettings" title="Einstellungen" style="margin-left:0"><svg class="i"><use href="icons.svg#settings"/></svg></button>
+  <nav class="tabs" id="tabs"><!-- in der App ausgeblendet, dort gibt es die Leiste unten -->
+    <button class="tab active" data-view="download" title="Download"><svg class="i"><use href="icons.svg#download"/></svg><span>Download</span></button>
+    <button class="tab" data-view="queue" title="Warteschlange"><svg class="i"><use href="icons.svg#clock"/></svg><span>Warteschlange</span><b id="queueCount" hidden></b></button>
+    <button class="tab" data-view="library" title="Mediathek"><svg class="i"><use href="icons.svg#library"/></svg><span>Mediathek</span></button>
+    <button class="tab" data-view="profile" title="Profil"><svg class="i"><use href="icons.svg#user"/></svg><span>Profil</span></button>
   </nav>
 </header>
 
@@ -238,6 +239,7 @@
 
 <!-- ============================ WARTESCHLANGE ============================ -->
 <main id="view-queue" class="view" hidden>
+  <h1 class="vt">Warteschlange</h1>
   <div class="queue-head">
     <span class="sub" id="serverInfo"></span>
   </div>
@@ -245,8 +247,26 @@
   <div id="noJobs" class="empty" hidden>Noch keine Downloads.<br>Öffne ein Video und klick auf „Herunterladen".</div>
 </main>
 
+<!-- ============================ MEDIATHEK & PROFIL (nur im Browser, lib/shell.js) ============================ -->
+<main id="view-library" class="view" hidden>
+  <h1 class="vt">Mediathek</h1>
+  <label class="libq"><svg class="i"><use href="icons.svg#search"/></svg><input type="search" id="libQ" placeholder="Suchen …" aria-label="Suchen"></label>
+  <h2 class="vh" id="libHead">Zuletzt geladen</h2>
+  <div id="libGrid"></div>
+  <div class="empty" id="libEmpty" hidden></div>
+</main>
+<footer class="actionbar" id="libBar" hidden><button class="primary" id="openLibrary"><span>Ganze Mediathek öffnen</span></button></footer>
+<div id="player" hidden></div>
+
+<main id="view-profile" class="view" hidden>
+  <h1 class="vt">Profil</h1>
+  <div id="profHead"></div>
+  <div class="plist" id="profRows"></div>
+</main>
+
 <div id="toast" class="toast" hidden></div>
 <script src="lib/i18n.js" data-auto></script>
+<script src="lib/colorpick.js"></script>
 <script type="module" src="popup.js"></script>
 </body>
 </html>

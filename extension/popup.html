@@ -53,72 +53,123 @@
   <div class="notice ok" id="already" hidden></div>
   <div class="notice" id="hint" hidden></div>
 
-  <!-- Was soll es werden? Die drei häufigen groß, der Rest steht unter „Mehr Optionen“ -->
-  <div class="tiles" id="tiles">
-    <button data-kind="video"><svg class="i"><use href="icons.svg#video"/></svg><b>Video</b><small>mit Ton</small></button>
-    <button data-kind="music"><svg class="i"><use href="icons.svg#music"/></svg><b>Musik</b><small>nur der Ton</small></button>
-    <button data-kind="small"><svg class="i"><use href="icons.svg#phone"/></svg><b>Klein</b><small>für WhatsApp</small></button>
+  <!-- Was (Leiste) und wie (passende Pillen, popup.js CHOICES). Ersetzt seit 4.0 Kacheln, Qualität und Presets. -->
+  <div class="seg kinds" id="kinds" role="group" aria-label="Was laden?">
+    <button data-kind="video">Video</button><button data-kind="music">Musik</button><button data-kind="small">Klein</button><button data-kind="gif">GIF</button><button data-kind="image">Bild</button>
+  </div>
+  <div class="choices" id="choices"></div>
+  <label class="field block" id="ownMbBox" hidden>Höchstens wie viele MB? <input id="ownMb" type="number" min="1" max="4000" inputmode="numeric"></label>
+  <div class="plist">
+    <label class="switch" data-kinds="small gif"><input type="checkbox" data-bind="convert.keepOriginal"><span></span>Original zusätzlich behalten</label>
+    <div class="sub" data-kinds="gif">Tipp: vorher zuschneiden – GIFs gehen bis 90 Sekunden.</div>
+    <div class="sub" data-kinds="image">Auf einer Profilseite (Instagram, TikTok) wird das Profilbild gespeichert.</div>
   </div>
 
-  <section class="block" data-kinds="video">
-    <label class="lbl">Qualität</label>
-    <div class="qualities" id="qualities" data-bind="quality"></div>
-  </section>
-  <section class="block" data-kinds="music">
-    <label class="lbl">Format</label>
-    <div class="seg chips" data-bind="audioFormat">
-      <button data-value="mp3">MP3</button><button data-value="m4a">M4A</button><button data-value="opus">Opus</button>
-      <button data-value="flac">FLAC</button><button data-value="wav">WAV</button><button data-value="best">Original</button>
-    </div>
-  </section>
-  <section class="block" data-kinds="small">
-    <label class="lbl">Höchstens</label>
-      <div class="seg chips" data-bind="convert.targetMB">
-        <button data-value="8">8 MB · Discord</button><button data-value="15">15 MB · WhatsApp</button><button data-value="25">25 MB · E-Mail</button>
-        <button data-value="50">50 MB</button><button data-value="100">100 MB</button>
-      </div>
-  </section>
-  <section class="block" data-kinds="gif">
-    <label class="lbl">GIF</label>
-    <div class="grid2">
-      <label class="field">Bilder pro Sekunde
-        <select data-bind="convert.gifFps" data-type="number"><option value="8">8 (klein)</option><option value="12">12</option><option value="15">15</option><option value="20">20</option><option value="25">25 (flüssig)</option></select>
-      </label>
-      <label class="field">Breite
-        <select data-bind="convert.gifWidth" data-type="number"><option value="320">320 px</option><option value="480">480 px</option><option value="640">640 px</option><option value="800">800 px</option></select>
-      </label>
-      <div class="sub" style="grid-column:1/-1;margin:-4px 0 6px">Tipp: vorher zuschneiden – GIFs gehen bis 90 Sekunden.</div>
-    </div>
-  </section>
-  <section class="block" data-kinds="image">
-    <label class="lbl">Vorschaubild speichern als</label>
-    <div class="seg chips" data-bind="thumbnailFormat">
-      <button data-value="jpg">JPG</button><button data-value="png">PNG</button><button data-value="webp">WebP</button>
-    </div>
-    <div class="sub" style="margin-top:6px">Auf einer Profilseite (Instagram, TikTok) wird das Profilbild gespeichert.</div>
-  </section>
-  <section class="block" data-kinds="small gif">
-    <label class="switch" id="keepOrigBox"><input type="checkbox" data-bind="convert.keepOriginal"><span></span>Original zusätzlich behalten</label>
-  </section>
-
   <!-- Playlist -->
-  <details class="card" id="playlistCard" hidden>
-    <summary><span><svg class="i"><use href="icons.svg#playlist"/></svg> Playlist</span><em id="playlistSummary">nur dieses Video</em></summary>
-    <div class="seg" id="playlistMode">
+  <details class="more" id="playlistCard" hidden>
+    <summary class="prow"><svg class="i"><use href="icons.svg#playlist"/></svg><span class="t">Playlist</span><em id="playlistSummary">nur dieses Video</em><svg class="i go"><use href="icons.svg#chevron"/></svg></summary>
+    <div class="pbox"><div class="seg" id="playlistMode">
       <button data-value="single">Nur dieses</button><button data-value="all">Ganze Playlist</button><button data-value="items">Auswahl</button>
     </div>
     <input id="playlistItems" placeholder="z. B. 1-5,8,10-" hidden spellcheck="false">
-    <div class="sub" id="playlistInfo"></div>
+    <div class="sub" id="playlistInfo"></div></div>
   </details>
 
-  <button class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="more"><svg class="i"><use href="icons.svg#sliders"/></svg><span>Mehr Optionen</span><em id="moreSummary"></em><svg class="i"><use href="icons.svg#chevron"/></svg></button>
-  <div id="more" hidden>
-    <div class="morehead"><label class="lbl">Presets</label><button class="link" id="savePreset"><svg class="i"><use href="icons.svg#star"/></svg> Als Preset</button></div>
-    <div class="presets" id="presets"></div>
-    <label class="lbl">Etwas anderes laden</label>
-    <div class="seg chips"><button data-kind="gif"><svg class="i"><use href="icons.svg#image"/></svg> GIF</button><button data-kind="image"><svg class="i"><use href="icons.svg#image"/></svg> Nur das Vorschaubild</button></div>
-    <section class="block" data-kinds="video small gif">
-    <div class="grid2">
+  <button class="prow more" id="moreBtn" aria-expanded="false" aria-controls="more"><svg class="i"><use href="icons.svg#sliders"/></svg><span class="t">Mehr Optionen</span><em id="moreSummary"></em><svg class="i go"><use href="icons.svg#chevron"/></svg></button>
+  <div id="more" class="plist more" hidden>
+
+  <!-- Zuschneiden -->
+  <details id="trimCard" data-hide-mode="thumbnail">
+    <summary class="prow"><svg class="i"><use href="icons.svg#scissors"/></svg><span class="t">Zuschneiden</span><em id="trimSummary">ganzes Video</em><svg class="i go"><use href="icons.svg#chevron"/></svg></summary>
+    <div class="pbox">
+    <div class="app-player" id="appPlayer" hidden></div>
+    <div class="range" id="range" hidden>
+      <div class="range-track"><div class="range-fill" id="rangeFill"></div></div>
+      <input type="range" id="rStart" min="0" max="100" step="0.1" value="0">
+      <input type="range" id="rEnd" min="0" max="100" step="0.1" value="100">
+    </div>
+    <div class="grid2 trim-inputs">
+      <label class="field">Start
+        <div class="with-btn"><input id="tStart" placeholder="0:00" spellcheck="false"><button class="mini" data-now="start" title="Aktuelle Position im Video übernehmen">jetzt</button></div>
+      </label>
+      <label class="field">Ende
+        <div class="with-btn"><input id="tEnd" placeholder="Ende" spellcheck="false"><button class="mini" data-now="end" title="Aktuelle Position im Video übernehmen">jetzt</button></div>
+      </label>
+    </div>
+    <label class="switch"><input type="checkbox" id="trimPrecise" checked><span></span>Framegenau schneiden (etwas langsamer)</label>
+    <label class="switch"><input type="checkbox" id="trimPreview" checked><span></span>Beim Ziehen im Video mitspringen</label>
+    <div class="row-actions"><button class="act" id="trimReset">Zurücksetzen</button></div></div>
+  </details>
+
+  <!-- Kapitel -->
+  <details id="chapterCard" hidden data-hide-mode="thumbnail">
+    <summary class="prow"><svg class="i"><use href="icons.svg#chapters"/></svg><span class="t">Kapitel</span><em id="chapterSummary">alle</em><svg class="i go"><use href="icons.svg#chevron"/></svg></summary>
+    <div class="pbox"><div class="row-actions"><button class="act" id="chAll">Alle</button><button class="act" id="chNone">Keine</button></div>
+    <div class="chapters" id="chapters"></div>
+    <label class="switch"><input type="checkbox" id="splitChapters"><span></span>Jedes Kapitel als eigene Datei</label></div>
+  </details>
+
+  <!-- Untertitel -->
+  <div data-hide-mode="thumbnail">
+    <label class="switch"><input type="checkbox" data-bind="subs.enabled"><span></span><svg class="i"><use href="icons.svg#captions"/></svg>Untertitel</label>
+    <div class="pbox" data-if="subs.enabled">
+      <label class="field">Sprachen (mit Komma trennen, z. B. de,en)
+        <input data-bind="subs.langs" list="subLangs" spellcheck="false">
+      </label>
+      <datalist id="subLangs"></datalist>
+      <div class="sub" id="subsAvail"></div>
+      <label class="switch"><input type="checkbox" data-bind="subs.auto"><span></span>Automatische Untertitel verwenden</label>
+      <label class="switch" data-show-mode="video"><input type="checkbox" data-bind="subs.embed"><span></span>In Video einbetten (sonst als Datei)</label>
+    </div>
+  </div>
+
+  <!-- SponsorBlock -->
+  <div data-hide-mode="thumbnail">
+    <label class="switch"><input type="checkbox" id="sbOn"><span></span><svg class="i"><use href="icons.svg#ban"/></svg>Werbung rausschneiden</label>
+    <div class="pbox" id="sbBox">
+      <div class="sub">Nur YouTube: Stellen, die andere Zuschauer bei SponsorBlock gemeldet haben.</div>
+      <div class="seg" data-bind="sponsorblock.mode">
+        <button data-value="remove">Herausschneiden</button><button data-value="mark">Nur markieren</button>
+      </div>
+      <div class="chips multi" data-bind-multi="sponsorblock.categories">
+        <button data-value="sponsor">Sponsor</button><button data-value="selfpromo">Eigenwerbung</button>
+        <button data-value="interaction">Abo-Aufrufe</button><button data-value="intro">Intro</button>
+        <button data-value="outro">Abspann</button><button data-value="preview">Vorschau</button>
+        <button data-value="filler">Füller</button><button data-value="music_offtopic">Musik: Nicht-Musik</button>
+      </div>
+    </div>
+  </div>
+
+  <label class="switch" data-kinds="music"><input type="checkbox" data-bind="musicOnly"><span></span><svg class="i"><use href="icons.svg#mic"/></svg>TikTok: nur die Musik, ohne Stimme</label>
+  <label class="switch" title="Download startet erst im Nachtfenster (Einstellungen)"><input type="checkbox" id="night"><span></span><svg class="i"><use href="icons.svg#moon"/></svg>Erst nachts laden</label>
+
+  <!-- Ordner und Dateien -->
+  <details>
+    <summary class="prow"><svg class="i"><use href="icons.svg#folder"/></svg><span class="t">Ordner und Dateien</span><em id="folderSummary"></em><svg class="i go"><use href="icons.svg#chevron"/></svg></summary>
+    <div class="pbox">
+    <label class="field">Unterordner auf dem Server
+      <input data-bind="subfolder" placeholder="z. B. Musik/Playlists" spellcheck="false">
+    </label>
+    <label class="field">Sortieren
+      <select data-bind="organize">
+        <option value="flat">Alles in einen Ordner</option>
+        <option value="channel">Nach Kanal / Account</option>
+        <option value="plex">Plex / Jellyfin (Kanal › Jahr › Folge)</option>
+        <option value="music">Musik (Interpret › Titel)</option>
+      </select>
+    </label>
+    <label class="switch"><input type="checkbox" data-bind="skipArchive"><span></span>Schon geladene Videos überspringen</label>
+    <div class="plist" data-hide-mode="thumbnail">
+      <label class="switch"><input type="checkbox" data-bind="writeThumbnail"><span></span>Vorschaubild zusätzlich als Datei</label>
+      <label class="switch"><input type="checkbox" data-bind="writeDescription"><span></span>Beschreibung als Textdatei</label>
+    </div></div>
+  </details>
+
+  <!-- Für Profis -->
+  <details>
+    <summary class="prow"><svg class="i"><use href="icons.svg#settings"/></svg><span class="t">Für Profis</span><em>Format, Tempo …</em><svg class="i go"><use href="icons.svg#chevron"/></svg></summary>
+    <div class="pbox">
+    <div class="grid2" data-kinds="video small gif">
       <label class="field">Format
         <select data-bind="container">
           <option value="mp4">MP4 (empfohlen)</option>
@@ -138,104 +189,28 @@
         </select>
       </label>
     </div>
-    <label class="switch"><input type="checkbox" data-bind="prefer60fps"><span></span>60 fps bevorzugen</label>
-    <label class="switch"><input type="checkbox" data-bind="alsoAudio"><span></span>Zusätzlich als Audio-Datei (MP3 – Format wie unter „Audio“)</label>
-    </section>
-    <section class="block" data-kinds="music">
-    <div id="bitrateBox">
-      <label class="lbl">Bitrate</label>
-      <div class="seg chips" data-bind="audioBitrate">
-        <button data-value="320">320</button><button data-value="256">256</button><button data-value="192">192</button>
-        <button data-value="128">128</button><button data-value="96">96</button><button data-value="best">VBR beste</button>
-      </div>
-    </div>
-    <label class="switch"><input type="checkbox" data-bind="musicTags"><span></span>Musik-Modus: Interpret &amp; Titel sauber, quadratisches Cover</label>
-    <label class="switch"><input type="checkbox" data-bind="normalize"><span></span>Lautstärke angleichen (loudnorm)</label>
-    <label class="switch"><input type="checkbox" data-bind="musicOnly"><span></span>TikTok: nur die Musik (ohne Stimme)</label>
-    </section>
-
-  <!-- Zuschneiden -->
-  <details class="card" id="trimCard" data-hide-mode="thumbnail">
-    <summary><span><svg class="i"><use href="icons.svg#scissors"/></svg> Zuschneiden</span><em id="trimSummary">ganzes Video</em></summary>
-    <div class="app-player" id="appPlayer" hidden></div>
-    <div class="range" id="range" hidden>
-      <div class="range-track"><div class="range-fill" id="rangeFill"></div></div>
-      <input type="range" id="rStart" min="0" max="100" step="0.1" value="0">
-      <input type="range" id="rEnd" min="0" max="100" step="0.1" value="100">
-    </div>
-    <div class="grid2 trim-inputs">
-      <label class="field">Start
-        <div class="with-btn"><input id="tStart" placeholder="0:00" spellcheck="false"><button class="mini" data-now="start" title="Aktuelle Position im Video übernehmen"><svg class="i"><use href="icons.svg#clock"/></svg> jetzt</button></div>
-      </label>
-      <label class="field">Ende
-        <div class="with-btn"><input id="tEnd" placeholder="Ende" spellcheck="false"><button class="mini" data-now="end" title="Aktuelle Position im Video übernehmen"><svg class="i"><use href="icons.svg#clock"/></svg> jetzt</button></div>
-      </label>
-    </div>
-    <label class="switch"><input type="checkbox" id="trimPrecise" checked><span></span>Framegenau schneiden (etwas langsamer)</label>
-    <label class="switch"><input type="checkbox" id="trimPreview" checked><span></span>Beim Ziehen im Video mitspringen</label>
-    <button class="link" id="trimReset">Zurücksetzen</button>
-  </details>
-
-  <!-- Kapitel -->
-  <details class="card" id="chapterCard" hidden data-hide-mode="thumbnail">
-    <summary><span><svg class="i"><use href="icons.svg#chapters"/></svg> Kapitel</span><em id="chapterSummary">alle</em></summary>
-    <div class="row-actions"><button class="link" id="chAll">Alle</button><button class="link" id="chNone">Keine</button></div>
-    <div class="chapters" id="chapters"></div>
-    <label class="switch"><input type="checkbox" id="splitChapters"><span></span>Jedes Kapitel als eigene Datei</label>
-  </details>
-
-  <!-- Untertitel -->
-  <details class="card" data-hide-mode="thumbnail">
-    <summary><span><svg class="i"><use href="icons.svg#captions"/></svg> Untertitel</span><em id="subsSummary">aus</em></summary>
-    <label class="switch"><input type="checkbox" data-bind="subs.enabled"><span></span>Untertitel herunterladen</label>
-    <label class="field">Sprachen <small>(Komma-getrennt, z. B. de,en oder en.*)</small>
-      <input data-bind="subs.langs" list="subLangs" spellcheck="false">
+    <label class="field" data-kinds="gif">Bilder pro Sekunde
+      <select data-bind="convert.gifFps" data-type="number"><option value="8">8 (klein)</option><option value="12">12</option><option value="15">15</option><option value="20">20</option><option value="25">25 (flüssig)</option></select>
     </label>
-    <datalist id="subLangs"></datalist>
-    <div class="sub" id="subsAvail"></div>
-    <label class="switch"><input type="checkbox" data-bind="subs.auto"><span></span>Automatische Untertitel verwenden</label>
-    <label class="switch" data-show-mode="video"><input type="checkbox" data-bind="subs.embed"><span></span>In Video einbetten (sonst als Datei)</label>
-  </details>
-
-  <!-- SponsorBlock -->
-  <details class="card" data-hide-mode="thumbnail">
-    <summary><span><svg class="i"><use href="icons.svg#ban"/></svg> SponsorBlock</span><em id="sbSummary">aus</em></summary>
-    <div class="seg" data-bind="sponsorblock.mode">
-      <button data-value="off">Aus</button><button data-value="mark">Als Kapitel markieren</button><button data-value="remove">Herausschneiden</button>
+    <label class="switch" data-kinds="video small gif"><input type="checkbox" data-bind="prefer60fps"><span></span>60 fps bevorzugen</label>
+    <label class="switch" data-kinds="small gif"><input type="checkbox" data-bind="alsoAudio"><span></span>Zusätzlich als MP3</label>
+    <div class="plist" data-kinds="music">
+      <label class="field" id="bitrateBox">Bitrate
+        <select data-bind="audioBitrate"><option value="best">Beste (variabel)</option><option value="320">320 kbps</option><option value="256">256 kbps</option><option value="192">192 kbps</option><option value="128">128 kbps</option><option value="96">96 kbps</option></select>
+      </label>
+      <label class="switch"><input type="checkbox" data-bind="musicTags"><span></span>Interpret und Titel sauber, quadratisches Cover</label>
+      <label class="switch"><input type="checkbox" data-bind="normalize"><span></span>Lautstärke angleichen</label>
     </div>
-    <div class="chips multi" data-bind-multi="sponsorblock.categories">
-      <button data-value="sponsor">Sponsor</button><button data-value="selfpromo">Eigenwerbung</button>
-      <button data-value="interaction">Abo-Aufrufe</button><button data-value="intro">Intro</button>
-      <button data-value="outro">Abspann</button><button data-value="preview">Vorschau</button>
-      <button data-value="filler">Füller</button><button data-value="music_offtopic">Musik: Nicht-Musik</button>
-    </div>
-  </details>
-
-  <!-- Erweitert -->
-  <details class="card">
-    <summary><span><svg class="i"><use href="icons.svg#sliders"/></svg> Erweitert</span><em></em></summary>
-    <div data-hide-mode="thumbnail">
+    <div class="plist" data-hide-mode="thumbnail">
       <label class="switch"><input type="checkbox" data-bind="embedThumbnail"><span></span>Vorschaubild einbetten</label>
       <label class="switch"><input type="checkbox" data-bind="embedMetadata"><span></span>Metadaten einbetten (Titel, Kanal …)</label>
       <label class="switch"><input type="checkbox" data-bind="embedChapters"><span></span>Kapitelmarken einbetten</label>
-      <label class="switch"><input type="checkbox" data-bind="writeThumbnail"><span></span>Vorschaubild zusätzlich als Datei</label>
-      <label class="switch"><input type="checkbox" data-bind="writeDescription"><span></span>Beschreibung als .txt</label>
       <label class="switch"><input type="checkbox" data-bind="writeInfoJson"><span></span>Info-JSON speichern</label>
     </div>
-    <label class="field">Ordnerstruktur
-      <select data-bind="organize">
-        <option value="flat">Alles in einen Ordner</option>
-        <option value="channel">Nach Kanal / Account</option>
-        <option value="plex">Plex / Jellyfin (Kanal › Jahr › Folge)</option>
-        <option value="music">Musik (Interpret › Titel)</option>
-      </select>
-    </label>
-    <label class="field">Unterordner auf dem Server
-      <input data-bind="subfolder" placeholder="z. B. Musik/Playlists" spellcheck="false">
-    </label>
-    <label class="field">Dateiname-Vorlage <small><a href="https://github.com/yt-dlp/yt-dlp#output-template" target="_blank">Hilfe</a></small>
+    <label class="field">Dateiname-Vorlage
       <input data-bind="filenameTemplate" placeholder="%(title)s [%(id)s].%(ext)s" spellcheck="false">
     </label>
+    <div class="sub"><a href="https://github.com/yt-dlp/yt-dlp#output-template" target="_blank">Hilfe zur Dateiname-Vorlage</a></div>
     <div class="grid2">
       <label class="field">Tempolimit
         <input data-bind="rateLimit" placeholder="z. B. 5M" spellcheck="false">
@@ -245,10 +220,10 @@
           <option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="16">16</option>
         </select>
       </label>
-    </div>
-    <label class="switch"><input type="checkbox" data-bind="skipArchive"><span></span>Schon geladene Videos überspringen (Archiv)</label>
+    </div></div>
   </details>
 
+  <button class="prow ghost" id="resetOpts" hidden><svg class="i"><use href="icons.svg#reset"/></svg><span class="t">Auf Standard zurücksetzen</span></button>
   </div>
 
   <div class="spacer"></div>
@@ -257,7 +232,6 @@
 <footer class="actionbar" id="actionbar">
   <div class="actionbar-top">
     <label class="switch small"><input type="checkbox" data-bind="saveToPc"><span></span>Auf diesen PC</label>
-    <label class="switch small" title="Download startet erst im Nachtfenster (Einstellungen)"><input type="checkbox" id="night"><span></span><svg class="i"><use href="icons.svg#moon"/></svg> Nachts</label>
   </div>
   <button class="primary" id="go"><span>Herunterladen</span><small id="goSummary"></small></button>
 </footer>

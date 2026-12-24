@@ -1,6 +1,6 @@
 import {
-  syncLook, splitError, api, getSettings, saveSettings, allPresets, presetOptions, diffOptions, fileUrl, libraryUrl, isSocial, mediaUrlForTab,
-  fmtBytes, fmtTime, parseTime, qualityLabel, youtubeId, playlistId, escapeHtml, userPic, serverBase, cssUrl, icon, presetIcon,
+  syncLook, splitError, api, getSettings, saveSettings, presetOptions, DEFAULT_OPTIONS, diffOptions, fileUrl, libraryUrl, isSocial, mediaUrlForTab,
+  fmtBytes, fmtTime, parseTime, qualityLabel, youtubeId, playlistId, escapeHtml, userPic, serverBase, cssUrl, icon,
 } from "./lib/common.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -61,8 +61,6 @@ async function init() {
   bindChapters();
   bindPlaylist();
   bindQueue();
-  await renderPresets();
-  buildQualities();
   render();
   checkServer();
   if ($("#url").value) loadInfo();
@@ -84,17 +82,19 @@ function setPath(o, p, v) {
   a[ks.at(-1)] = v;
 }
 
-// Was wird geladen? Die Kacheln fassen mode + convert.type zusammen.
+// Was wird geladen? Die Leiste fasst mode + convert.type zusammen.
 const kindOf = (o) => o.mode === "audio" ? "music" : o.mode === "thumbnail" ? "image" : { gif: "gif", small: "small" }[o.convert?.type] || "video";
-let videoChoice = null;      // Qualität/Format vor „Klein“ – beim Zurückwechseln wieder da
+let videoChoice = null;      // Auswahl bei „Video“ – beim Zurückwechseln wieder da
 function setKind(kind) {
-  const was = kindOf(opts), keys = ["quality", "container", "vcodec"];
+  const was = kindOf(opts), keys = ["quality", "container", "vcodec", "alsoAudio"];
   if (was === kind) return;
   if (was === "video") videoChoice = Object.fromEntries(keys.map((k) => [k, opts[k]]));
   opts.mode = { music: "audio", image: "thumbnail" }[kind] || "video";
   opts.convert = { ...opts.convert, type: { small: "small", gif: "gif" }[kind] || "none" };
+  if (kind === "video" || was === "small") Object.assign(opts, videoChoice || Object.fromEntries(keys.map((k) => [k, settings.defaults[k]])));
   if (kind === "small") Object.assign(opts, { quality: "720", container: "mp4", vcodec: "h264" });
-  else if (was === "small") Object.assign(opts, videoChoice || Object.fromEntries(keys.map((k) => [k, settings.defaults[k]])));
+  if (kind === "small" || kind === "gif") opts.alsoAudio = false;
+  showRest = ownSize = false;
   changed();
 }
 
@@ -159,7 +159,14 @@ function bindControls() {
   $("#setupLink").addEventListener("click", (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); });
   $("#go").addEventListener("click", startDownload);
   bindRename();
-  $("#savePreset").addEventListener("click", savePresetDialog);
+  bindChoices();
+  $("#resetOpts").addEventListener("click", () => { opts = structuredClone(settings.defaults); activePreset = "default"; videoChoice = null; ownSize = false; render(); });
+  $("#sbOn").addEventListener("change", () => {
+    const sb = opts.sponsorblock;
+    sb.mode = $("#sbOn").checked ? "remove" : "off";
+    if ($("#sbOn").checked && !sb.categories.length) sb.categories = [...DEFAULT_OPTIONS.sponsorblock.categories];
+    changed();
+  });
   for (const tb of $$(".tab")) tb.addEventListener("click", () => showView(tb.dataset.view));
 }
 
@@ -184,9 +191,13 @@ function render() {
   for (const el of $$("[data-kinds]")) el.hidden = !el.dataset.kinds.split(" ").includes(kind);
   for (const el of $$("[data-show-mode]")) el.hidden = el.dataset.showMode !== opts.mode;
   for (const el of $$("[data-hide-mode]")) el.hidden = el.dataset.hideMode === opts.mode || (el.id === "chapterCard" && !info?.chapters?.length);
+  for (const el of $$("[data-if]")) el.hidden = !getPath(opts, el.dataset.if);
   $("#bitrateBox").hidden = ["flac", "wav", "best"].includes(opts.audioFormat);
+  $("#sbOn").checked = opts.sponsorblock.mode !== "off" && opts.sponsorblock.categories.length > 0;
+  $("#sbBox").hidden = !$("#sbOn").checked;
+  $("#resetOpts").hidden = !Object.keys(diffOptions(opts, settings.defaults)).length;
   $("#night").checked = opts.when === "night";
-  for (const b of $$("#presets button")) b.classList.toggle("active", b.dataset.id === activePreset);
+  renderChoices(kind);
   summaries();
   remember();
 }
@@ -197,14 +208,13 @@ function summaries() {
   const tr = trimRange();
   on("#trimSummary", tr ? `${fmtTime(tr.s)} – ${tr.e == null ? t("Ende") : fmtTime(tr.e)}${lenText(tr)}` : "ganzes Video", !!tr);
   on("#chapterSummary", chapterSel && info?.chapters ? `${chapterSel.size} ${t("von")} ${info.chapters.length}` : "alle", !!chapterSel);
-  on("#subsSummary", opts.subs.enabled ? (opts.subs.langs || t("alle")) + (opts.subs.embed && opts.mode === "video" ? " · " + t("eingebettet") : "") : "aus", opts.subs.enabled);
   const sbCats = opts.sponsorblock.categories.length;
-  on("#sbSummary", opts.sponsorblock.mode === "off" || !sbCats ? "aus" : `${t(opts.sponsorblock.mode === "remove" ? "entfernen" : "markieren")} · ${sbCats}`, opts.sponsorblock.mode !== "off" && sbCats);
+  on("#folderSummary", opts.subfolder || (opts.organize === "flat" ? "" : t("sortiert")), true);
   on("#playlistSummary", { single: "nur dieses Video", all: "ganze Playlist", items: "Auswahl" }[playlistMode], playlistMode !== "single");
 
   // „Mehr Optionen“ zeigt, was darin eingestellt ist – sonst wirkt etwas Verstecktes unbemerkt mit
   const more = [tr && "Zuschneiden", chapterSel && "Kapitel", opts.subs.enabled && "Untertitel",
-    opts.sponsorblock.mode !== "off" && sbCats && "SponsorBlock"].filter(Boolean);
+    opts.sponsorblock.mode !== "off" && sbCats && "ohne Werbung", opts.when === "night" && "nachts"].filter(Boolean);
   on("#moreSummary", more.map(t).join(", "), more.length);
 
   // Zusammenfassung unter dem Button
@@ -220,9 +230,10 @@ function summaries() {
     parts.push(opts.audioFormat === "best" ? "Original-Audio" : opts.audioFormat.toUpperCase());
     if (!["flac", "wav", "best"].includes(opts.audioFormat)) parts.push(opts.audioBitrate === "best" ? "VBR" : opts.audioBitrate + " kbps");
   } else parts.push(t("Vorschaubild") + " " + opts.thumbnailFormat.toUpperCase());
+  if (opts.mode === "video" && opts.alsoAudio) parts.push("+ MP3");
   if (tr) parts.push("✂" + lenText(tr).replace(/[()\s]/g, ""));
-  if (opts.mode === "video" && opts.convert?.type === "gif") parts.push("→ GIF");
-  if (opts.mode === "video" && opts.convert?.type === "small") parts.push(`→ max. ${opts.convert.targetMB} MB`);
+  if (opts.mode === "video" && opts.convert?.type === "gif") parts.push("GIF");
+  if (opts.mode === "video" && opts.convert?.type === "small") parts.push(`max. ${opts.convert.targetMB} MB`);
   if (opts.mode === "audio" && opts.musicTags) parts.push("Musik-Tags");
   if (opts.mode === "audio" && opts.musicOnly) parts.push("nur Musik");
   if (opts.when === "night") parts.push("nachts");
@@ -236,34 +247,112 @@ function lenText(tr) {
 }
 
 // ------------------------------------------------------------------------
-// Presets
+// Auswahl: welche Pillen es zu Video, Musik, Klein, GIF und Bild gibt
 // ------------------------------------------------------------------------
+// set = was die Pille einstellt · on = ist sie gerade gewählt? · over = Besonderheiten, die beim Wechsel zu einer anderen
+// Pille wieder auf den eigenen Standard gehen (sonst bliebe z. B. nach „Podcast“ die Werbung herausgeschnitten)
+const HEIGHT_HINT = { 2160: "Ultra HD", 1440: "Quad HD", 1080: "Full HD", 720: "HD, spart Platz", 480: "für unterwegs", 360: "ganz klein" };
+const MAIN_HEIGHTS = [2160, 1080, 720];
+const SIZES = [[15, "WhatsApp"], [8, "Discord"], [25, "E-Mail"], [50, "", "schärfer"], [100, "", "noch schärfer"]];
+let showRest = false, ownSize = false;
 
-async function renderPresets() {
-  const box = $("#presets");
-  const presets = await allPresets();
-  box.innerHTML = `<button data-id="default">${icon("reset")} Standard</button>` +
-    presets.map((p) => `<button data-id="${escapeHtml(p.id)}">${presetIcon(p.icon)} ${escapeHtml(p.name)}</button>`).join("");
-  box.onclick = (e) => {
-    const b = e.target.closest("button[data-id]");
-    if (!b) return;
-    opts = presetOptions(settings.defaults, presets.find((x) => x.id === b.dataset.id));
-    activePreset = b.dataset.id;
-    render();
-  };
+function choicesFor(kind) {
+  const c = opts.convert || {};
+  if (kind === "video") {
+    const known = info?.qualities?.length ? info.qualities.slice(0, 8) : null;
+    const qs = known || Object.keys(HEIGHT_HINT).map((h) => ({ height: +h })).sort((a, b) => b.height - a.height);
+    const main = qs.filter((q) => MAIN_HEIGHTS.includes(q.height));
+    const q = (x, rest) => ({ id: "q" + x.height, name: qualityLabel(x.height), tag: x.fps > 30 ? x.fps : "", rest,
+      sub: x.size ? "~" + fmtBytes(x.size) : HEIGHT_HINT[x.height] || "", set: { quality: String(x.height), alsoAudio: false }, on: () => String(opts.quality) === String(x.height) });
+    return [
+      { id: "best", name: "Beste", sub: known?.[0].size ? "~" + fmtBytes(known[0].size) : known ? qualityLabel(known[0].height) : "so gut es geht", set: { quality: "best", alsoAudio: false }, on: () => opts.quality === "best" },
+      ...qs.map((x) => q(x, main.length > 0 && !main.includes(x))).sort((a, b) => !!a.rest - !!b.rest),
+      { id: "h264", first: true, rest: false, name: "Läuft überall", sub: "auch auf alten Geräten", over: ["vcodec"],
+        set: { quality: "1080", container: "mp4", vcodec: "h264", alsoAudio: false }, on: () => opts.vcodec === "h264" && opts.quality === "1080" },
+      { id: "both", first: true, rest: false, name: "Video + MP3", sub: "beides auf einmal", over: ["alsoAudio"],
+        set: { quality: "best", alsoAudio: true, audioFormat: "mp3", audioBitrate: "320" }, on: () => opts.alsoAudio },
+    ];
+  }
+  if (kind === "music") {
+    const f = (id, name, sub, rest) => ({ id, name, sub, rest, set: { audioFormat: id, musicTags: false }, on: () => opts.audioFormat === id });
+    return [
+      f("mp3", "MP3", "passt immer"),
+      { id: "tags", first: true, name: "Mit Cover", sub: "Titel und Interpret sauber", over: ["musicTags"], set: { audioFormat: "mp3", musicTags: true }, on: () => opts.audioFormat === "mp3" && opts.musicTags },
+      { id: "podcast", first: true, name: "Podcast", sub: "ohne Werbung", over: ["audioBitrate", "normalize", "sponsorblock"],
+        set: { audioFormat: "mp3", audioBitrate: "128", normalize: true, musicTags: false, sponsorblock: { mode: "remove", categories: ["sponsor", "selfpromo", "interaction"] } },
+        on: () => opts.audioFormat === "mp3" && opts.audioBitrate === "128" && opts.normalize && opts.sponsorblock.mode === "remove" },
+      f("flac", "FLAC", "verlustfrei"),
+      f("m4a", "M4A", "für Apple-Geräte", true), f("opus", "Opus", "klein und gut", true), f("wav", "WAV", "unkomprimiert", true), f("best", "Original", "unverändert", true),
+    ];
+  }
+  if (kind === "small") {
+    const known = SIZES.some(([mb]) => mb === +c.targetMB) && !ownSize;
+    return [
+      ...SIZES.map(([mb, name, hint]) => ({ id: "mb" + mb, name: name || mb + " MB", sub: hint || `bis ${mb} MB`, set: { convert: { targetMB: mb } }, on: () => !ownSize && +c.targetMB === mb })),
+      { id: "own", name: "Eigene Größe", sub: known ? "MB eingeben" : `bis ${c.targetMB} MB`, set: {}, own: true, on: () => !known },
+    ];
+  }
+  if (kind === "gif") return [[320, "Klein"], [480, "Normal"], [640, "Groß"], [800, "Sehr groß"]].map(([w, name]) =>
+    ({ id: "w" + w, name, sub: w + " px breit", set: { convert: { gifWidth: w } }, on: () => +c.gifWidth === w }));
+  return [["jpg", "JPG", "passt immer"], ["png", "PNG", "verlustfrei"], ["webp", "WebP", "am kleinsten"]].map(([id, name, sub]) =>
+    ({ id, name, sub, set: { thumbnailFormat: id }, on: () => opts.thumbnailFormat === id }));
+}
+
+// eigene, gemerkte Auswahl – steht bei der Art, zu der sie gehört
+const ownChoices = (kind) => settings.presets.map((p) => ({ p, o: presetOptions(null, p) })).filter(({ o }) => kindOf(o) === kind)
+  .map(({ p, o }) => ({ id: "own-" + p.id, preset: p, name: p.name, star: true, on: () => activePreset === p.id,
+    sub: o.mode === "audio" ? (o.audioFormat === "best" ? "Original" : o.audioFormat.toUpperCase()) : o.mode === "thumbnail" ? o.thumbnailFormat.toUpperCase()
+      : kind === "small" ? `bis ${o.convert.targetMB} MB` : kind === "gif" ? o.convert.gifWidth + " px" : o.quality === "best" ? "Beste" : qualityLabel(+o.quality) }));
+
+const activeChoice = (list) => list.find((c) => c.preset && c.on()) || list.find((c) => c.first && c.on()) || list.find((c) => c.on());
+function renderChoices(kind) {
+  const box = $("#choices"), focus = box.contains(document.activeElement) ? document.activeElement.dataset.id : "";
+  const list = [...choicesFor(kind), ...ownChoices(kind)], cur = activeChoice(list);
+  const rest = list.filter((c) => c.rest), shown = list.filter((c) => !c.rest || showRest || c === cur);
+  const pill = (c) => `<button type="button" data-id="${escapeHtml(c.id)}" class="${c === cur ? "active" : ""}" aria-pressed="${c === cur}">${c.star ? icon("star") : ""}<span><b${c.star ? ' translate="no"' : ""}>${escapeHtml(c.name)}${c.tag ? `<span class="tag">${c.tag}</span>` : ""}</b>${c.sub ? `<small>${escapeHtml(c.sub)}</small>` : ""}</span></button>`;
+  box.innerHTML = shown.map(pill).join("")
+    + (rest.length ? `<button type="button" data-id="#rest" class="ghost" aria-expanded="${showRest}"><span><b>${showRest ? "Weniger" : "Weitere"}</b><small>${showRest ? "ausblenden" : escapeHtml(rest.slice(0, 3).map((c) => c.name).join(", "))}</small></span></button>` : "")
+    + `<button type="button" data-id="#save" class="ghost"><span><b>＋ Merken</b><small>Auswahl speichern</small></span></button>`;
+  $("#ownMbBox").hidden = !cur?.own;
+  if (cur?.own && document.activeElement !== $("#ownMb")) $("#ownMb").value = opts.convert.targetMB;
+  if (focus) box.querySelector(`[data-id="${CSS.escape(focus)}"]`)?.focus();
+}
+
+function mergeInto(o, patch) {
+  for (const [k, v] of Object.entries(patch)) v && typeof v === "object" && !Array.isArray(v) ? mergeInto(o[k] ??= {}, v) : (o[k] = structuredClone(v));
+}
+function bindChoices() {
+  $("#choices").addEventListener("click", (e) => {
+    const id = e.target.closest("button")?.dataset.id;
+    if (!id) return;
+    if (id === "#save") return savePresetDialog();
+    if (id === "#rest") { showRest = !showRest; return render(); }
+    const kind = kindOf(opts), list = [...choicesFor(kind), ...ownChoices(kind)], cur = activeChoice(list), c = list.find((x) => x.id === id);
+    if (!c) return;
+    ownSize = !!c.own;
+    if (c.preset) { opts = presetOptions(settings.defaults, c.preset); activePreset = c.preset.id; return render(); }
+    if (cur?.preset) {        // von einer eigenen Auswahl weg: der Rest kommt wieder vom Standard, die Art bleibt
+      opts = structuredClone(settings.defaults);
+      if (kindOf(opts) !== kind) { activePreset = null; setKind(kind); }
+    } else for (const k of cur?.over || []) opts[k] = structuredClone(settings.defaults[k]);
+    mergeInto(opts, c.set);
+    changed();
+    if (c.own) { $("#ownMb").focus(); $("#ownMb").select(); }
+  });
+  $("#ownMb").addEventListener("input", () => { const v = Math.round(+$("#ownMb").value); if (v >= 1 && v <= 4000) { opts.convert.targetMB = v; changed(); } });
 }
 
 function savePresetDialog() {
   const d = document.createElement("dialog");
   d.className = "card";
-  d.style.cssText = "padding:14px;width:340px;border:1px solid var(--line);color:var(--text)";
+  d.style.cssText = "padding:18px;width:min(360px,92vw);border:1px solid var(--line);color:var(--text)";
   d.innerHTML = `
-    <b>Aktuelle Einstellungen speichern</b>
-    <label class="field" style="margin-top:10px">Name <input id="pName" placeholder="z. B. Musikvideos 4K"></label>
+    <h2 class="lbl" style="margin-top:0">Auswahl merken</h2>
+    <label class="field" style="margin-bottom:10px">Name <input id="pName" maxlength="40" placeholder="z. B. Musikvideos 4K"></label>
     <label class="switch"><input type="checkbox" id="pDefault"><span></span>Auch als Standard verwenden</label>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
-      <button class="link" value="cancel" id="pCancel">Abbrechen</button>
-      <button class="primary" style="width:auto;padding:8px 16px" id="pSave">Speichern</button>
+    <div class="grid2" style="margin-top:14px">
+      <button class="act" value="cancel" id="pCancel" style="justify-content:center">Abbrechen</button>
+      <button class="primary" id="pSave">Speichern</button>
     </div>`;
   document.body.appendChild(d);
   d.showModal();
@@ -293,9 +382,8 @@ function savePresetDialog() {
     }
     d.remove();
     if (name || makeDefault) {
-      await renderPresets();
       render();
-      toast(name ? `Preset „${name}" gespeichert` : "Als Standard gespeichert");
+      toast(name ? `„${name}“ gemerkt` : "Als Standard gespeichert");
     }
   };
   d.addEventListener("close", () => d.remove());
@@ -402,7 +490,7 @@ async function loadInfo() {
   const url = $("#url").value.trim(), was = nameStore.get();
   customName = url && was.url === url ? was.name || "" : "";     // bleibt beim Seitenwechsel in der App erhalten
   $("#renameForm").hidden = true;
-  if (!url) { infoSeq++; resetPerVideo(); showAlready([]); showHint(null); updatePlaylistCard(); buildQualities(); buildChapters(); updateTrimUi(); render(); return showEmpty(); }
+  if (!url) { infoSeq++; resetPerVideo(); showAlready([]); showHint(null); updatePlaylistCard(); buildChapters(); updateTrimUi(); render(); return showEmpty(); }
   if (!/^https?:\/\//.test(url)) {
     showMedia({ title: "Ungültiger Link", error: "Der Link muss mit http:// oder https:// beginnen." });
     return;
@@ -413,7 +501,6 @@ async function loadInfo() {
   const seq = ++infoSeq;
   showMedia({ title: prefill.title || "Lade Infos …", sub: new URL(url).hostname, thumb: prefill.thumbnail, loading: true });
   updatePlaylistCard();
-  buildQualities();
   updateTrimUi();
   render();
   try {
@@ -436,7 +523,6 @@ async function loadInfo() {
       }
     }
     showAlready(data.already || []);
-    buildQualities();
     buildChapters();
     buildSubs();
     updateTrimUi();
@@ -465,19 +551,6 @@ function showAlready(list) {
   el.innerHTML = `<span>${icon("check")} Schon in der Kinbox (${escapeHtml(when)}): <b>${escapeHtml(e.name)}</b>${list.length > 1 ? ` + ${list.length - 1} weitere` : ""}</span>
     <button class="link" id="openLib">In Mediathek ansehen</button>`;
   $("#openLib").onclick = async () => chrome.tabs.create({ url: await libraryUrl() });
-}
-
-function buildQualities() {
-  const box = $("#qualities");
-  const qs = info?.qualities?.length ? info.qualities : [2160, 1440, 1080, 720, 480, 360].map((h) => ({ height: h }));
-  const best = qs[0];
-  const btn = (val, label, sub, tag) =>
-    `<button data-value="${val}"><b>${label}${tag ? `<span class="tag">${tag}</span>` : ""}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
-  let html = btn("best", "Beste", best?.size ? "~" + fmtBytes(best.size) : info?.qualities?.length ? qualityLabel(best.height) : "automatisch");
-  for (const q of qs.slice(0, 8)) {
-    html += btn(q.height, qualityLabel(q.height), q.size ? "~" + fmtBytes(q.size) : "", q.fps > 30 ? q.fps : "");
-  }
-  box.innerHTML = html;
 }
 
 function buildSubs() {
@@ -853,15 +926,15 @@ async function renderJobs(jobs) {
     meta.push(escapeHtml(o.mode === "audio" ? (o.audioFormat || "").toUpperCase() : o.mode === "thumbnail" ? "Bild"
       : o.convert?.type === "gif" ? "GIF" : o.convert?.type === "small" ? `≤ ${o.convert.targetMB} MB` : (!o.quality || o.quality === "best" ? "Beste" : qualityLabel(+o.quality))));
     const acts = [], extra = [], err = splitError(j.error);
-    if (j.status === "scheduled") acts.push(`<button class="link" data-act="start">${icon("play")} Jetzt starten</button>`);
-    if (["running", "queued", "scheduled"].includes(j.status)) acts.push(`<button class="link" data-act="cancel">Abbrechen</button>`);
-    if (j.status === "finished" && j.files.some((f) => f.exists)) acts.push(`<button class="link" data-act="save">${icon("download")} ${DEVICE}${j.files.length > 1 ? ` (${j.files.length})` : ""}</button>`);
-    if (j.status === "error" || j.status === "cancelled") acts.push(`<button class="link" data-act="retry">${icon("refresh")} Nochmal</button>`);
+    if (j.status === "scheduled") acts.push(`<button class="act" data-act="start">${icon("play")} Jetzt starten</button>`);
+    if (["running", "queued", "scheduled"].includes(j.status)) acts.push(`<button class="act" data-act="cancel">Abbrechen</button>`);
+    if (j.status === "finished" && j.files.some((f) => f.exists)) acts.push(`<button class="act" data-act="save">${icon("download")} ${DEVICE}${j.files.length > 1 ? ` (${j.files.length})` : ""}</button>`);
+    if (j.status === "error" || j.status === "cancelled") acts.push(`<button class="act" data-act="retry">${icon("refresh")} Nochmal</button>`);
     if (!["running", "queued", "scheduled"].includes(j.status)) {
-      extra.push(`<button class="link" data-act="remove">Aus der Liste entfernen</button>`);
-      if (j.files.some((f) => f.exists)) extra.push(`<button class="link" data-act="delfile" style="color:var(--err)">${confirmDelete.has(j.id) ? "Wirklich löschen?" : "Datei löschen"}</button>`);
+      extra.push(`<button class="act" data-act="remove">Aus der Liste</button>`);
+      if (j.files.some((f) => f.exists)) extra.push(`<button class="act danger" data-act="delfile">${confirmDelete.has(j.id) ? "Wirklich löschen?" : "Datei löschen"}</button>`);
     }
-    extra.push(`<button class="link" data-act="log">${openLogs.has(j.id) ? "Details ausblenden" : "Details"}</button>`);
+    extra.push(`<button class="act" data-act="log">${openLogs.has(j.id) ? "Details ausblenden" : "Details"}</button>`);
     const open = openMenus.has(j.id);
     return `
     <div class="job ${j.status}" data-id="${j.id}">
@@ -884,7 +957,7 @@ async function renderJobs(jobs) {
   ].map(([name, st]) => [name, jobs.filter((j) => st.includes(j.status))]).filter(([, list]) => list.length);
   const done = groups.findIndex(([, list]) => !["running", "queued", "scheduled"].includes(list[0].status));
   $("#jobs").innerHTML = groups.map(([name, list], i) =>
-    `<div class="jgroup"><h2>${name} <span>${list.length}</span></h2>${i === done ? `<button class="link" id="clearDone">Liste leeren</button>` : ""}</div>${list.map(card).join("")}`).join("");
+    `<div class="jgroup"><h2>${name} <span>${list.length}</span></h2>${i === done ? `<button class="act" id="clearDone">Liste leeren</button>` : ""}</div>${list.map(card).join("")}`).join("");
 }
 
 function bindQueue() {
@@ -943,7 +1016,7 @@ function toast(text, err = false) {
 chrome.storage.onChanged.addListener(async (c, area) => {
   if (area !== "sync") return;
   settings = await getSettings();
-  if (c.presets || c.hiddenBuiltins) renderPresets().then(render);
+  if (c.presets) render();
   $("#setupHint").hidden = !!settings.serverUrl;
 });
 

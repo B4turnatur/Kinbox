@@ -47,7 +47,7 @@
       sendMessage: async () => { throw new Error("kein Tab"); },
     },
     runtime: {
-      openOptionsPage: () => (location.href = "/kbapp/options.html"),
+      openOptionsPage: () => (location.href = "/kbapp/options.html#conn"),
       onMessage: { addListener() {} },
       async sendMessage(m) {
         try {
@@ -74,10 +74,14 @@
     /* steht in der App auf der Profil-Seite der Mediathek */
     .kb-app #serverPanel, .kb-app #cleanupPanel, .kb-app #lookPanel, .kb-app #libRow { display: none !important; }
     .kb-app .view::-webkit-scrollbar { display: none; }
-    .kb-app .apphead { display: flex; align-items: center; justify-content: center; position: relative; height: 54px; margin: 0 -6px 16px; border-bottom: 1px solid var(--line); }
-    .kb-app .apphead h1 { margin: 0; font-size: 16px; }
+    .kb-app .apphead { display: flex; align-items: center; justify-content: center; position: relative; height: 54px; margin: 0 0 16px; border-bottom: 1px solid var(--line); }
+    .kb-app .apphead h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    .kb-app .panel { background: none; border: none; padding: 0; margin: 0; }
+    .kb-app .panel.off, .kb-app .panel > h2, .kb-app #shortcuts { display: none; }
+    .kb-app .panel .row > .field, .kb-app .panel .row > .btn { flex: 1 1 100%; max-width: none !important; }
+    .kb-app .panel .result { margin-top: 16px; }
     .kb-app .apphead button { position: absolute; left: -8px; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; font-size: 18px; color: var(--muted); }
-    .kb-app body:has(.apphead) { padding: 0 20px 30px; }
+    .kb-app body:has(.apphead) { padding: 0 14px 30px; }
     /* Startseite: Logo mittig; Bereiche, Name und Verbindungspunkt stehen in der Leiste unten (NavBar.kt) */
     .kb-app .topbar .tabs, .kb-app .topbar .status { display: none; }
     .kb-app .topbar { display: grid; place-items: center; height: 54px; padding: 0; border-bottom: none; background: var(--bg); position: relative; }
@@ -105,25 +109,42 @@
     kbIntro();
   }
 
-  // Einstellungen: App-Version und „Nach Update suchen“ (Update.kt)
+  // Einstellungen der App: kurze Liste, jeder Bereich eine eigene Seite (#conn, #start, #saved, #update)
   if (location.pathname === "/kbapp/options.html") document.addEventListener("DOMContentLoaded", () => {
-    const head = document.createElement("div");
+    const head = document.createElement("div"), $ = (s) => document.querySelector(s);
     head.className = "apphead";
-    head.innerHTML = `<button aria-label="Zurück"><svg class="i"><use href="icons.svg#back"/></svg></button><h1>App &amp; Verbindung</h1>`;
-    head.firstChild.onclick = () => /\/library/.test(document.referrer) || !store().serverUrl ? history.back() : location.replace("/library#profil");
-    document.querySelector("h1").replaceWith(head);
+    head.innerHTML = `<button aria-label="Zurück"><svg class="i"><use href="icons.svg#back"/></svg></button><h1></h1>`;
+    $("h1").replaceWith(head);
     const intro = document.createElement("label");
     intro.className = "switch";
     intro.innerHTML = `<input type="checkbox"><span></span>Startanimation beim Öffnen zeigen`;
     intro.firstChild.checked = store().intro !== false;
     intro.firstChild.onchange = (e) => set({ intro: e.target.checked });
-    document.querySelector("label:has(#notify)").after(intro);
-    const s = document.createElement("section");
-    s.className = "panel";
-    s.innerHTML = `<h2>Android-App</h2><p>Updates der App kommen von deinem Kinbox-Server.</p>
-      <div class="row"><span style="flex:1"><span>App-Version</span> <b id="appVer"></b></span><button class="btn" id="appUpd">Nach Update suchen</button></div>`;
-    s.querySelector("#appVer").textContent = A.version();
-    s.querySelector("#appUpd").onclick = () => A.update(K);
-    [...document.querySelectorAll("section.panel")].pop().after(s);
+    $("label:has(#notify)").after(intro);
+    const upd = document.createElement("section");
+    upd.className = "panel"; upd.id = "updPanel";
+    upd.innerHTML = `<p>Updates der App kommen von deinem Kinbox-Server.</p><div class="plist">
+      <button class="prow" id="appUpd"><svg class="i"><use href="icons.svg#update"/></svg><span class="t">Nach Update suchen</span></button></div>`;
+    upd.querySelector("#appUpd").onclick = () => A.update(K);
+    $("#presetPanel").after(upd);
+    const pages = [["conn", "plug", "Verbindung", "#connPanel"], ["start", "phone", "Start und Hinweise", "#behaviorPanel"],
+      ["saved", "star", "Gemerkte Auswahl", "#presetPanel"], ["update", "update", "App-Update", "#updPanel"]];
+    const menu = document.createElement("nav");
+    menu.className = "plist appmenu";
+    menu.innerHTML = pages.map(([id, ic, name]) => `<button class="prow" data-p="${id}"><svg class="i"><use href="icons.svg#${ic}"/></svg><span class="t">${name}</span><em></em><svg class="i go"><use href="icons.svg#chevron"/></svg></button>`).join("");
+    head.after(menu);
+    menu.querySelector('[data-p="update"] em').textContent = A.version();
+    const show = () => {
+      const p = pages.find(([id]) => "#" + id === location.hash);
+      head.lastChild.textContent = p ? p[2] : "App & Verbindung";
+      menu.hidden = !!p;
+      $("body > p.muted").hidden = p?.[0] !== "conn";
+      for (const s of document.querySelectorAll("section.panel")) s.classList.toggle("off", "#" + s.id !== p?.[3]);
+      scrollTo(0, 0);
+    };
+    menu.onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) location.hash = b.dataset.p; };
+    addEventListener("hashchange", show);
+    head.firstChild.onclick = () => location.hash || /\/library/.test(document.referrer) || !store().serverUrl ? history.back() : location.replace("/library#profil");
+    show();
   });
 })();

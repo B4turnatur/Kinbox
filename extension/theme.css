@@ -87,6 +87,43 @@
 @keyframes kbpillout { from { opacity: 1; } to { opacity: 1; transform: translateX(calc(100% + 20px)); } }
 @media (prefers-reduced-motion: reduce) { .kbfrom::before, .kbfrom .brand { animation: none; } }
 
+/* ==== Gemeinsame Bausteine für alle Seiten (seit 4.0) ====
+   Zeile = Pille über die ganze Breite: .switch (mit Schalter rechts) und .prow (Knopf, rechts Wert und Pfeil).
+   Felder und Auswahlfelder sind Pillen, Überschriften überall gleich (.lbl / h2). Hier ändern, nicht in den einzelnen Seiten. */
+input:not([type=checkbox], [type=radio], [type=range], [type=file]), select { border-radius: var(--round) !important; min-height: 42px; }
+select { appearance: none; -webkit-appearance: none; padding-right: 34px !important; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238b8b98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 12px center !important; }
+.switch, .prow { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px 8px 16px; margin: 0;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: min(24px, var(--round)); color: var(--text); font-size: 14px; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: none; cursor: pointer; }
+@media (hover: hover) { .switch:hover, .prow:hover { border-color: var(--accent); } }   /* am Handy bliebe der Rahmen nach dem Antippen stehen */
+.switch > .i, .prow > .i { width: 19px; height: 19px; color: var(--accent2); }
+.switch > input { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; pointer-events: none; }
+.switch > span, .tgl { order: 2; margin-left: auto; position: relative; flex: none; width: 40px; height: 24px; border-radius: min(12px, var(--round)); background: var(--line); transition: background .15s; }
+.switch > span::after, .tgl::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: min(9px, var(--round)); background: #fff; top: 3px; left: 3px; transition: transform .15s; }
+.switch > input:checked + span, [aria-pressed=true] > .tgl { background: var(--accent); }
+.switch > input:checked + span::after, [aria-pressed=true] > .tgl::after { transform: translateX(16px); }
+.switch > input:focus-visible + span { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.prow:active { background: var(--bg3); }
+.switch.small { min-height: 34px; padding: 2px 0; background: none; border: none; border-radius: 0; font-size: 13px; font-weight: 500; }
+[data-style=mono] .switch > span::after, [data-style=mono] .tgl::after { background: var(--bg); }
+[data-style=mono] .switch > input:not(:checked) + span::after { background: var(--muted); }
+.prow > .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.prow small, .switch small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+.prow > em { font-style: normal; font-weight: 500; font-size: 13px; color: var(--muted); max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow > em.on { color: var(--accent2); }
+.prow > .go { width: 16px; height: 16px; color: var(--muted); transition: transform .15s; }
+.prow[aria-expanded=true] > .go, details[open] > .prow > .go { transform: rotate(90deg); }
+.prow.danger, .prow.danger > .i { color: var(--err); }
+.prow.ghost { background: none; border-style: dashed; }
+.prow:disabled { opacity: .5; cursor: default; }
+summary.prow { list-style: none; }
+summary.prow::-webkit-details-marker { display: none; }
+.plist { display: flex; flex-direction: column; gap: 8px; }
+/* aufgeklappter Inhalt unter einer Zeile */
+.pbox { display: flex; flex-direction: column; gap: 10px; padding: 10px 0 8px 18px; }
+[data-style=clean] :is(.switch, .prow) { background: var(--bg); }
+
 /* Gemeinsame Stil-Details */
 .logo .i { display: none; width: 62%; height: 62%; }   /* Logo = logo.svg als Hintergrund; Papier/Terminal: einfarbiges K */
 [data-style=paper] .logo .i, [data-style=mono] .logo .i { display: block; }

@@ -48,7 +48,7 @@ export const BUILTIN_PRESETS = [
 // Linien-Icon aus icons.svg; bekannte Preset-Symbole werden auf Icons abgebildet.
 const ICON_OF = { "★": "star", "▶": "play", "♪": "music", "♫": "music", "💬": "chat", "🖼": "image", "🎙": "mic", "⟲": "reset" };
 export const icon = (name) => `<svg class="i"><use href="icons.svg#${ICON_OF[name] || name}"/></svg>`;
-export const presetIcon = (ch) => ICON_OF[ch] ? icon(ch) : escapeHtml(ch || "•");
+export const presetIcon = (ch) => ICON_OF[ch] || /^[a-z-]+$/.test(ch || "") ? icon(ch) : escapeHtml(ch || "•");
 
 export const DEFAULT_SETTINGS = {
   serverUrl: "",

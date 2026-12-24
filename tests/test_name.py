@@ -49,6 +49,8 @@ with tempfile.TemporaryDirectory() as d:
     server.USERS.clear(); server.LIB.clear()
     server.USERS["u1"] = {**server.new_user("Mama", role="admin", folder=""), "id": "u1"}
     server.thumb_file = lambda e: None
+    server.lib_save_soon = lambda: None        # sonst schreibt ein Timer noch in den Ordner, während er gelöscht wird
+    server.dims_fill = lambda entries: None
     (d / "fake.py").write_text(FAKE); (d / "gallery.py").write_text(GALLERY)
 
     def run(files, **opts):

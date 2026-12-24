@@ -1,4 +1,4 @@
-import { syncLook, api, serverBase, getSettings, saveSettings, normalizeUrl, BUILTIN_PRESETS, DEFAULT_OPTIONS, DEFAULT_SETTINGS, escapeHtml, userPic, libraryUrl, fmtBytes, presetOptions, sanitizeImport } from "./lib/common.js";
+import { syncLook, api, serverBase, getSettings, saveSettings, normalizeUrl, BUILTIN_PRESETS, DEFAULT_OPTIONS, DEFAULT_SETTINGS, escapeHtml, userPic, libraryUrl, fmtBytes, presetOptions, sanitizeImport, presetIcon } from "./lib/common.js";
 
 const $ = (s) => document.querySelector(s);
 let settings;
@@ -73,13 +73,13 @@ async function test(save) {
     const y = (v) => (v ? `<span class="yes">✓ ${v === true ? "vorhanden" : escapeHtml(v)}</span>` : `<span class="no">✗ fehlt</span>`);
     const who = p.user ? `<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="position:relative;overflow:hidden;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:${escapeHtml(p.user.color)}">${escapeHtml(p.user.avatar)}${userPic(p.user, via ? url2 : url)}</span><span>Angemeldet als <b>${escapeHtml(p.user.name)}</b>${p.is_admin ? " (Admin)" : ""}</span></div>` : "";
     result($("#testResult"), true, `<b>Verbunden!</b>${via ? " (über die Unterwegs-Adresse)" : ""}${who}
-<div class="check" style="margin-top:8px">
+<details class="tech" style="margin-top:10px"><summary class="prow"><span class="t">Technische Angaben</span><svg class="i go"><use href="icons.svg#chevron"/></svg></summary><div class="check">
   <b>yt-dlp</b><span>${escapeHtml(p.ytdlp)}</span>
   <b>ffmpeg</b>${y(p.ffmpeg)}
   <b>JavaScript</b>${y(p.js_runtime)}
   <b>Ordner</b><span>${escapeHtml(p.download_dir)}</span>
   <b>Cookies</b><span>${p.cookies ? "eingerichtet" : "keine (optional)"}</span>
-</div>${!p.ffmpeg ? "<p>ffmpeg fehlt: install.bat erneut ausführen oder <code>winget install Gyan.FFmpeg</code>.</p>" : ""}${!p.js_runtime ? "<p>Ohne deno klappt YouTube oft nicht: <code>winget install DenoLand.Deno</code>, danach Server neu starten.</p>" : ""}`);
+</div></details>${!p.ffmpeg ? "<p>ffmpeg fehlt: install.bat erneut ausführen oder <code>winget install Gyan.FFmpeg</code>.</p>" : ""}${!p.js_runtime ? "<p>Ohne deno klappt YouTube oft nicht: <code>winget install DenoLand.Deno</code>, danach Server neu starten.</p>" : ""}`);
     const look = await syncLook(p.user);
     if (look) { Object.assign(settings, look); markLook(); }
     $("#serverPanel").hidden = p.user ? !p.is_admin : false;
@@ -89,9 +89,9 @@ async function test(save) {
     fillCleanup(p);
   } catch (e) {
     let hint = "";
-    if (e.status === 401) hint = "Der Token stimmt nicht. Kopiere ihn aus dem Server-Fenster oder aus settings.json.";
+    if (e.status === 401) hint = "Der Token stimmt nicht. Kopiere ihn aus dem Server-Fenster oder lass dir einen neuen Einladungslink schicken.";
     else if (e.status === 0) hint = "Prüfe: Läuft start.bat auf dem Server? Stimmt die IP? Ist Port 8765 in der Windows-Firewall freigegeben (install.bat als Admin)?";
-    result($("#testResult"), false, `<b>${escapeHtml(e.message)}</b>\n${hint}`);
+    result($("#testResult"), false, `<b>${escapeHtml(e.message)}</b><br>${hint}`);
     $("#serverPanel").hidden = true;
     $("#cleanupPanel").hidden = true;
   }
@@ -154,7 +154,7 @@ async function updateYtdlp() {
   b.textContent = "Aktualisiere … (kann dauern)";
   try {
     const r = await api("/api/update", { method: "POST", timeout: 320000 });
-    result($("#serverResult"), r.ok, `${r.ok ? "Aktuell" : "Update fehlgeschlagen"}: yt-dlp ${escapeHtml(r.ytdlp)}\n<small class="muted">${escapeHtml(r.output)}</small>`);
+    result($("#serverResult"), r.ok, `${r.ok ? "Aktuell" : "Update fehlgeschlagen"}: yt-dlp ${escapeHtml(r.ytdlp)}<br><small class="muted">${escapeHtml(r.output)}</small>`);
   } catch (e) {
     result($("#serverResult"), false, escapeHtml(e.message));
   } finally {
@@ -173,19 +173,20 @@ function describe(o) {
 
 function renderPresets() {
   const list = $("#presetList");
-  list.innerHTML =
+  const own = settings.presets.map((p) => `
+      <div class="pitem">${presetIcon("star")}
+        <div class="n" translate="no">${escapeHtml(p.name)}<div class="d">${describe(presetOptions(null, p))}</div></div>
+        <div class="row" style="gap:6px"><button class="act" data-default="${p.id}">Als Standard</button>
+        <button class="act" data-rename="${p.id}">Umbenennen</button>
+        <button class="act danger" data-del="${p.id}">Löschen</button></div>
+      </div>`).join("") || `<div class="muted">Noch nichts gemerkt.</div>`;
+  // Die eingebauten Vorlagen stehen im Menü der Knöpfe auf Webseiten – die gibt es in der App nicht
+  list.innerHTML = own + (globalThis.KinboxApp ? "" : `<h2 style="margin:12px 0 0">Vorlagen für die Knöpfe auf Webseiten</h2>` +
     BUILTIN_PRESETS.map((p) => `
-      <div class="pitem"><span>${escapeHtml(p.icon)}</span>
+      <div class="pitem">${presetIcon(p.icon)}
         <div class="n">${escapeHtml(p.name)}<div class="d">${t("Eingebaut")} · ${describe(p.options)}</div></div>
         <label class="switch small" title="Anzeigen"><input type="checkbox" data-builtin="${p.id}" ${settings.hiddenBuiltins.includes(p.id) ? "" : "checked"}><span></span></label>
-      </div>`).join("") +
-    settings.presets.map((p) => `
-      <div class="pitem"><span>${escapeHtml(p.icon || "•")}</span>
-        <div class="n">${escapeHtml(p.name)}<div class="d">${describe(presetOptions(null, p))}</div></div>
-        <button class="link" data-default="${p.id}">Als Standard</button>
-        <button class="link" data-rename="${p.id}">Umbenennen</button>
-        <button class="link" data-del="${p.id}" style="color:var(--err)">Löschen</button>
-      </div>`).join("");
+      </div>`).join(""));
 
   list.onchange = async (e) => {
     const id = e.target.dataset.builtin;

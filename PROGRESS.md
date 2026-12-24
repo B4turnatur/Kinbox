@@ -7,12 +7,15 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus **3.29.0** (Erweiterung 3.13.0, noch nicht veröffentlicht; enthält die 3.28.2-Einträge im Changelog): eigener Name vor dem Herunterladen (Stift neben dem Titel); kein blauer Schleier beim Antippen; Mediathek in der App mit neuem Kopf (Logo gleitet nach links und beim Verlassen zurück zur Mitte, Pille mit Dateien/Speicher statt „＋ Link“); Filter Start/Meine/Familie als Pille, „Clips“ daneben, „Alle Profile“ (Admin) im Filter-Menü. Alle Knöpfe, Such- und Linkfeld in Pillenform, Filter-Symbol in der Suchleiste (wirkt auch auf der Startseite).
+- Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image.
+- `main` = 3.29.0, nicht veröffentlicht: neuer Mediathek-Kopf mit Animation, Filter-Pille, Knöpfe als Pillen, Umbenennen vor dem Laden.
+- Zweig `version-4` = **4.0.0** (Erweiterung 4.0.0): einheitliche Oberfläche auf allen Seiten. Wird gerade mit 3.29.0 verglichen; erst nach Zustimmung nach `main`.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
+0. **4.0 abnehmen:** Rückmeldung aus dem Vergleich einarbeiten, dann `version-4` nach `main`.
 1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 3.28.1 selbst anbieten, sobald der Server auf 3.28.1 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo und das alte Violett.
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Leiste unten, Profil-Seite, Download-Seite mit Link-Vorschlag, PIN-Tastatur und Startanimation (auch älteres Android), Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
@@ -21,6 +24,9 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Entscheidungen & Gründe
 **Allgemein**
+- Seit 4.0 gemeinsame Bausteine in `theme.css`: `.switch` (Zeile mit Schalter rechts), `.prow` (Zeile mit Wert und Pfeil), `.plist`/`.pbox`, Felder als Pillen. Neue Seiten damit bauen, nicht eigene Varianten.
+- Seit 4.0 eine Auswahl statt Kacheln + Qualität + Presets: `choicesFor()` in popup.js (`set`/`on`/`over`). Eingebaute Presets gibt es nur noch für die Knöpfe auf Webseiten.
+- Schalter und Auswahl gelten sofort, „Speichern“ nur bei Textfeldern. Strengeres Aufräumen fragt vorher nach.
 - Knöpfe sind Pillen (`border-radius: var(--round)`), nur die Stile Clean/Papier/Terminal begrenzen die Rundung; Kacheln und Formularfelder bleiben eckiger.
 - Flask + Waitress statt FastAPI – weniger Abhängigkeiten, läuft auf Windows ohne Build. yt-dlp als Unterprozess statt Python-API – Abbrechen per `taskkill`, Updates ohne Code-Neustart.
 - Kein Build-Schritt für Mediathek und Erweiterung (reines HTML/CSS/JS).
@@ -94,10 +100,9 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.0.0 (Zweig) Auswahl vereint, „Mehr Optionen“ als Liste, Player mit vier runden Knöpfen, Familie/Abos aufklappbar, Aufräumen mit Pillen, App-Einstellungen in vier Seiten, Felder/Schalter/Überschriften überall gleich – theme.css, ui.css, popup.*, options.*, library.html, app.js, i18n.js
 - 2026-12-24 – 3.29.0 vor dem Herunterladen umbenennen (Option `name`): Stift auf der Download-Seite, Feld im Link-Fenster, `/api/add?name=` – server.py (`custom_name()`, `place_named()`), popup.*, library.html, tests/test_name.py
-- 2026-12-24 – 3.28.2 Knöpfe überall als Pille, Suchleiste mit Filter-Symbol, Strich unter dem Kopf der Mediathek (App), Symbol bei „Meine“ – library.html, ui.css, popup.js, options.html, setup.html
-- 2026-12-24 – 3.28.2 Mediathek: Filter-Pille, „Clips“ daneben, „Alle Profile“ im Filter-Menü; Kopf in der App: Logo gleitet beim Kommen nach links, beim Gehen zur Mitte, Pille statt „＋ Link“ – library.html (`kbSlide()`), theme.css (`.kbfrom`), app.js, nav.js, i18n.js
-- 2026-12-24 – 3.28.2 blauer Antipp-Schleier und graue Scheibe in der App-Leiste entfernt (im Emulator vorher/nachher geprüft) – theme.css, server.py, NavBar.kt
+- 2026-12-24 – 3.28.2 (nie einzeln veröffentlicht) Knöpfe als Pillen, Suchleiste mit Filter-Symbol, Filter-Pille, Logo gleitet beim Wechsel zur Mediathek hin und zurück, kein blauer Antipp-Schleier – library.html, ui.css, theme.css (`.kbfrom`), app.js, nav.js, NavBar.kt
 - 2026-12-24 – 3.28.1 PIN: Doppelklick-Fehler gefunden, Eingabe abgesichert, beim Festlegen lesbar, Test – library.html, tests/test_hardening.py
 - 2026-12-24 – 3.28.0 Download-Seite mit drei Kacheln, Link-Vorschlag, gemerkte Auswahl, Warteschlange in Gruppen, Mediathek-Filter hinter einem Knopf, Server-Einstellungen in fünf Seiten – popup.*, ui.css, common.js, library.html, MainActivity.kt
 - 2026-12-24 – 3.28.0 Profil-Seite nach Skizze, Leiste mit vier Punkten, ein Design für alle Seiten, „Neuer Token“ mit Rückfrage, Emoji-Knopf, PIN über Handy-Tastatur, Startanimation, Hinweise auch über offenen Fenstern sichtbar, „NaNp“ behoben – library.html, intro.js, common.js, options/popup, app.js, nav.js, MainActivity.kt, NavBar.kt

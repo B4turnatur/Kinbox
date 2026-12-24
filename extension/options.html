@@ -10,22 +10,26 @@
   body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; font-size: 14px; }
   h1 { display: flex; align-items: center; gap: 10px; font-size: 22px; margin: 0 0 22px; }
   h1 .logo { width: 34px; height: 34px; font-size: 18px; }
-  h2 { font-size: 15px; margin: 0 0 12px; }
+  h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
   .panel { background: var(--bg2); border: 1px solid var(--line); border-radius: calc(var(--radius) + 2px); padding: 18px; margin-bottom: 16px; }
+  .panel > .plist { margin-bottom: 12px; }
+  details.tech > :not(summary) { padding: 10px 6px 0; }
   .panel p { color: var(--muted); margin: 0 0 12px; }
   .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
   .row .field { flex: 1; min-width: 180px; margin: 0; }
-  .btn { background: var(--bg3); border: 1px solid var(--line); border-radius: var(--round); padding: 8px 16px; font-weight: 600; }
+  .btn { min-height: 42px; background: var(--bg3); border: 1px solid var(--line); border-radius: var(--round); padding: 8px 16px; font-weight: 600; }
   .btn:hover { border-color: var(--accent); }
-  .btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .result { margin-top: 12px; padding: 10px 12px; border-radius: min(10px, var(--round)); background: var(--bg3); display: none; white-space: pre-wrap; }
-  .result.ok { display: block; border-left: 4px solid var(--ok); }
-  .result.bad { display: block; border-left: 4px solid var(--err); }
+  .btn.accent { background: var(--grad); border: none; color: #fff; }
+  .result { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: min(20px, var(--round)); background: var(--bg2); display: none; }
+  .result.ok { display: block; border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+  .result.bad { display: block; border-color: color-mix(in srgb, var(--err) 55%, transparent); }
   .check { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
   .check b { font-weight: 600; }
   .yes { color: var(--ok); } .no { color: var(--err); }
   .plist { display: flex; flex-direction: column; gap: 6px; }
-  .pitem { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg3); border-radius: min(9px, var(--round)); }
+  .pitem { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 48px; padding: 6px 14px 6px 16px; background: var(--bg3); border: 1px solid var(--line); border-radius: min(24px, var(--round)); }
+  .pitem > .i { color: var(--accent2); }
+  .pitem .switch { width: auto; }
   .pitem .n { flex: 1; }
   .pitem .d { color: var(--muted); font-size: 12px; }
   code { background: var(--bg3); padding: 1px 5px; border-radius: 4px; }
@@ -46,18 +50,18 @@
 <body>
 <h1><span class="logo"><svg class="i"><use href="icons.svg#logo"/></svg></span> <span class="appname">Kinbox</span></h1>
 
-<section class="panel">
+<section class="panel" id="connPanel">
   <h2>Mit deinem Server verbinden</h2>
-  <p>Die Adresse und den Token zeigt <code>start.bat</code> beim Start auf dem Server an (Token steht auch in <code>settings.json</code>).</p>
+  <p>Adresse und Token stehen im Fenster des Servers, wenn du Kinbox dort startest.</p>
   <div class="row">
     <label class="field">Server-Adresse <input id="serverUrl" placeholder="http://192.168.178.20:8765" spellcheck="false"></label>
-    <label class="field">Token <input id="token" type="password" placeholder="aus settings.json" spellcheck="false"></label>
-    <button class="btn accent" id="test">Speichern &amp; testen</button>
+    <label class="field">Token <input id="token" type="password" placeholder="aus dem Fenster des Servers" spellcheck="false"></label>
   </div>
   <div class="row" style="margin-top:8px">
-    <label class="field">Unterwegs-Adresse (optional) <input id="serverUrl2" placeholder="http://100.101.102.103:8765" spellcheck="false"></label>
+    <label class="field">Adresse für unterwegs (optional) <input id="serverUrl2" placeholder="http://100.101.102.103:8765" spellcheck="false"></label>
   </div>
-  <p class="muted">Z. B. die Tailscale-Adresse. Antwortet die Server-Adresse nicht, nimmt Kinbox automatisch diese.</p>
+  <p class="muted" style="margin-top:6px">Zum Beispiel über Tailscale. Kinbox nimmt sie von selbst, wenn die normale Adresse nicht antwortet.</p>
+  <div class="row"><button class="btn accent" id="test">Speichern &amp; testen</button></div>
   <div class="result" id="testResult"></div>
   <div class="row" style="margin-top:12px" id="libRow" hidden><button class="btn accent" id="openLibrary"><svg class="i"><use href="icons.svg#library"/></svg> Mediathek öffnen</button></div>
 </section>
@@ -102,11 +106,12 @@
   <div class="muted" id="cleanLog" style="font-size:12px"></div>
 </section>
 
-<section class="panel">
+<section class="panel" id="behaviorPanel">
   <h2>Verhalten</h2>
+  <div class="plist">
   <label class="switch"><input type="checkbox" id="showYoutubeButton"><span></span>„Kinbox"-Button unter YouTube-Videos anzeigen</label>
   <label class="switch"><input type="checkbox" id="showSocialButtons"><span></span>„Kinbox"-Button über Videos auf TikTok, Instagram, X und Reddit</label>
-  <div class="grid2" id="socialBox" style="margin:2px 0 8px 46px">
+  <div class="grid2" id="socialBox" style="margin:2px 6px 8px 16px">
     <label class="field">Position über dem Video
       <select id="socialPos"><option value="tl">Oben links</option><option value="tr">Oben rechts</option><option value="bl">Unten links</option><option value="br">Unten rechts</option></select>
     </label>
@@ -120,6 +125,7 @@
     </div>
   </div>
   <label class="switch"><input type="checkbox" id="notify"><span></span>Benachrichtigung, wenn ein Download fertig ist</label>
+  </div>
   <p style="margin-top:12px">Tastenkürzel: <b>Alt+Shift+D</b> Popup · <b>Alt+Shift+Q</b> sofort laden · <b>Alt+Shift+M</b> als MP3.
     <a href="#" id="shortcuts">Ändern</a></p>
 </section>
@@ -138,9 +144,9 @@
   <div class="swatches" id="accents"></div>
 </section>
 
-<section class="panel">
-  <h2>Presets</h2>
-  <p>Eigene Presets legst du im Popup über „★ Als Preset" an. Dort kannst du sie auch als Standard festlegen.</p>
+<section class="panel" id="presetPanel">
+  <h2>Gemerkte Auswahl</h2>
+  <p>Eine eigene Auswahl speicherst du auf der Download-Seite mit „＋ Merken“. Hier kannst du sie umbenennen, löschen oder zum Standard machen.</p>
   <div class="plist" id="presetList"></div>
   <div class="row" style="margin-top:14px">
     <button class="btn" id="resetDefaults">Standard-Einstellungen zurücksetzen</button>

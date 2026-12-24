@@ -36,7 +36,7 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--accent2); }
-input, select { background: var(--bg3); border: 1px solid var(--line); border-radius: min(10px, var(--round)); padding: 9px 11px; outline: none; min-width: 0; }
+input, select { background: var(--bg3); border: 1px solid var(--line); padding: 9px 16px; outline: none; min-width: 0; }
 input:focus, select:focus { border-color: var(--accent); }
 [hidden] { display: none !important; }
 
@@ -46,8 +46,8 @@ header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, va
 .logo { width: 30px; height: 30px; border-radius: 20%; display: grid; place-items: center; background: url(/static/logo.svg) center / cover; }
 .names { display: flex; align-items: baseline; gap: 4px 10px; min-width: 0; }
 .stats { color: var(--muted); font-weight: 500; font-size: 13px; }
-.btn { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--round); padding: 8px 15px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
-.btn:hover { border-color: var(--accent); }
+.btn { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--round); padding: 8px 15px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
+@media (hover: hover) { .btn:hover { border-color: var(--accent); } }
 a.btn { text-decoration: none; }
 .btn.primary { background: var(--grad); border: none; color: #fff; }
 .btn.danger { color: var(--err); }
@@ -57,7 +57,7 @@ a.btn { text-decoration: none; }
 .search button { position: absolute; right: 4px; top: 4px; bottom: 4px; width: 40px; display: grid; place-items: center; background: none; border: none; border-radius: var(--round); color: var(--muted); font-size: 16px; }
 .search button:hover, .search button[aria-expanded=true] { color: var(--text); background: var(--bg2); }
 .search #filterBtn.on { color: var(--accent2); background: var(--accent-bg); }
-.filters select { border-radius: var(--round); }
+.filters select { min-height: 36px; padding: 5px 14px; }
 .collrow { flex-basis: 100%; display: flex; gap: 8px; align-items: center; min-width: 0; }
 #selBtn { flex: none; margin-left: auto; padding: 6px 12px; font-size: 13px; }
 .filters { flex-basis: 100%; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -67,7 +67,7 @@ a.btn { text-decoration: none; }
 .chip.active { background: var(--accent-bg); border-color: var(--accent); }
 
 main { max-width: 1280px; margin: 0 auto; padding: 16px; }
-.notice { background: var(--bg2); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: min(12px, var(--round)); padding: 10px 14px; margin-bottom: 14px; color: var(--muted); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.notice { background: var(--bg2); border: 1px solid var(--line); border-radius: min(22px, var(--round)); padding: 12px 18px; margin-bottom: 14px; color: var(--muted); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .notice b { color: var(--text); }
 
 .jobs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
@@ -191,6 +191,16 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .dlg-body h2 { font-size: 17px; margin: 0 0 4px; }
 .dlg-body .meta { color: var(--muted); font-size: 13px; margin-bottom: 12px; word-break: break-word; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Player: vier runde Knöpfe, der Rest unter „Mehr“ */
+.quick { display: flex; justify-content: space-around; gap: 4px; max-width: 460px; margin: 4px auto 2px; }
+.quick > * { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: none; border: none; color: var(--text); font-size: 12px; font-weight: 600; text-align: center; text-decoration: none; }
+.quick .i { width: 52px; height: 52px; padding: 15px; border-radius: min(50%, var(--round)); background: var(--bg3); border: 1px solid var(--line); transition: background .15s, border-color .15s; }
+.quick > *:hover .i { border-color: var(--accent); }
+.quick > .main .i { background: var(--accent); border-color: var(--accent); color: #fff; }
+[data-style=paper] .quick > .main .i { color: #fbf9f4; }
+[data-style=mono] .quick > .main .i { color: var(--bg); }
+.quick > [aria-pressed=true] .i, .quick > [aria-expanded=true] .i { background: var(--accent-bg); border-color: var(--accent); color: var(--accent2); }
+#pMoreBox { margin-top: 14px; }
 .editbox { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
 .editbox[hidden], .editbox [hidden] { display: none !important; }
 #eGo { justify-content: center; }
@@ -201,27 +211,21 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .range input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 16px; height: 22px; border-radius: 5px; background: #fff; border: 3px solid var(--accent); cursor: ew-resize; }
 .range input[type=range]::-moz-range-thumb { pointer-events: auto; width: 10px; height: 16px; border-radius: 5px; background: #fff; border: 3px solid var(--accent); cursor: ew-resize; }
 .range input[type=range]::-webkit-slider-runnable-track { background: none; height: 28px; }
-.editbox label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 13px; }
+.editbox label:not(.switch) { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 13px; }
 .close { position: sticky; top: 8px; float: right; margin: 8px 8px -44px 0; z-index: 2; background: rgba(0,0,0,.6); color: #fff; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; }
 
 .form { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
-.form h2 { margin: 0; font-size: 17px; }
-.form label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 13px; }
+.form h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.form label:not(.switch) { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 13px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .row > * { flex: 1 1 140px; }
-.switch { display: flex !important; flex-direction: row !important; align-items: center; gap: 10px; color: var(--text) !important; font-size: 14px !important; cursor: pointer; }
-.switch input { display: none; }
-.switch span { width: 36px; height: 20px; border-radius: min(10px, var(--round)); background: var(--line); position: relative; flex: none; transition: background .15s; }
-.switch span::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 2px; left: 2px; transition: transform .15s; }
-.switch input:checked + span { background: var(--accent); }
-.switch input:checked + span::after { transform: translateX(16px); }
 .hint { color: var(--muted); font-size: 12px; }
 code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 12px; word-break: break-all; }
 .copy { display: flex; gap: 6px; }
 .copy input { flex: 1; font-family: ui-monospace, monospace; font-size: 12px; }
 .log { font-size: 12px; color: var(--muted); max-height: 140px; overflow: auto; }
-.toast { position: fixed; inset: auto auto 22px 50%; margin: 0; color: var(--text); transform: translateX(-50%); background: var(--bg3); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 10px 16px; border-radius: min(10px, var(--round)); z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
-.toast.err { border-left-color: var(--err); }
+.toast { position: fixed; inset: auto auto 22px 50%; margin: 0; color: var(--text); transform: translateX(-50%); background: var(--bg3); border: 1px solid var(--accent); padding: 11px 20px; border-radius: min(23px, var(--round)); z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.toast.err { border-color: var(--err); }
 @media (max-width: 560px) {
   .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .info { padding: 8px 9px 10px; }
@@ -238,8 +242,8 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; flex: none; background: var(--c, var(--accent)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); }
 .av { position: relative; overflow: hidden; }
 .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* eigenes Bild über dem Emoji */
-.av.lg { width: 96px; height: 96px; font-size: 48px; border-radius: min(22px, var(--round)); }
-.av.md { width: 44px; height: 44px; font-size: 24px; border-radius: min(12px, var(--round)); }
+.av.lg { width: 96px; height: 96px; font-size: 48px; }
+.av.md { width: 36px; height: 36px; font-size: 20px; }
 .usage { max-width: 1280px; margin: 0 auto; padding: 0 16px 10px; display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 12px; }
 .usage .ub { flex: 0 1 220px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .usage .ub i { display: block; height: 100%; background: var(--accent); }
@@ -282,18 +286,13 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .setbtn { position: absolute; left: -8px; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; border-radius: min(50%, var(--round)); font-size: 18px; color: var(--muted); }
 .setbtn.end { left: auto; right: -8px; }
 .setbtn:hover { color: var(--text); background: var(--bg3); }
-.setme { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 14px 24px; margin: 0 14px; border-bottom: 1px solid var(--line); }
+.setme { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 14px 18px; margin: 0 14px; border-bottom: 1px solid var(--line); }
 .setme b { font-size: 21px; overflow-wrap: anywhere; text-align: center; }
-.av.xl { width: 128px; height: 128px; font-size: 66px; }
-.setmenu { display: flex; flex-direction: column; padding: 8px 14px 18px; }
-.setmenu button { display: flex; align-items: center; gap: 16px; min-height: 54px; padding: 6px 14px; background: none; border: none; border-radius: var(--round); font-size: 16px; font-weight: 600; text-align: left; }
-.setmenu button:hover, .setmenu button:active { background: var(--bg3); }
-.setmenu span { flex: 1; }
+.av.xl { width: 112px; height: 112px; font-size: 58px; }
+.setmenu { display: flex; flex-direction: column; gap: 8px; padding: 16px 14px 20px; }
 .setmenu[inert] { opacity: .45; }
-.setmenu .i { width: 23px; height: 23px; color: var(--accent2); }
-.setmenu .i:last-child { width: 17px; height: 17px; color: var(--muted); }
 .form .row > .btn { justify-content: center; }
-.form > h2:not(:first-child) { margin-top: 8px; }
+.form > h2:not(:first-child) { margin-top: 12px; }
 #askDlg { width: min(420px, 92vw); }
 #askText { margin: 0; color: var(--muted); white-space: pre-line; }
 @media (max-width: 640px) {
@@ -332,13 +331,12 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .colors button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; }
 .colors button.active { border-color: var(--text); }
 .people { display: flex; flex-direction: column; gap: 10px; }
-.person { background: var(--bg3); border-radius: min(12px, var(--round)); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-.person .top { display: flex; gap: 10px; align-items: center; }
-.person .top .n { font-weight: 700; }
-.person .top .r { color: var(--muted); font-size: 12px; }
-.person .acts { display: flex; gap: 6px; flex-wrap: wrap; }
-.person .acts .btn { padding: 5px 10px; font-size: 12px; }
-.person .edit { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+/* Person oder Abo: eine Zeile, Antippen klappt die Möglichkeiten auf */
+.person > .prow { padding-left: 8px; }
+.person > .prow.sub { padding-left: 16px; }
+.person .edit { display: flex; flex-direction: column; gap: 10px; }
+.person .usage { padding: 4px 0 0; }
+.pbox .prow { min-height: 44px; }
 .tag { font-size: 10px; font-weight: 700; background: var(--accent); color: #fff; border-radius: 4px; padding: 1px 5px; vertical-align: 2px; margin-left: 4px; }
 
 /* ---- Stile (theme.css) ---- */
@@ -392,7 +390,7 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .selbar [data-bulk=done] { order: 9; margin-left: auto; }
 @media (max-width: 600px) { .selbar [data-bulk=done] { order: -1; } }
 .selbar .btn:disabled { opacity: .45; cursor: default; }
-.renamebox { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.renamebox { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 
 /* ---- Komfort: Tastatur, Weiterschauen, Vor/Zurück, Link hineinziehen */
 .card:focus-visible, .album-grid .thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -778,16 +776,19 @@ if (document.documentElement.classList.contains("in-app")) {
       <button class="btn flip" id="pNext" aria-label="Nächstes" title="Nächstes (N)"><svg class="i"><use href="/static/icons.svg#back"/></svg></button></div>
     <div class="meta" id="pMeta"></div>
     <div class="chips chapters" id="pChapters" aria-label="Kapitel" hidden></div>
-    <div class="actions">
-      <a class="btn primary" id="pDownload"><svg class="i"><use href="/static/icons.svg#download"/></svg> Auf dieses Gerät</a>
-      <button class="btn" id="pShare"></button>
-      <button class="btn" id="pPin"></button>
-      <button class="btn" id="pFav"></button>
-      <button class="btn" id="pColl"><svg class="i"><use href="/static/icons.svg#folder"/></svg> Zur Sammlung</button>
-      <button class="btn" id="pRename"><svg class="i"><use href="/static/icons.svg#pencil"/></svg> Umbenennen</button>
-      <a class="btn" id="pSource" target="_blank" rel="noopener"><svg class="i"><use href="/static/icons.svg#external"/></svg> Original</a>
-      <button class="btn" id="pEdit"><svg class="i"><use href="/static/icons.svg#scissors"/></svg> Bearbeiten</button>
-      <button class="btn danger" id="pDelete">Löschen</button>
+    <div class="quick">
+      <a class="main" id="pDownload"><svg class="i"><use href="/static/icons.svg#download"/></svg><span>Aufs Gerät</span></a>
+      <button type="button" id="pShare"><svg class="i"><use href="/static/icons.svg#users"/></svg><span></span></button>
+      <button type="button" id="pFav"><svg class="i"><use href="/static/icons.svg#star"/></svg><span>Favorit</span></button>
+      <button type="button" id="pMore" aria-expanded="false" aria-controls="pMoreBox"><svg class="i"><use href="/static/icons.svg#more"/></svg><span>Mehr</span></button>
+    </div>
+    <div class="plist" id="pMoreBox" hidden>
+      <button type="button" class="prow" id="pRename"><svg class="i"><use href="/static/icons.svg#pencil"/></svg><span class="t">Umbenennen</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" id="pEdit"><svg class="i"><use href="/static/icons.svg#scissors"/></svg><span class="t">Bearbeiten<small>Schneiden, GIF, Verkleinern …</small></span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" id="pColl"><svg class="i"><use href="/static/icons.svg#folder"/></svg><span class="t">Zur Sammlung</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" id="pPin" aria-pressed="false"><svg class="i"><use href="/static/icons.svg#pin"/></svg><span class="t">Nie automatisch löschen</span><i class="tgl"></i></button>
+      <a class="prow" id="pSource" target="_blank" rel="noopener"><svg class="i"><use href="/static/icons.svg#external"/></svg><span class="t">Original öffnen</span></a>
+      <button type="button" class="prow danger" id="pDelete"><svg class="i"><use href="/static/icons.svg#trash"/></svg><span class="t">Löschen</span></button>
     </div>
     <form class="renamebox" id="renameBox" hidden>
       <input id="rTitle" maxlength="200" aria-label="Neuer Name">
@@ -898,17 +899,17 @@ if (document.documentElement.classList.contains("in-app")) {
     <button type="button" class="setbtn end" id="setClose" aria-label="Schließen"><svg class="i"><use href="/static/icons.svg#x"/></svg></button>
   </div>
 
-  <div data-p="home">
+  <div data-p="home" tabindex="-1" autofocus style="outline:none">
     <div class="setme"><span class="av xl" id="homeAv"></span><b id="homeName"></b>
       <button type="button" class="btn" id="switchProfile"><svg class="i"><use href="/static/icons.svg#swap"/></svg> Profil wechseln</button></div>
     <nav class="setmenu" id="setMenu">
-      <button type="button" data-t="profile"><svg class="i"><use href="/static/icons.svg#pencil"/></svg><span>Profil bearbeiten</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
-      <button type="button" data-t="design"><svg class="i"><use href="/static/icons.svg#palette"/></svg><span>Design</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
-      <button type="button" data-t="cleanup"><svg class="i"><use href="/static/icons.svg#eraser"/></svg><span>Aufräumen</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
-      <button type="button" data-t="subs"><svg class="i"><use href="/static/icons.svg#heart-plus"/></svg><span>Abos</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
-      <button type="button" data-t="family" id="famTab" hidden><svg class="i"><use href="/static/icons.svg#users"/></svg><span>Familie</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
-      <button type="button" data-t="server" id="srvTab" hidden><svg class="i"><use href="/static/icons.svg#server"/></svg><span>Server-Einstellungen</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
-      <button type="button" data-t="app"><svg class="i"><use href="/static/icons.svg#plug"/></svg><span>App &amp; Verbindung</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="profile"><svg class="i"><use href="/static/icons.svg#pencil"/></svg><span class="t">Profil bearbeiten</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="design"><svg class="i"><use href="/static/icons.svg#palette"/></svg><span class="t">Design</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="cleanup"><svg class="i"><use href="/static/icons.svg#eraser"/></svg><span class="t">Aufräumen</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="subs"><svg class="i"><use href="/static/icons.svg#heart-plus"/></svg><span class="t">Abos</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="family" id="famTab" hidden><svg class="i"><use href="/static/icons.svg#users"/></svg><span class="t">Familie</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="server" id="srvTab" hidden><svg class="i"><use href="/static/icons.svg#server"/></svg><span class="t">Server-Einstellungen</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="app"><svg class="i"><use href="/static/icons.svg#plug"/></svg><span class="t">App &amp; Verbindung</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
     </nav>
   </div>
 
@@ -951,23 +952,25 @@ if (document.documentElement.classList.contains("in-app")) {
     <a class="btn" id="appConnect" style="align-self:flex-start">Mit der App verbinden</a>
   </div>
 
-  <form class="form" data-p="cleanup" id="cleanForm" hidden>
-    <div class="hint">Gilt nur für <b>deine</b> Dateien. Jederzeit umschaltbar und kombinierbar. Dateien mit „Behalten“ werden nie automatisch gelöscht.</div>
-    <label class="switch"><input type="checkbox" id="cAfter"><span></span>Löschen, nachdem ich die Datei auf PC/Handy geladen habe</label>
-    <div class="row">
-      <label>Nach Tagen löschen (0 = aus) <input type="number" id="cDays" min="0" step="1"></label>
-      <label>Speicherlimit in GB (0 = aus) <input type="number" id="cGb" min="0" step="1"></label>
-    </div>
-    <div class="row"><button type="button" class="btn" id="runCleanup">Jetzt aufräumen</button><button type="button" class="btn" id="runCleanupAll" hidden>Bei allen aufräumen</button><button class="btn primary">Speichern</button></div>
+  <div class="form" data-p="cleanup" id="cleanForm" hidden>
+    <div class="hint">Gilt sofort und nur für <b>deine</b> Dateien. Was du im Player auf „Nie automatisch löschen“ stellst, bleibt immer.</div>
+    <label class="switch"><input type="checkbox" id="cAfter"><span></span>Löschen, sobald ich die Datei aufs Gerät geladen habe</label>
+    <h2>Nach einer Zeit löschen</h2>
+    <div class="chips" id="cDaysPick"><button type="button" class="chip" data-v="0">Aus</button><button type="button" class="chip" data-v="7">7 Tage</button><button type="button" class="chip" data-v="30">30 Tage</button><button type="button" class="chip" data-v="90">90 Tage</button><button type="button" class="chip" data-v="own">Eigene</button></div>
+    <label id="cDaysOwn" hidden>Nach wie vielen Tagen? <input type="number" id="cDays" min="1" step="1" inputmode="numeric"></label>
+    <h2>Speicher begrenzen</h2>
+    <div class="chips" id="cGbPick"><button type="button" class="chip" data-v="0">Aus</button><button type="button" class="chip" data-v="5">5 GB</button><button type="button" class="chip" data-v="20">20 GB</button><button type="button" class="chip" data-v="50">50 GB</button><button type="button" class="chip" data-v="own">Eigene</button></div>
+    <label id="cGbOwn" hidden>Wie viele GB? <input type="number" id="cGb" min="1" step="1" inputmode="numeric"></label>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn" id="runCleanup">Jetzt aufräumen</button><button type="button" class="btn" id="runCleanupAll" hidden>Bei allen aufräumen</button></div>
     <div><div class="hint" style="margin-bottom:4px">Zuletzt aufgeräumt</div><div class="log" id="cleanLog">–</div></div>
-  </form>
+  </div>
 
   <!-- ---- Abos: Kanäle/Playlists automatisch laden ---- -->
   <div class="form" data-p="subs" hidden>
     <div class="hint">Kinbox schaut regelmäßig nach neuen Videos eines Kanals oder einer Playlist (YouTube, TikTok-Profil …) und lädt sie in deine Mediathek.</div>
     <div class="people" id="subList"></div>
-    <h2 style="margin-top:6px">Abo hinzufügen</h2>
-    <form id="subForm" class="form" style="padding:0">
+    <button type="button" class="btn primary" id="subNew" aria-expanded="false" aria-controls="subForm"><svg class="i"><use href="/static/icons.svg#plus"/></svg> Abo hinzufügen</button>
+    <form id="subForm" class="form" style="padding:0" hidden>
       <label>Link zum Kanal oder zur Playlist <input id="subUrl" inputmode="url" placeholder="https://www.youtube.com/@…" required></label>
       <div class="row">
         <label>Name (optional) <input id="subName" maxlength="60" placeholder="wie der Kanal"></label>
@@ -986,8 +989,8 @@ if (document.documentElement.classList.contains("in-app")) {
   <div class="form" data-p="family" hidden>
     <div class="hint">Jede Person hat einen eigenen Bereich, eine eigene Warteschlange und eigene Aufräum-Regeln. Über „Einladen" bekommt jemand einen Link, der ihn direkt anmeldet.</div>
     <div class="people" id="people"></div>
-    <h2 style="margin-top:6px">Person hinzufügen</h2>
-    <form id="newForm" class="form" style="padding:0">
+    <button type="button" class="btn primary" id="personNew" aria-expanded="false" aria-controls="newForm"><svg class="i"><use href="/static/icons.svg#plus"/></svg> Person hinzufügen</button>
+    <form id="newForm" class="form" style="padding:0" hidden>
       <div class="row">
         <label>Name <input id="newName" maxlength="30" required></label>
         <label>PIN (optional, 4–8 Ziffern) <input id="newPin" type="text" class="pinset" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" title="4–8 Ziffern" autocomplete="off"></label>
@@ -1003,11 +1006,11 @@ if (document.documentElement.classList.contains("in-app")) {
   <!-- Server-Einstellungen (nur Admin): Liste und je eine eigene Seite -->
   <div data-p="server" hidden>
     <nav class="setmenu" id="srvMenu">
-      <button type="button" data-t="night"><svg class="i"><use href="/static/icons.svg#moon"/></svg><span>Nachts laden</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
-      <button type="button" data-t="dl"><svg class="i"><use href="/static/icons.svg#download"/></svg><span>Downloads</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
-      <button type="button" data-t="cookies"><svg class="i"><use href="/static/icons.svg#lock"/></svg><span>Cookies</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
-      <button type="button" data-t="tags"><svg class="i"><use href="/static/icons.svg#wand"/></svg><span>Hashtags alter Videos</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
-      <button type="button" data-t="update"><svg class="i"><use href="/static/icons.svg#update"/></svg><span>Updates</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="night"><svg class="i"><use href="/static/icons.svg#moon"/></svg><span class="t">Nachts laden</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="dl"><svg class="i"><use href="/static/icons.svg#download"/></svg><span class="t">Downloads</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="cookies"><svg class="i"><use href="/static/icons.svg#lock"/></svg><span class="t">Cookies</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="tags"><svg class="i"><use href="/static/icons.svg#wand"/></svg><span class="t">Hashtags alter Videos</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" class="prow" data-t="update"><svg class="i"><use href="/static/icons.svg#update"/></svg><span class="t">Updates</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
     </nav>
   </div>
   <form class="form" data-p="night" id="nightForm" hidden>
@@ -1265,8 +1268,8 @@ function render() {
   $("#empty").hidden = home ? items.length > 0 : list.length > 0;
   $("#empty").innerHTML = items.length ? "Nichts gefunden."
     : scope === "favs" ? "Noch keine Favoriten.<br>Öffne eine Datei und tippe auf „Favorit“."
-    : scope.startsWith("coll:") ? "Diese Sammlung ist noch leer.<br>Öffne eine Datei und tippe auf „Zur Sammlung“ – oder wähle mehrere mit „Auswählen“."
-    : scope === "family" ? "Noch nichts geteilt.<br>Öffne eine deiner Dateien und tippe auf „Mit Familie teilen“."
+    : scope.startsWith("coll:") ? "Diese Sammlung ist noch leer.<br>Öffne eine Datei und tippe auf „Mehr“ → „Zur Sammlung“ – oder wähle mehrere mit „Auswählen“."
+    : scope === "family" ? "Noch nichts geteilt.<br>Öffne eine deiner Dateien und tippe auf „Teilen“."
     : inApp ? "Noch nichts heruntergeladen.<br>Tippe unten auf „Download“ und füge einen Link ein."
     : "Noch nichts heruntergeladen.<br>Tippe auf „＋ Link“ oder nutze die Browser-Erweiterung.";
   if (home) { $("#grid").innerHTML = ""; renderHome(); }
@@ -1958,7 +1961,8 @@ function openPlayer(e, auto) {
   $("#pRename").hidden = !canEdit;
   $("#renameBox").hidden = true;
   $("#pDelete").hidden = !canEdit;
-  $("#pDelete").textContent = "Löschen"; delete $("#pDelete").dataset.sure;
+  $("#pDelete .t").textContent = "Löschen"; delete $("#pDelete").dataset.sure;
+  moreBox(false);
   $("#pEdit").hidden = !canEdit || !["video", "audio"].includes(e.kind);
   $("#editBox").hidden = true; $("#eStart").value = $("#eEnd").value = "";
   const el = m.querySelector("video, audio"), resume = pos[e.id];
@@ -2707,9 +2711,16 @@ $("#playerDlg").addEventListener("keydown", (ev) => {
   ev.preventDefault();
   if (n) openPlayer(n, true);
 });
-function drawShare() { $("#pShare").innerHTML = ic(current.shared ? "check" : "users") + " " + (current.shared ? "Geteilt" : "Mit Familie teilen"); }
-function drawPin() { $("#pPin").innerHTML = ic("pin") + " " + (current.pinned ? "Behalten (an)" : "Behalten"); }
-function drawFav() { const on = favs.has(current.id); $("#pFav").innerHTML = (on ? favMark : ic("star") + " ") + (on ? "Favorit (an)" : "Favorit"); }
+function drawShare() { $("#pShare").setAttribute("aria-pressed", !!current.shared); $("#pShare span").textContent = current.shared ? "Geteilt" : "Teilen"; $("#pShare").title = "Mit Familie teilen"; }
+function drawPin() { $("#pPin").setAttribute("aria-pressed", !!current.pinned); }
+function drawFav() { $("#pFav").setAttribute("aria-pressed", favs.has(current.id)); }
+/** „Mehr“ im Player; Umbenennen und Bearbeiten öffnen ihren Bereich anstelle der Liste */
+function moreBox(open, box) {
+  $("#pMoreBox").hidden = !open; $("#pMore").setAttribute("aria-expanded", open);
+  for (const id of ["#renameBox", "#editBox"]) if (id !== box) $(id).hidden = true;
+  if (open || box) $(box || "#pMoreBox").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+}
+$("#pMore").addEventListener("click", () => moreBox($("#pMoreBox").hidden));
 function closePlayer() { $("#playerDlg").close(); }
 $("#closePlayer").addEventListener("click", closePlayer);
 $("#playerDlg").addEventListener("close", () => {
@@ -2733,7 +2744,7 @@ $("#pPin").addEventListener("click", async () => {
   } catch (e) { toast(e.message, true); }
 });
 $("#pDelete").addEventListener("click", async () => {
-  if (!$("#pDelete").dataset.sure) { $("#pDelete").dataset.sure = 1; $("#pDelete").textContent = "Wirklich löschen?"; return; }
+  if (!$("#pDelete").dataset.sure) { $("#pDelete").dataset.sure = 1; $("#pDelete .t").textContent = "Wirklich löschen?"; return; }
   try { await api(`/api/library/${current.id}`, { method: "DELETE" }); known.delete(current.id); closePlayer(); toast("Gelöscht"); load(); } catch (e) { toast(e.message, true); }
 });
 $("#pDownload").addEventListener("click", () => setTimeout(load, 70000));
@@ -2743,8 +2754,8 @@ $("#pFav").addEventListener("click", async () => {
 });
 $("#pColl").addEventListener("click", () => openColl([current.id]));
 $("#pRename").addEventListener("click", () => {
-  const b = $("#renameBox"); b.hidden = !b.hidden;
-  if (!b.hidden) { $("#rTitle").value = current.title; $("#rFile").checked = false; $("#rTitle").focus(); }
+  $("#renameBox").hidden = false; moreBox(false, "#renameBox");
+  $("#rTitle").value = current.title; $("#rFile").checked = false; $("#rTitle").focus();
 });
 $("#renameBox").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -2879,8 +2890,7 @@ function drawEdit() {
   setupRange();
 }
 $("#pEdit").addEventListener("click", () => {
-  const b = $("#editBox"); b.hidden = !b.hidden;
-  if (!b.hidden) { drawEdit(); b.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  $("#editBox").hidden = false; drawEdit(); moreBox(false, "#editBox");
 });
 $("#editOps").addEventListener("click", (e) => { const c = e.target.closest("[data-op]"); if (c) { eOp = c.dataset.op; drawEdit(); } });
 // Zuschneiden: Doppel-Regler ⇄ Felder, Ziehen springt im Player mit
@@ -3205,9 +3215,7 @@ async function openSettings(tab = "home", restore = false) {
     $("#profInfo").innerHTML = `${isAdmin ? "Admin · " : ""}${fmtBytes(p.usage) || "0 B"} genutzt${p.quota_gb ? ` von ${p.quota_gb} GB` : ""} · Ordner: <code>${esc(me.folder || "(Hauptordner)")}</code>`;
     $("#extUrl").value = location.origin; $("#extToken").value = m.token;
     $("#appConnect").href = `kinbox://setup?server=${encodeURIComponent(location.origin)}&token=${encodeURIComponent(m.token)}`;
-    $("#cAfter").checked = !!p.cleanup.after_pc_download;
-    $("#cDays").value = p.cleanup.max_age_days || 0;
-    $("#cGb").value = p.cleanup.max_size_gb || 0;
+    drawClean(p.cleanup);
     renderLog(p.cleanup_log);
     if (isAdmin) {
       $("#nStart").value = p.night.start.padStart(5, "0");
@@ -3244,12 +3252,42 @@ $("#profForm").addEventListener("submit", async (e) => {
   catch (err) { toast(err.message, true); }
 });
 $("#switchProfile").addEventListener("click", () => { token = ""; store.set("kinbox_token", ""); showPicker(); });
-$("#cleanForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  try { await api("/api/settings", { method: "POST", body: JSON.stringify({ cleanup: { after_pc_download: $("#cAfter").checked, max_age_days: +$("#cDays").value || 0, max_size_gb: +$("#cGb").value || 0 } }) });
-    saved(); setTimeout(load, 3000);
+// Aufräumen gilt sofort. Wird es strenger, fragt Kinbox vorher nach – dann verschwinden auch schon vorhandene Dateien.
+let clean = { after: false, days: 0, gb: 0 };
+function drawClean(c) {
+  if (c) clean = { after: !!c.after_pc_download, days: +c.max_age_days || 0, gb: +c.max_size_gb || 0 };
+  $("#cAfter").checked = clean.after;
+  for (const [pick, own, input, v] of [["#cDaysPick", "#cDaysOwn", "#cDays", clean.days], ["#cGbPick", "#cGbOwn", "#cGb", clean.gb]]) {
+    const known = $(`${pick} [data-v="${v}"]`);
+    $$(".chip", $(pick)).forEach((b) => { const on = known ? b === known : b.dataset.v === "own"; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
+    $(own).hidden = !!known; $(input).value = v || "";
+  }
+}
+async function saveClean(next) {
+  const less = (a, b) => b > 0 && (a === 0 || b < a);        // 0 = aus
+  const text = [next.after && !clean.after && "Dateien verschwinden aus Kinbox, sobald du sie aufs Gerät geladen hast.",
+    less(clean.days, next.days) && `Alle deine Dateien, die älter als ${next.days} Tage sind, werden gelöscht – auch die schon vorhandenen.`,
+    less(clean.gb, next.gb) && `Brauchen deine Dateien mehr als ${next.gb} GB, werden die ältesten gelöscht – auch schon vorhandene.`].filter(Boolean).map((x) => t(x));
+  if (text.length && !await ask({ title: "Automatisch löschen?", yes: "Einschalten", danger: true,
+    text: text.join("\n") + "\n\n" + t("Dateien mit „Nie automatisch löschen“ bleiben.") })) return drawClean();
+  try {
+    await api("/api/settings", { method: "POST", body: JSON.stringify({ cleanup: { after_pc_download: next.after, max_age_days: next.days, max_size_gb: next.gb } }) });
+    clean = next; toast("Gespeichert"); setTimeout(load, 3000);
   } catch (err) { toast(err.message, true); }
-});
+  drawClean();
+}
+$("#cAfter").addEventListener("change", (e) => saveClean({ ...clean, after: e.target.checked }));
+for (const [pick, own, input, key] of [["#cDaysPick", "#cDaysOwn", "#cDays", "days"], ["#cGbPick", "#cGbOwn", "#cGb", "gb"]]) {
+  $(pick).addEventListener("click", (e) => {
+    const v = e.target.closest(".chip")?.dataset.v;
+    if (v === "own") {
+      $$(".chip", $(pick)).forEach((b) => b.classList.toggle("active", b.dataset.v === "own"));
+      $(own).hidden = false; $(input).focus();
+    } else if (v && +v !== clean[key]) saveClean({ ...clean, [key]: +v });
+    else if (v) drawClean();
+  });
+  $(input).addEventListener("change", () => { const n = Math.round(+$(input).value); if (n > 0 && n !== clean[key]) saveClean({ ...clean, [key]: n }); });
+}
 $("#runCleanup").addEventListener("click", async () => {
   try { const r = await api("/api/cleanup/run", { method: "POST" }); renderLog(r.cleanup_log); toast(r.removed ? `${r.removed} Dateien gelöscht` : "Nichts zu löschen"); load(); } catch (e) { toast(e.message, true); }
 });
@@ -3333,40 +3371,49 @@ $("#ytUpdate").addEventListener("click", async () => {
 });
 
 // ---- Familie verwalten (Admin) -------------------------------------------
-let people = [], openEdit = null, confirmDel = null, confirmT;
+let people = [], openPerson = null, openEdit = null, confirmDel = null, confirmT;
+for (const [btn, box] of [["#subNew", "#subForm"], ["#personNew", "#newForm"]]) $(btn).addEventListener("click", () => {
+  fold($(btn), $(box), $(box).hidden);
+  if (!$(box).hidden) { if (matchMedia("(hover: hover)").matches) $("input", $(box)).focus({ preventScroll: true });   // am Handy verdeckt die Tastatur sonst das Formular
+    $(box).scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); }
+});
 function drawDel(id) {
   const p = $(`#people .person[data-id="${CSS.escape(id)}"]`), b = p?.querySelector('[data-a="del"]'); if (!b) return;
   const on = confirmDel === id;
-  b.textContent = on ? "Wirklich? Dateien behalten" : "Löschen";
+  $(".t", b).textContent = on ? "Wirklich? Dateien behalten" : "Löschen";
   p.querySelector('[data-a="delfiles"]')?.remove();
-  if (on) b.insertAdjacentHTML("afterend", `<button class="btn danger" data-a="delfiles">…und Dateien löschen</button>`);
+  if (on) b.insertAdjacentHTML("afterend", `<button class="prow danger" data-a="delfiles">${ic("trash")}<span class="t">…und Dateien löschen</span></button>`);
 }
 async function loadPeople() {
   try { people = await api("/api/users"); } catch (e) { return toast(e.message, true); }
+  drawPeople();
+}
+const prow = (a, icon, label, more = "") => `<button type="button" class="prow${more}" data-a="${a}">${ic(icon)}<span class="t">${label}</span></button>`;
+function drawPeople() {
   $("#people").innerHTML = people.map((u) => {
     const q = +u.quota_gb, pct = q ? Math.min(100, u.usage / (q * 1024 ** 3) * 100) : 0;
-    const self = u.id === me.id;
+    const self = u.id === me.id, open = openPerson === u.id;
     return `<div class="person" data-id="${esc(u.id)}">
-      <div class="top">${avatar(u, "md")}<div style="flex:1;min-width:0"><div class="n">${esc(u.name)}${u.role === "admin" ? `<span class="tag">ADMIN</span>` : ""}${self ? ` <span class="hint">(du)</span>` : ""}</div>
-        <div class="r">${[t(`${u.files} Dateien`), (fmtBytes(u.usage) || "0 B") + (q ? ` ${t("von")} ${q} GB` : ""), u.has_pin ? ic("lock") + " PIN" : "", u.active_jobs ? t(`${u.active_jobs} Downloads aktiv`) : ""].filter(Boolean).join(" · ")}</div>
-        ${q ? `<div class="usage" style="padding:4px 0 0"><div class="ub" style="flex:1"><i style="width:${pct}%" class="${pct >= 95 ? "full" : ""}"></i></div></div>` : ""}</div></div>
-      <div class="acts">
-        <button class="btn" data-a="invite">${ic("mail")} Einladen</button>
-        <button class="btn" data-a="edit">${ic("pencil")} Bearbeiten</button>
-        ${!self ? `<button class="btn" data-a="pic">${ic("image")} Bild</button>` : ""}
-        ${!self && u.pic ? `<button class="btn" data-a="nopic">Bild entfernen</button>` : ""}
-        <button class="btn" data-a="token" title="Alter Link & Erweiterung hören auf zu funktionieren">${ic("key")} Neuer Token</button>
-        ${!self ? `<button class="btn danger" data-a="del">${confirmDel === u.id ? "Wirklich? Dateien behalten" : "Löschen"}</button>` : ""}
-        ${!self && confirmDel === u.id ? `<button class="btn danger" data-a="delfiles">…und Dateien löschen</button>` : ""}
-      </div>
-      ${openEdit === u.id ? `<form class="edit" data-edit>
+      <button type="button" class="prow" data-a="open" aria-expanded="${open}">${avatar(u, "md")}<span class="t">${esc(u.name)}${u.role === "admin" && !/^admin$/i.test(u.name) ? ` <span class="tag">ADMIN</span>` : ""}${self ? ` <span class="hint">(du)</span>` : ""}
+        <small>${[t(`${u.files} Dateien`), (fmtBytes(u.usage) || "0 B") + (q ? ` ${t("von")} ${q} GB` : ""), u.has_pin ? "PIN" : "", u.active_jobs ? t(`${u.active_jobs} Downloads aktiv`) : ""].filter(Boolean).join(" · ")}</small>
+        ${q ? `<span class="usage"><span class="ub" style="flex:1"><i style="width:${pct}%" class="${pct >= 95 ? "full" : ""}"></i></span></span>` : ""}</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      ${open ? `<div class="pbox">
+        ${prow("invite", "mail", "Einladen")}
+        ${prow("edit", "pencil", self ? "Name, PIN, Speicher" : "Name, PIN, Speicher, Rechte")}
+        ${openEdit === u.id ? `<form class="edit" data-edit>
         <div class="row"><label>Name <input name="name" value="${esc(u.name)}" maxlength="30"></label>
           <label>Kontingent GB (0 = unbegrenzt) <input name="quota_gb" type="number" min="0" step="1" value="${esc(u.quota_gb || 0)}"></label>
           <label>Neue PIN (leer = unverändert) <input name="pin" type="text" class="pinset" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" title="4–8 Ziffern" autocomplete="off"></label></div>
         ${u.has_pin ? `<label class="switch"><input type="checkbox" name="nopin"><span></span>PIN entfernen</label>` : ""}
         ${!self ? `<label class="switch"><input type="checkbox" name="admin" ${u.role === "admin" ? "checked" : ""}><span></span>Admin</label>` : ""}
         <div class="row"><button type="button" class="btn" data-a="cancel">Abbrechen</button><button class="btn primary">Speichern</button></div>
-      </form>` : ""}
+        </form>` : ""}
+        ${!self ? prow("pic", "image", "Bild ändern") : ""}
+        ${!self && u.pic ? prow("nopic", "x", "Bild entfernen") : ""}
+        ${prow("token", "key", "Neuer Token<small>Alte Links und Verbindungen enden</small>")}
+        ${!self ? prow("del", "trash", confirmDel === u.id ? "Wirklich? Dateien behalten" : "Löschen", " danger") : ""}
+        ${!self && confirmDel === u.id ? prow("delfiles", "trash", "…und Dateien löschen", " danger") : ""}
+      </div>` : ""}
     </div>`;
   }).join("");
 }
@@ -3382,6 +3429,7 @@ $("#people").addEventListener("click", async (e) => {
       if (navigator.share) { try { await navigator.share({ title: "Kinbox", text }); return; } catch {} }
       try { await navigator.clipboard.writeText(text); toast("Einladung kopiert – per WhatsApp o. ä. schicken"); } catch { prompt(t("Einladung kopieren:"), text); }
     }
+    if (a === "open") { openPerson = openPerson === id ? null : id; openEdit = null; return drawPeople(); }
     if (a === "pic") return choosePicture(async (c) => { await sendPicture(`/api/users/${id}/avatar`, c.blob); toast("Gespeichert"); loadPeople(); load(); });
     if (a === "nopic") await api(`/api/users/${id}`, { method: "PATCH", body: JSON.stringify({ pic: "" }) });
     if (a === "edit") { openEdit = openEdit === id ? null : id; return loadPeople(); }
@@ -3432,12 +3480,12 @@ $("#newForm").addEventListener("submit", async (e) => {
   const body = { name: $("#newName").value.trim(), avatar: newAvatar, quota_gb: +$("#newQuota").value || 0, role: $("#newAdmin").checked ? "admin" : "member" };
   if ($("#newPin").value.trim()) body.pin = $("#newPin").value.trim();
   try { const u = await api("/api/users", { method: "POST", body: JSON.stringify(body) });
-    toast(`${u.name} angelegt – jetzt auf „✉ Einladen“ tippen`); $("#newName").value = ""; $("#newPin").value = ""; $("#newAdmin").checked = false; loadPeople();
+    toast(`${u.name} angelegt – jetzt auf „Einladen“ tippen`); $("#newName").value = ""; $("#newPin").value = ""; $("#newAdmin").checked = false; fold($("#personNew"), $("#newForm"), false); openPerson = u.id; loadPeople();
   } catch (err) { toast(err.message, true); }
 });
 
 // ---- Abos: Kanäle/Playlists automatisch laden ----------------------------
-let subT;
+let subT, openSub = null;
 $("#subPreset").innerHTML = $("#addPreset").innerHTML;   // gleiche Vorlagen wie „Link herunterladen“
 const SUB_EVERY = { 1: "stündlich", 24: "täglich", 168: "wöchentlich" };
 async function loadSubs() {
@@ -3445,18 +3493,17 @@ async function loadSubs() {
   let list;
   try { list = await api("/api/subs"); } catch (e) { return toast(e.message, true); }
   $("#subList").innerHTML = list.length ? list.map((s) => {
-    const what = $(`#addPreset option[value="${s.preset}"]`)?.textContent || s.preset;
+    const what = $(`#addPreset option[value="${s.preset}"]`)?.textContent || s.preset, open = openSub === s.id;
     const state = s.checking || !s.last_check ? t("Wird geprüft …") : t(`Geprüft ${ago(s.last_check)}`) + (s.last_new ? " · " + t(`${s.last_new} neu`) : "");
     return `<div class="person" data-id="${esc(s.id)}">
-      <div class="top"><div style="flex:1;min-width:0">
-        <div class="n">${esc(s.name || s.url)}${s.owner !== me.id ? ` <span class="hint">(${esc(s.owner_name)})</span>` : ""}</div>
-        <div class="r">${[esc(what), t(SUB_EVERY[s.interval_h] || `alle ${s.interval_h} Std.`), s.night ? ic("moon") + " " + t("nachts") : "", state].filter(Boolean).join(" · ")}</div>
-        ${s.error ? `<div class="r" style="color:color-mix(in srgb, var(--err) 70%, var(--text))">${esc(s.error)}</div>` : ""}</div></div>
-      <div class="acts">
-        <a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">${ic("external")} Öffnen</a>
-        <button class="btn" data-a="check" ${s.checking ? "disabled" : ""}>${ic("refresh")} Jetzt prüfen</button>
-        <button class="btn danger" data-a="del">${ic("trash")} Löschen</button>
-      </div></div>`;
+      <button type="button" class="prow sub" data-a="open" aria-expanded="${open}"><span class="t">${esc(s.name || s.url)}${s.owner !== me.id ? ` <span class="hint">(${esc(s.owner_name)})</span>` : ""}
+        <small>${[esc(what), t(SUB_EVERY[s.interval_h] || `alle ${s.interval_h} Std.`), s.night ? t("nachts") : "", state].filter(Boolean).join(" · ")}</small>
+        ${s.error ? `<small style="color:color-mix(in srgb, var(--err) 70%, var(--text))">${esc(s.error)}</small>` : ""}</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
+      ${open ? `<div class="pbox">
+        <button type="button" class="prow" data-a="check" ${s.checking ? "disabled" : ""}>${ic("refresh")}<span class="t">Jetzt prüfen</span></button>
+        <a class="prow" href="${esc(s.url)}" target="_blank" rel="noopener">${ic("external")}<span class="t">Kanal öffnen</span></a>
+        ${prow("del", "trash", "Abo löschen", " danger")}
+      </div>` : ""}</div>`;
   }).join("") : `<div class="hint">Noch keine Abos.</div>`;
   if (list.some((s) => s.checking || !s.last_check) && $("#setDlg").open) subT = setTimeout(loadSubs, 2000);
   else if (list.some((s) => s.last_new)) pollJobs();
@@ -3465,6 +3512,7 @@ $("#subList").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const id = b.closest(".person").dataset.id;
   try {
+    if (b.dataset.a === "open") openSub = openSub === id ? null : id;
     if (b.dataset.a === "check") await api(`/api/subs/${id}/check`, { method: "POST" });
     if (b.dataset.a === "del") {
       if (!confirm(t("Abo löschen? Bisher geladene Videos bleiben."))) return;
@@ -3478,7 +3526,7 @@ $("#subForm").addEventListener("submit", async (e) => {
   const body = { url: $("#subUrl").value.trim(), name: $("#subName").value.trim(), preset: $("#subPreset").value,
     interval_h: +$("#subInterval").value, max_items: +$("#subMax").value || 5, from_now: $("#subFromNow").checked, night: $("#subNight").checked };
   try { await api("/api/subs", { method: "POST", body: JSON.stringify(body) });
-    toast("Abonniert – Kinbox schaut jetzt regelmäßig nach"); $("#subUrl").value = ""; $("#subName").value = ""; loadSubs();
+    toast("Abonniert – Kinbox schaut jetzt regelmäßig nach"); $("#subUrl").value = ""; $("#subName").value = ""; fold($("#subNew"), $("#subForm"), false); loadSubs();
   } catch (err) { toast(err.message, true); }
 });
 

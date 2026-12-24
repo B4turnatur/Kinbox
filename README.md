@@ -87,10 +87,10 @@ Runs on your PC, no cloud, no account. Just this PC or your whole home network.
 - **Audio:** MP3, M4A, Opus, FLAC, WAV, 96–320 kbps, loudness normalization, **music mode** (clean artist/title tags, square cover)
 - **Trim** with sliders or "⏱ now" (takes the position of the video playing in your tab), **chapters**, **playlists** (`1-5,8,10-`), **subtitles**, **SponsorBlock**
 - **Convert** to GIF or shrink to 8 MB (Discord), 15 MB (WhatsApp), 25 MB (email) …
-- **Video + MP3 in one go** (preset or switch "Also save as audio file") – e.g. the MP4 for OBS and the MP3 for Voicemod
+- **Video + MP3 in one go** (pill "Video + MP3") – e.g. the MP4 for OBS and the MP3 for Voicemod
 - **Edit later in the library:** open a file → ✂ *Edit* → trim (with "Now" from the player), save as audio / change format, convert to MP4, GIF, shrink, remove sound, rotate, normalize volume. The result appears as a new file; the original stays unless you turn off "Keep the original".
 - **Folder layouts:** flat, by channel, **Plex/Jellyfin** (channel › season year › episode) or music (artist › title)
-- **Download at night** (scheduled window), duplicate warning (downloading a single video again – e.g. in better quality – replaces the old file), 10 built-in presets plus your own
+- **Download at night** (scheduled window), duplicate warning (downloading a single video again – e.g. in better quality – replaces the old file), matching pills for every kind plus your own saved selections
 - **One-click buttons** on YouTube, TikTok, Instagram, X and Reddit, right-click menu, keyboard shortcuts, notifications with "Save to this PC". The floating button can be moved to any corner of the video or hidden per site (button menu ▾ or *Settings → Behavior*)
 - **Your look**: four styles (Classic, Clean, Paper, Terminal) and eight accent colors with clean line icons – in the extension under *Settings → Appearance*, in the library per profile under *your profile → Appearance*
 - **Home screen:** a large stage with the video you last started or the newest one (plays briefly on mute) plus rows to browse – continue watching, new for you, clips, from the family, favourites, your collections, music. **Surprise me** starts a random video
@@ -199,9 +199,9 @@ Shortcuts: **Alt+Shift+D** popup · **Alt+Shift+Q** download the current page ·
 
 Only works on the home Wi-Fi. You can switch straight back to YouTube & Co.: while a download is running, Kinbox keeps a quiet notification ("Waiting for your download …") and saves the file to the phone as soon as it is ready. The app saves the file itself (with a progress bar in the notification); if Wi-Fi drops for a moment, it resumes where it stopped, and if saving really fails, the notification says why. Long-press the app icon → **From clipboard** to open a copied link in Kinbox.
 
-**Download page:** paste a link, tap **Video**, **Music** or **Small** (for WhatsApp), download. The **pencil** next to the title lets you name the file beforehand. Everything else – presets, GIF, format, trimming, chapters, subtitles … – is under **More options**. If you copied a link before, the app offers to use it. Your choice is kept as long as the app or browser stays open.
+**Download page:** paste a link, pick **Video**, **Music**, **Small** (for WhatsApp), **GIF** or **Picture** at the top and the matching pill below (e.g. "Best", "1080p", "Podcast"), download. **＋ Save** keeps your own selection as another pill. The **pencil** next to the title lets you name the file beforehand. Everything else – trimming, subtitles, cutting out sponsors, folders, format … – is under **More options**. If you copied a link before, the app offers to use it. Your choice is kept as long as the app or browser stays open.
 
-**Bar at the bottom:** Download · Queue (with the number of active jobs) · Library · Profile. Everything you can set lives under **Profile**: edit profile, design, clean-up, subscriptions, family, server settings and "App & connection" (server address, token, notifications, presets, start animation, app update). The dot on your picture shows whether your Kinbox server is reachable (green) or not (red). The bar hides while you type, in the player and in Clips.
+**Bar at the bottom:** Download · Queue (with the number of active jobs) · Library · Profile. Everything you can set lives under **Profile**: edit profile, design, clean-up, subscriptions, family, server settings and "App & connection" (server address, token, notifications, saved selections, start animation, app update). The dot on your picture shows whether your Kinbox server is reachable (green) or not (red). The bar hides while you type, in the player and in Clips.
 
 **Design** (style and colour) belongs to your profile and applies to the app, the library and the browser extension. **Start animation:** tap to skip it; turn it off under Profile → App & connection – in the app and in the browser, each for this device.
 

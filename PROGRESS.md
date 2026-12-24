@@ -8,14 +8,13 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Aktueller Stand
 - Version **3.28.1** (Erweiterung 3.12.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image.
-- `main` = 3.29.0, nicht veröffentlicht: neuer Mediathek-Kopf mit Animation, Filter-Pille, Knöpfe als Pillen, Umbenennen vor dem Laden.
-- Zweig `version-4` = **4.0.0** (Erweiterung 4.0.0): einheitliche Oberfläche auf allen Seiten. Wird gerade mit 3.29.0 verglichen; erst nach Zustimmung nach `main`.
+- `main` = **4.0.0** (Erweiterung 4.0.0), noch nicht veröffentlicht. Neu gegenüber 3.28.1: einheitliche Oberfläche auf allen Seiten, eine Auswahl statt Kacheln/Qualität/Presets, Umbenennen vor dem Laden, neuer Mediathek-Kopf, eigene Farbe, Designs „Schlicht“ (OLED) und „Verlauf“, Statuspunkt am Profilbild.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-0. **4.0 abnehmen:** Rückmeldung aus dem Vergleich einarbeiten, dann `version-4` nach `main`.
+0. **4.0.0 veröffentlichen** (Tag `v4.0.0`, nur auf ausdrücklichen Wunsch). Vorher am besten: echtes Handy, installierte Browser-Erweiterung und echte YouTube-/TikTok-Links ausprobieren.
 1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 3.28.1 selbst anbieten, sobald der Server auf 3.28.1 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo und das alte Violett.
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Leiste unten, Profil-Seite, Download-Seite mit Link-Vorschlag, PIN-Tastatur und Startanimation (auch älteres Android), Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
@@ -103,10 +102,10 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
-- 2026-12-24 – 4.0.0 (Zweig) fünftes Design „Verlauf“ mit einer oder zwei Farben, Farbauswahl für Mediathek und Erweiterung gemeinsam (`kbColors()`) – theme.css, colorpick.js, theme.js, library.html, options.*, common.js, server.py, NavBar.kt, MainActivity.kt, nav.js, content/*, tests/test_hardening.py
-- 2026-12-24 – 4.0.0 (Zweig) Statuspunkt am großen Profilbild, Leiste der App zeigt denselben Stand; Profil bleibt ohne Server offen („App & Verbindung“ geht weiter) – library.html (`setOnline()`), nav.js, MainActivity.kt
-- 2026-12-24 – 4.0.0 (Zweig) Farbe überall unverfälscht, eigene Farbe (Farbkreis, Hex), „Schlicht“ als OLED-Design, Vorschau der Stile zeigt die Unterschiede – theme.css, colorpick.js (doppelt wie intro.js), library.html, options.*, nav.js, content/*
-- 2026-12-24 – 4.0.0 (Zweig) Auswahl vereint, „Mehr Optionen“ als Liste, Player mit vier runden Knöpfen, Familie/Abos aufklappbar, Aufräumen mit Pillen, App-Einstellungen in vier Seiten, Felder/Schalter/Überschriften überall gleich – theme.css, ui.css, popup.*, options.*, library.html, app.js, i18n.js
+- 2026-12-24 – 4.0.0 fünftes Design „Verlauf“ mit einer oder zwei Farben, Farbauswahl für Mediathek und Erweiterung gemeinsam (`kbColors()`) – theme.css, colorpick.js, theme.js, library.html, options.*, common.js, server.py, NavBar.kt, MainActivity.kt, nav.js, content/*, tests/test_hardening.py
+- 2026-12-24 – 4.0.0 Statuspunkt am großen Profilbild, Leiste der App zeigt denselben Stand; Profil bleibt ohne Server offen („App & Verbindung“ geht weiter) – library.html (`setOnline()`), nav.js, MainActivity.kt
+- 2026-12-24 – 4.0.0 Farbe überall unverfälscht, eigene Farbe (Farbkreis, Hex), „Schlicht“ als OLED-Design, Vorschau der Stile zeigt die Unterschiede – theme.css, colorpick.js (doppelt wie intro.js), library.html, options.*, nav.js, content/*
+- 2026-12-24 – 4.0.0 Auswahl vereint, „Mehr Optionen“ als Liste, Player mit vier runden Knöpfen, Familie/Abos aufklappbar, Aufräumen mit Pillen, App-Einstellungen in vier Seiten, Felder/Schalter/Überschriften überall gleich – theme.css, ui.css, popup.*, options.*, library.html, app.js, i18n.js
 - 2026-12-24 – 3.29.0 vor dem Herunterladen umbenennen (Option `name`): Stift auf der Download-Seite, Feld im Link-Fenster, `/api/add?name=` – server.py (`custom_name()`, `place_named()`), popup.*, library.html, tests/test_name.py
 - 2026-12-24 – 3.28.2 (nie einzeln veröffentlicht) Knöpfe als Pillen, Suchleiste mit Filter-Symbol, Filter-Pille, Logo gleitet beim Wechsel zur Mediathek hin und zurück, kein blauer Antipp-Schleier – library.html, ui.css, theme.css (`.kbfrom`), app.js, nav.js, NavBar.kt
 - 2026-12-24 – 3.28.1 PIN: Doppelklick-Fehler gefunden, Eingabe abgesichert, beim Festlegen lesbar, Test – library.html, tests/test_hardening.py

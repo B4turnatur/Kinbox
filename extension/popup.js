@@ -1,5 +1,5 @@
 import {
-  api, getSettings, saveSettings, allPresets, presetOptions, diffOptions, fileUrl, libraryUrl, isSocial, mediaUrlForTab,
+  syncLook, api, getSettings, saveSettings, allPresets, presetOptions, diffOptions, fileUrl, libraryUrl, isSocial, mediaUrlForTab,
   fmtBytes, fmtTime, parseTime, qualityLabel, youtubeId, playlistId, escapeHtml, userPic, serverBase, cssUrl, icon, presetIcon,
 } from "./lib/common.js";
 
@@ -646,6 +646,7 @@ async function checkServer() {
     st.className = "status ok";
     st.title = `Verbunden · yt-dlp ${p.ytdlp} · ffmpeg ${p.ffmpeg ? "✓" : "✗"} · JS ${p.js_runtime || "✗"}`;
     $("#serverInfo").textContent = `Ziel: ${p.download_dir} · yt-dlp ${p.ytdlp}`;
+    syncLook(p.user);
     if (p.user) {
       const w = $("#whoami");
       w.style.display = "inline-flex";
@@ -728,7 +729,7 @@ async function renderJobs(jobs) {
     }
     const o = j.options || {};
     meta.push(escapeHtml(o.mode === "audio" ? (o.audioFormat || "").toUpperCase() : o.mode === "thumbnail" ? "Bild"
-      : o.convert?.type === "gif" ? "GIF" : o.convert?.type === "small" ? `≤ ${o.convert.targetMB} MB` : (o.quality === "best" ? "Beste" : qualityLabel(+o.quality))));
+      : o.convert?.type === "gif" ? "GIF" : o.convert?.type === "small" ? `≤ ${o.convert.targetMB} MB` : (!o.quality || o.quality === "best" ? "Beste" : qualityLabel(+o.quality))));
     const acts = [];
     if (j.status === "scheduled") acts.push(`<button class="link" data-act="start">${icon("play")} Jetzt starten</button>`);
     if (["running", "queued", "scheduled"].includes(j.status)) acts.push(`<button class="link" data-act="cancel">Abbrechen</button>`);

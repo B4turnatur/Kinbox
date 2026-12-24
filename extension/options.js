@@ -1,4 +1,4 @@
-import { api, serverBase, getSettings, saveSettings, normalizeUrl, BUILTIN_PRESETS, DEFAULT_OPTIONS, DEFAULT_SETTINGS, escapeHtml, userPic, libraryUrl, fmtBytes, presetOptions, sanitizeImport } from "./lib/common.js";
+import { syncLook, api, serverBase, getSettings, saveSettings, normalizeUrl, BUILTIN_PRESETS, DEFAULT_OPTIONS, DEFAULT_SETTINGS, escapeHtml, userPic, libraryUrl, fmtBytes, presetOptions, sanitizeImport } from "./lib/common.js";
 
 const $ = (s) => document.querySelector(s);
 let settings;
@@ -80,6 +80,8 @@ async function test(save) {
   <b>Ordner</b><span>${escapeHtml(p.download_dir)}</span>
   <b>Cookies</b><span>${p.cookies ? "eingerichtet" : "keine (optional)"}</span>
 </div>${!p.ffmpeg ? "<p>ffmpeg fehlt: install.bat erneut ausführen oder <code>winget install Gyan.FFmpeg</code>.</p>" : ""}${!p.js_runtime ? "<p>Ohne deno klappt YouTube oft nicht: <code>winget install DenoLand.Deno</code>, danach Server neu starten.</p>" : ""}`);
+    const look = await syncLook(p.user);
+    if (look) { Object.assign(settings, look); markLook(); }
     $("#serverPanel").hidden = p.user ? !p.is_admin : false;
     $("#libRow").hidden = false;
     $("#downloadDir").value = p.download_dir;
@@ -215,21 +217,26 @@ function renderPresets() {
 }
 
 const ACCENTS = [
-  ["#3d6af2", "Blau"], ["#7c5cff", "Violett"], ["#11968a", "Petrol"], ["#2f9e44", "Grün"],
+  ["#3d6af2", "Blau"], ["#7d5cff", "Violett"], ["#11968a", "Petrol"], ["#2f9e44", "Grün"],
   ["#e8590c", "Orange"], ["#e03131", "Rot"], ["#d6336c", "Pink"], ["#5c5f66", "Graphit"],
 ];
+
+const markLook = () => {
+  for (const b of document.querySelectorAll("#looks .look")) b.classList.toggle("active", b.dataset.style === settings.style);
+  for (const b of $("#accents").children) b.classList.toggle("active", b.dataset.accent === settings.accent);
+};
 
 function renderLook() {
   const box = $("#accents");
   box.innerHTML = ACCENTS.map(([c, n]) => `<button data-accent="${c}" title="${t(n)}" style="background:${c}"></button>`).join("");
-  const mark = () => {
-    for (const b of document.querySelectorAll("#looks .look")) b.classList.toggle("active", b.dataset.style === settings.style);
-    for (const b of box.children) b.classList.toggle("active", b.dataset.accent === settings.accent);
+  const set = (patch) => {
+    Object.assign(settings, patch); kbLook(settings); saveSettings(patch); markLook();
+    // ins Profil, damit Mediathek und App gleich aussehen
+    if (settings.serverUrl) api("/api/me", { method: "POST", body: { look: { style: settings.style, accent: settings.accent } } }).catch(() => {});
   };
-  const set = (patch) => { Object.assign(settings, patch); kbLook(settings); saveSettings(patch); mark(); };
   $("#looks").addEventListener("click", (e) => { const b = e.target.closest(".look"); if (b) set({ style: b.dataset.style }); });
   box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) set({ accent: b.dataset.accent }); });
-  mark();
+  markLook();
 }
 
 function flash(el, text) {

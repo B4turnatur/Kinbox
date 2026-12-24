@@ -8,6 +8,8 @@ assert.equal(ext, srv, "extension/lib/i18n.js und server/static/i18n.js müssen 
 for (const f of ["theme.css", "icons.svg", "logo.svg"])   // Stile + Icons teilen sich Erweiterung und Mediathek
   assert.equal(readFileSync(new URL(`../extension/${f}`, import.meta.url), "utf8"), readFileSync(new URL(`../server/static/${f}`, import.meta.url), "utf8"), `${f} muss in extension/ und server/static/ gleich sein`);
 
+assert.equal(readFileSync(new URL("../extension/lib/intro.js", import.meta.url), "utf8"), readFileSync(new URL("../server/static/intro.js", import.meta.url), "utf8"), "intro.js muss in extension/lib/ und server/static/ gleich sein");
+
 const load = (lang) => {
   const g = { navigator: { languages: [lang] } };
   new Function("globalThis", "navigator", ext)(g, g.navigator);

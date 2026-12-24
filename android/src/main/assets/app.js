@@ -70,7 +70,14 @@
   // Was es nur im Browser gibt (YouTube-Knöpfe, Tastenkürzel, Export als Datei), ausblenden
   document.documentElement.classList.add("kb-app");
   const css = document.createElement("style");
-  css.textContent = `label:has(#showYoutubeButton), label:has(#showSocialButtons), p:has(#shortcuts), #export { display: none !important; }
+  css.textContent = `label:has(#showYoutubeButton), label:has(#showSocialButtons), #socialBox, p:has(#shortcuts), #export { display: none !important; }
+    /* steht in der App auf der Profil-Seite der Mediathek */
+    .kb-app #serverPanel, .kb-app #cleanupPanel, .kb-app #lookPanel, .kb-app #libRow { display: none !important; }
+    .kb-app .view::-webkit-scrollbar { display: none; }
+    .kb-app .apphead { display: flex; align-items: center; justify-content: center; position: relative; height: 54px; margin: 0 -6px 16px; border-bottom: 1px solid var(--line); }
+    .kb-app .apphead h1 { margin: 0; font-size: 16px; }
+    .kb-app .apphead button { position: absolute; left: -8px; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; font-size: 18px; color: var(--muted); }
+    .kb-app body:has(.apphead) { padding: 0 20px 30px; }
     /* Startseite: Logo mittig; Bereiche, Name und Verbindungspunkt stehen in der Leiste unten (NavBar.kt) */
     .kb-app .topbar .tabs, .kb-app .topbar .status { display: none; }
     .kb-app .topbar { padding: 12px; border-bottom: none; background: var(--bg); position: relative; }
@@ -79,8 +86,25 @@
     .kb-app .topbar .logo { width: 28px; height: 28px; }`;
   document.head.appendChild(css);
 
+  // Startanimation: nur beim Öffnen der App (MainActivity hängt &intro=1 an), nicht beim Zurückblättern
+  if (P.has("intro")) {
+    history.replaceState(null, "", location.href.replace("&intro=1", ""));
+    kbIntro();
+  }
+
   // Einstellungen: App-Version und „Nach Update suchen“ (Update.kt)
   if (location.pathname === "/kbapp/options.html") document.addEventListener("DOMContentLoaded", () => {
+    const head = document.createElement("div");
+    head.className = "apphead";
+    head.innerHTML = `<button aria-label="Zurück"><svg class="i"><use href="icons.svg#back"/></svg></button><h1>App &amp; Verbindung</h1>`;
+    head.firstChild.onclick = () => /\/library/.test(document.referrer) || !store().serverUrl ? history.back() : location.replace("/library#profil");
+    document.querySelector("h1").replaceWith(head);
+    const intro = document.createElement("label");
+    intro.className = "switch";
+    intro.innerHTML = `<input type="checkbox"><span></span>Startanimation beim Öffnen zeigen`;
+    intro.firstChild.checked = store().intro !== false;
+    intro.firstChild.onchange = (e) => set({ intro: e.target.checked });
+    document.querySelector("label:has(#notify)").after(intro);
     const s = document.createElement("section");
     s.className = "panel";
     s.innerHTML = `<h2>Android-App</h2><p>Updates der App kommen von deinem Kinbox-Server.</p>

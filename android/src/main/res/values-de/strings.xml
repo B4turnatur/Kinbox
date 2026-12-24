@@ -35,7 +35,6 @@
     <string name="nav_download">Download</string>
     <string name="nav_queue">Warteschlange</string>
     <string name="nav_library">Mediathek</string>
-    <string name="nav_settings">Einstellungen</string>
     <string name="nav_profile">Profil</string>
     <string name="nav_online">verbunden</string>
     <string name="nav_offline">nicht verbunden</string>

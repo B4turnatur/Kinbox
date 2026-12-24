@@ -8,6 +8,7 @@
 <link rel="icon" href="/static/icon.png">
 <link rel="apple-touch-icon" href="/static/icon.png">
 <link rel="stylesheet" href="/static/theme.css">
+<script src="/static/intro.js"></script>
 <script>
 // Aussehen sofort setzen (sonst blitzt kurz das Standard-Design auf); gespeichert wird es im Profil
 function applyLook(l) {
@@ -19,6 +20,12 @@ function applyLook(l) {
   try { localStorage.setItem("kinbox_look", JSON.stringify(l)); } catch {}
 }
 try { applyLook(JSON.parse(localStorage.getItem("kinbox_look") || "{}")); } catch {}
+// Startanimation: einmal pro Tab, abschaltbar unter Profil → App & Verbindung. In der App spielt sie die Startseite.
+try {
+  if (!navigator.userAgent.includes("KinboxApp") && !location.hash && !history.state?.set
+      && localStorage.getItem("kinbox_intro") !== "off" && !sessionStorage.getItem("kinbox_intro")) kbIntro();
+  sessionStorage.setItem("kinbox_intro", "1");
+} catch {}
 </script>
 <title>Mediathek · Kinbox</title>
 <style>
@@ -203,7 +210,7 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .copy { display: flex; gap: 6px; }
 .copy input { flex: 1; font-family: ui-monospace, monospace; font-size: 12px; }
 .log { font-size: 12px; color: var(--muted); max-height: 140px; overflow: auto; }
-.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--bg3); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 10px 16px; border-radius: min(10px, var(--round)); z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.toast { position: fixed; inset: auto auto 22px 50%; margin: 0; color: var(--text); transform: translateX(-50%); background: var(--bg3); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 10px 16px; border-radius: min(10px, var(--round)); z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 .toast.err { border-left-color: var(--err); }
 @media (max-width: 560px) {
   .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -245,20 +252,43 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .profile:hover .av { box-shadow: 0 0 0 3px var(--text); }
 .profile .lock { font-size: 12px; opacity: .7; }
 .pinbox { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.dots { display: flex; gap: 12px; height: 18px; }
-.dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); }
-.dots i.on { background: var(--text); border-color: var(--text); }
-.pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; }
-.pad button { height: 60px; border-radius: min(16px, var(--round)); border: 1px solid var(--line); background: var(--bg2); font-size: 22px; font-weight: 600; }
-.pad button:active { background: var(--accent-bg); }
+.pinform { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(240px, 80vw); }
+.pinform input { width: 100%; text-align: center; font-size: 26px; letter-spacing: .35em; padding: 12px; }
+.pinform .btn { width: 100%; justify-content: center; padding: 11px; }
 .shake { animation: shake .35s; }
 @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 
 /* Einstellungen */
-.tabs2 { display: flex; gap: 4px; padding: 14px 18px 0; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
-.tabs2 button { background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 10px; color: var(--muted); font-weight: 600; }
-.tabs2 button.active { color: var(--text); border-color: var(--accent); }
-.emojis { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Profil: am Handy eine ganze Seite, am PC ein Fenster mit fester Höhe (springt beim Blättern nicht) */
+#setDlg { width: min(560px, 96vw); height: min(780px, 92vh); }
+#setDlg[open] { display: flex; flex-direction: column; overflow: hidden; }
+#setDlg > [data-p] { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.sethead { flex: none; position: relative; display: flex; align-items: center; justify-content: center; height: 54px; margin: 0 14px; border-bottom: 1px solid var(--line); }
+.sethead .brand { margin: 0; font-size: 17px; gap: 9px; }
+.sethead h2 { margin: 0; font-size: 16px; padding: 0 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.setbtn { position: absolute; left: -8px; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; border-radius: min(12px, var(--round)); font-size: 18px; color: var(--muted); }
+.setbtn.end { left: auto; right: -8px; }
+.setbtn:hover { color: var(--text); background: var(--bg3); }
+.setme { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 14px 24px; margin: 0 14px; border-bottom: 1px solid var(--line); }
+.setme b { font-size: 21px; overflow-wrap: anywhere; text-align: center; }
+.av.xl { width: 128px; height: 128px; font-size: 66px; }
+.setmenu { display: flex; flex-direction: column; padding: 8px 14px 18px; }
+.setmenu button { display: flex; align-items: center; gap: 16px; min-height: 54px; padding: 6px 10px; background: none; border: none; border-radius: min(12px, var(--round)); font-size: 16px; font-weight: 600; text-align: left; }
+.setmenu button:hover, .setmenu button:active { background: var(--bg3); }
+.setmenu span { flex: 1; }
+.setmenu[inert] { opacity: .45; }
+.setmenu .i { width: 23px; height: 23px; color: var(--accent2); }
+.setmenu .i:last-child { width: 17px; height: 17px; color: var(--muted); }
+.form .row > .btn { justify-content: center; }
+.form > h2:not(:first-child) { margin-top: 8px; }
+#askDlg { width: min(420px, 92vw); }
+#askText { margin: 0; color: var(--muted); white-space: pre-line; }
+@media (max-width: 640px) {
+  #setDlg { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; background: var(--bg); }
+}
+.in-app #whoBtn, .in-app #setClose { display: none; }   /* App: Profil liegt in der Leiste unten */
+.emojis[hidden] { display: none; }
+.emojis { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
 .emojis button { width: 40px; height: 40px; border-radius: min(10px, var(--round)); border: 1px solid var(--line); background: var(--bg3); font-size: 20px; }
 .emojis button.active { border-color: var(--accent); background: var(--accent-bg); }
 .picrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -297,7 +327,6 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .thumb > .i { width: 34px; height: 34px; stroke-width: 1.5; }
 .thumb .pin, .thumb .shr { display: grid; place-items: center; width: 24px; height: 22px; padding: 0; background: rgba(0,0,0,.65); color: #fff; border-radius: min(5px, var(--round)); font-size: 13px; }
 .thumb .pin + .shr { right: 34px; }
-.pad .i { width: 22px; height: 22px; }
 .close { display: grid; place-items: center; }
 [data-style=paper] .info .title, [data-style=paper] #picker h1 { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
 [data-style=paper] .btn.primary, [data-style=paper] .scopes b, [data-style=paper] .tag { color: #fbf9f4; }
@@ -306,7 +335,8 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 [data-style=clean] .card, [data-style=clean] .job, [data-style=clean] .notice { background: var(--bg); }
 [data-style=mono] .btn.primary { color: var(--bg); text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
 [data-style=mono] .scopes button.active { box-shadow: inset 0 0 0 1px var(--accent); }
-[data-style=mono] .chip.active, [data-style=mono] .tabs2 button.active { color: var(--accent); }
+[data-style=mono] .chip.active { color: var(--accent); }
+[data-style=mono] #askDlg, [data-style=mono] #setDlg { border: 1px solid var(--line); }
 
 /* ---- Organisieren: Sammlungen, Favoriten, Mehrfachauswahl */
 .colls { flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -579,9 +609,11 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   <div id="pickPin" class="pinbox" hidden>
     <div class="av lg" id="pinAv"></div>
     <div style="font-weight:700;font-size:18px" id="pinName"></div>
-    <div class="hint">PIN eingeben</div>
-    <div class="dots" id="dots"></div>
-    <div class="pad" id="pad"></div>
+    <form id="pinForm" class="pinform">
+      <label for="pinInput" class="hint">PIN eingeben</label>
+      <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" enterkeyhint="go">
+      <button class="btn primary">Anmelden</button>
+    </form>
     <button class="btn" id="pinBack"><svg class="i"><use href="/static/icons.svg#back"/></svg> Anderes Profil</button>
   </div>
 </div>
@@ -800,45 +832,67 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   </form>
 </dialog>
 
-<!-- ============ Einstellungen ============ -->
-<dialog id="setDlg">
-  <div class="tabs2" id="setTabs">
-    <button data-t="profile" class="active"><svg class="i"><use href="/static/icons.svg#user"/></svg> Mein Profil</button>
-    <button data-t="cleanup"><svg class="i"><use href="/static/icons.svg#eraser"/></svg> Aufräumen</button>
-    <button data-t="subs"><svg class="i"><use href="/static/icons.svg#playlist"/></svg> Abos</button>
-    <button data-t="family" id="famTab" hidden><svg class="i"><use href="/static/icons.svg#users"/></svg> Familie</button>
-    <button data-t="server" id="srvTab" hidden><svg class="i"><use href="/static/icons.svg#server"/></svg> Server</button>
+<!-- ============ Profil: Übersicht und Unterseiten ============ -->
+<dialog id="setDlg" aria-label="Profil">
+  <div class="sethead">
+    <button type="button" class="setbtn" id="setBack" aria-label="Zurück" hidden><svg class="i"><use href="/static/icons.svg#back"/></svg></button>
+    <div class="brand" id="setBrand"><span class="logo"><svg class="i"><use href="/static/icons.svg#logo"/></svg></span><span class="appname">Kinbox</span></div>
+    <h2 id="setTitle" hidden></h2>
+    <button type="button" class="setbtn end" id="setClose" aria-label="Schließen"><svg class="i"><use href="/static/icons.svg#x"/></svg></button>
   </div>
 
-  <form class="form" data-p="profile" id="profForm">
+  <div data-p="home">
+    <div class="setme"><span class="av xl" id="homeAv"></span><b id="homeName"></b>
+      <button type="button" class="btn" id="switchProfile"><svg class="i"><use href="/static/icons.svg#swap"/></svg> Profil wechseln</button></div>
+    <nav class="setmenu" id="setMenu">
+      <button type="button" data-t="profile"><svg class="i"><use href="/static/icons.svg#pencil"/></svg><span>Profil bearbeiten</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" data-t="design"><svg class="i"><use href="/static/icons.svg#palette"/></svg><span>Design</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" data-t="cleanup"><svg class="i"><use href="/static/icons.svg#eraser"/></svg><span>Aufräumen</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" data-t="subs"><svg class="i"><use href="/static/icons.svg#heart-plus"/></svg><span>Abos</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" data-t="family" id="famTab" hidden><svg class="i"><use href="/static/icons.svg#users"/></svg><span>Familie</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" data-t="server" id="srvTab" hidden><svg class="i"><use href="/static/icons.svg#server"/></svg><span>Server-Einstellungen</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" data-t="app"><svg class="i"><use href="/static/icons.svg#plug"/></svg><span>App &amp; Verbindung</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+    </nav>
+  </div>
+
+  <form class="form" data-p="profile" id="profForm" hidden>
     <div class="row" style="align-items:center;flex-wrap:nowrap"><div class="av lg" id="profAv" style="flex:none"></div>
       <label style="flex:1">Name <input id="profName" maxlength="30"></label></div>
-    <div><div class="hint" style="margin-bottom:6px">Bild</div><div class="emojis" id="profEmojis"></div>
-      <div class="picrow"><button type="button" class="btn" id="picBtn"><svg class="i"><use href="/static/icons.svg#image"/></svg> Eigenes Bild hochladen</button><button type="button" class="btn" id="picEdit" hidden><svg class="i"><use href="/static/icons.svg#scissors"/></svg> Ausschnitt ändern</button><button type="button" class="btn" id="picDel" hidden>Bild entfernen</button></div></div>
-    <div><div class="hint" style="margin-bottom:6px">Farbe</div><div class="colors" id="profColors"></div></div>
-    <div><div class="hint" style="margin-bottom:6px">Aussehen</div>
-      <div class="looks" id="profLooks">
-        <button type="button" class="look" data-style="classic"><i></i><i></i><i class="b"></i><b>Klassisch</b></button>
-        <button type="button" class="look" data-style="clean"><i></i><i></i><i class="b"></i><b>Schlicht</b></button>
-        <button type="button" class="look" data-style="paper"><i></i><i></i><i class="b"></i><b>Papier</b></button>
-        <button type="button" class="look" data-style="mono"><i></i><i></i><i class="b"></i><b>Terminal</b></button>
-      </div>
-      <div class="colors" id="profAccents" style="margin-top:10px"></div></div>
+    <div><div class="hint">Bild</div>
+      <div class="picrow"><button type="button" class="btn" id="emoBtn" aria-expanded="false"><svg class="i"><use href="/static/icons.svg#smile"/></svg> Emoji wählen</button><button type="button" class="btn" id="picBtn"><svg class="i"><use href="/static/icons.svg#image"/></svg> Eigenes Bild</button><button type="button" class="btn" id="picEdit" hidden><svg class="i"><use href="/static/icons.svg#scissors"/></svg> Ausschnitt ändern</button><button type="button" class="btn" id="picDel" hidden>Bild entfernen</button></div>
+      <div class="emojis" id="profEmojis" hidden></div></div>
+    <div id="profColorBox"><div class="hint" style="margin-bottom:6px">Hintergrund</div><div class="colors" id="profColors"></div></div>
     <label>PIN (4–8 Ziffern, leer = ohne PIN) <input id="profPin" inputmode="numeric" type="password" autocomplete="new-password" placeholder="unverändert"></label>
     <label class="switch" id="profPinOffBox" hidden><input type="checkbox" id="profPinOff"><span></span>PIN entfernen</label>
     <div class="hint" id="profInfo"></div>
-    <details><summary class="hint" style="cursor:pointer"><svg class="i"><use href="/static/icons.svg#plug"/></svg> Browser-Erweiterung einrichten</summary>
-      <div class="hint" style="margin:8px 0">In den Einstellungen der Erweiterung diese beiden Werte eintragen:</div>
-      <div class="copy"><input id="extUrl" readonly><button type="button" class="btn" data-copy="extUrl">Kopieren</button></div>
-      <div class="copy" style="margin-top:6px"><input id="extToken" readonly type="password"><button type="button" class="btn" data-copy="extToken">Kopieren</button></div>
-    </details>
-    <details id="appSetup"><summary class="hint" style="cursor:pointer"><svg class="i"><use href="/static/icons.svg#phone"/></svg> Android-App einrichten</summary>
-      <div class="hint" style="margin:8px 0">1. „Kinbox.apk“ aus dem <a href="https://github.com/B4turnatur/Kinbox/releases/latest" target="_blank" rel="noopener">neuesten Release</a> aufs Handy laden und installieren.</div>
-      <div class="hint" style="margin:8px 0">2. Hier am Handy auf „Mit der App verbinden“ tippen.</div>
-      <a class="btn" id="appConnect">Mit der App verbinden</a>
-    </details>
-    <div class="row"><button type="button" class="btn" id="switchProfile"><svg class="i"><use href="/static/icons.svg#swap"/></svg> Profil wechseln</button><button type="button" class="btn" data-close>Schließen</button><button class="btn primary">Speichern</button></div>
+    <div class="row"><button class="btn primary">Speichern</button></div>
   </form>
+
+  <div class="form" data-p="design" hidden>
+    <div class="hint">Gilt für dein Profil: in der App, in der Mediathek und in der Browser-Erweiterung.</div>
+    <h2>Stil</h2>
+    <div class="looks" id="profLooks">
+      <button type="button" class="look" data-style="classic"><i></i><i></i><i class="b"></i><b>Klassisch</b></button>
+      <button type="button" class="look" data-style="clean"><i></i><i></i><i class="b"></i><b>Schlicht</b></button>
+      <button type="button" class="look" data-style="paper"><i></i><i></i><i class="b"></i><b>Papier</b></button>
+      <button type="button" class="look" data-style="mono"><i></i><i></i><i class="b"></i><b>Terminal</b></button>
+    </div>
+    <h2>Farbe</h2>
+    <div class="colors" id="profAccents"></div>
+  </div>
+
+  <!-- Nur im Browser; in der App öffnet „App & Verbindung“ die Einstellungen der App -->
+  <div class="form" data-p="app" hidden>
+    <label class="switch"><input type="checkbox" id="introOn"><span></span>Startanimation beim Öffnen zeigen</label>
+    <h2><svg class="i"><use href="/static/icons.svg#plug"/></svg> Browser-Erweiterung einrichten</h2>
+    <div class="hint">In den Einstellungen der Erweiterung diese beiden Werte eintragen:</div>
+    <div class="copy"><input id="extUrl" readonly aria-label="Server-Adresse"><button type="button" class="btn" data-copy="extUrl">Kopieren</button></div>
+    <div class="copy"><input id="extToken" readonly type="password" aria-label="Token"><button type="button" class="btn" data-copy="extToken">Kopieren</button></div>
+    <h2><svg class="i"><use href="/static/icons.svg#phone"/></svg> Android-App einrichten</h2>
+    <div class="hint">1. „Kinbox.apk“ aus dem <a href="https://github.com/B4turnatur/Kinbox/releases/latest" target="_blank" rel="noopener">neuesten Release</a> aufs Handy laden und installieren.</div>
+    <div class="hint">2. Hier am Handy auf „Mit der App verbinden“ tippen.</div>
+    <a class="btn" id="appConnect" style="align-self:flex-start">Mit der App verbinden</a>
+  </div>
 
   <form class="form" data-p="cleanup" id="cleanForm" hidden>
     <div class="hint">Gilt nur für <b>deine</b> Dateien. Jederzeit umschaltbar und kombinierbar. Dateien mit „Behalten“ werden nie automatisch gelöscht.</div>
@@ -847,7 +901,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
       <label>Nach Tagen löschen (0 = aus) <input type="number" id="cDays" min="0" step="1"></label>
       <label>Speicherlimit in GB (0 = aus) <input type="number" id="cGb" min="0" step="1"></label>
     </div>
-    <div class="row"><button type="button" class="btn" id="runCleanup">Jetzt aufräumen</button><button type="button" class="btn" data-close>Schließen</button><button class="btn primary">Speichern</button></div>
+    <div class="row"><button type="button" class="btn" id="runCleanup">Jetzt aufräumen</button><button class="btn primary">Speichern</button></div>
     <div><div class="hint" style="margin-bottom:4px">Zuletzt aufgeräumt</div><div class="log" id="cleanLog">–</div></div>
   </form>
 
@@ -868,7 +922,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
       </div>
       <label class="switch"><input type="checkbox" id="subFromNow" checked><span></span>Nur Videos ab jetzt (sonst gleich die neuesten laden)</label>
       <label class="switch"><input type="checkbox" id="subNight"><span></span>Erst nachts laden</label>
-      <div class="row"><button type="button" class="btn" data-close>Schließen</button><button class="btn primary"><svg class="i"><use href="/static/icons.svg#plus"/></svg> Abonnieren</button></div>
+      <div class="row"><button class="btn primary"><svg class="i"><use href="/static/icons.svg#plus"/></svg> Abonnieren</button></div>
     </form>
   </div>
 
@@ -882,9 +936,10 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
         <label>PIN (optional) <input id="newPin" inputmode="numeric" type="password" autocomplete="new-password"></label>
         <label>Speicher-Kontingent in GB (0 = unbegrenzt) <input id="newQuota" type="number" min="0" step="1" value="0"></label>
       </div>
-      <div class="emojis" id="newEmojis"></div>
+      <div class="picrow" style="margin:0"><button type="button" class="btn" id="newEmoBtn" aria-expanded="false"><b id="newEmo"></b> Emoji wählen</button></div>
+      <div class="emojis" id="newEmojis" hidden></div>
       <label class="switch"><input type="checkbox" id="newAdmin"><span></span>Auch Admin (darf Familie & Server verwalten)</label>
-      <div class="row"><button type="button" class="btn" data-close>Schließen</button><button class="btn primary"><svg class="i"><use href="/static/icons.svg#plus"/></svg> Hinzufügen</button></div>
+      <div class="row"><button class="btn primary"><svg class="i"><use href="/static/icons.svg#plus"/></svg> Hinzufügen</button></div>
     </form>
   </div>
 
@@ -898,8 +953,10 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
     <div class="row">
       <label>Tempolimit (MB/s) <input type="number" id="rateMb" min="0" max="1000" step="0.5"></label>
       <label>Frei lassen (GB) <input type="number" id="minFree" min="0" step="1"></label>
+      <label>Gleichzeitige Downloads <select id="maxPar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
     </div>
     <div class="hint">Tempolimit: 0 = volle Leitung, gilt pro Download. Sind weniger GB frei als angegeben, nimmt Kinbox keine neuen Downloads an (0 = aus).</div>
+    <label>Download-Ordner auf dem Server <input id="dlDir" spellcheck="false" autocomplete="off"></label>
     <h2><svg class="i"><use href="/static/icons.svg#lock"/></svg> Cookies</h2>
     <div class="hint">Für Instagram, altersbeschränkte Videos und den YouTube-Bot-Check: im Browser einloggen, mit der Erweiterung „Get cookies.txt LOCALLY“ exportieren und hier hochladen. Mehrere Seiten nacheinander hochladen geht.</div>
     <div class="row"><span class="hint" id="cookieInfo"></span><label class="btn">cookies.txt hochladen<input type="file" id="cookieFile" accept=".txt,text/plain" hidden></label><button type="button" class="btn" id="cookieDel" hidden>Entfernen</button></div>
@@ -910,8 +967,18 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
     <div class="row"><span class="hint" id="refInfo"></span><button type="button" class="btn" id="refBtn" hidden>Jetzt nachladen</button></div>
     <h2><svg class="i"><use href="/static/icons.svg#update"/></svg> Kinbox-Update</h2>
     <div class="row"><span class="hint" id="updInfo"></span><button type="button" class="btn primary" id="appUpdate" hidden>Jetzt aktualisieren</button></div>
+    <div class="row"><span class="hint" id="ytInfo">YouTube ändert oft etwas – wenn Downloads plötzlich scheitern, hilft meist ein Update.</span><button type="button" class="btn" id="ytUpdate">yt-dlp aktualisieren</button></div>
     <div class="hint" id="srvInfo"></div>
-    <div class="row"><button type="button" class="btn" id="runCleanupAll">Bei allen aufräumen</button><button type="button" class="btn" data-close>Schließen</button><button class="btn primary">Speichern</button></div>
+    <div class="row"><button type="button" class="btn" id="runCleanupAll">Bei allen aufräumen</button><button class="btn primary">Speichern</button></div>
+  </form>
+</dialog>
+
+<dialog id="askDlg" aria-labelledby="askTitle">
+  <form class="form" method="dialog">
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <div class="copy" id="askCopy" hidden><input id="askVal" readonly aria-label="Token"><button type="button" class="btn" data-copy="askVal">Kopieren</button></div>
+    <div class="row"><button class="btn" id="askNo" value="">Abbrechen</button><button class="btn primary" id="askYes" value="ok"></button></div>
   </form>
 </dialog>
 
@@ -926,7 +993,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   </form>
 </dialog>
 
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="toast" id="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 
 <script src="/static/i18n.js" data-auto></script>
 <script>
@@ -950,7 +1017,7 @@ const ownerAv = (e) => `<span class="av owner" title="${esc(e.owner_name)}">${es
 // ---- Anmeldung ----------------------------------------------------------
 const qs = new URLSearchParams(location.search);
 const store = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} } };
-if (qs.get("token")) { store.set("kinbox_token", qs.get("token")); history.replaceState(null, "", location.pathname); }
+if (qs.get("token")) { store.set("kinbox_token", qs.get("token")); history.replaceState(null, "", location.pathname + location.hash); }
 let token = store.get("kinbox_token");
 let me = null, isAdmin = false;
 
@@ -979,8 +1046,14 @@ document.addEventListener("error", (ev) => {   // error-Ereignisse steigen nicht
   if (im.dataset.fb) { im.src = im.dataset.fb; delete im.dataset.fb; } else im.hidden = true;
 }, true);
 
-let pickUser = null, pin = "";
+let pickUser = null;
+/** Für die App (nav.js): wer angemeldet ist und wie es aussieht – sie übernimmt beides für ihre eigenen Seiten */
+function shareProfile() {
+  window.kbProfile = token && me ? { token, style: me.look?.style || "classic", accent: me.look?.accent || "#3d6af2" } : null;
+  document.dispatchEvent(new Event("kbprofile"));
+}
 async function showPicker() {
+  shareProfile(); store.set("kinbox_me", "");
   clearTimeout(pollT); pollGen++;   // laufende Abfrage verwerfen
   $("#picker").hidden = false; $("#pickList").hidden = false; $("#pickPin").hidden = true;
   $$("dialog[open]").forEach((d) => d.close());
@@ -995,48 +1068,35 @@ async function showPicker() {
     }
     $("#profiles").innerHTML = list.map((u) => `<button class="profile" data-id="${esc(u.id)}">${avatar(u, "lg")}<span>${esc(u.name)}</span>${u.has_pin ? `<span class="lock">${ic("lock")}</span>` : ""}</button>`).join("");
     $("#profiles").onclick = (e) => { const b = e.target.closest(".profile"); if (b) choose(list.find((u) => u.id === b.dataset.id)); };
-    $("#pickHint").textContent = list.length === 1 ? "Weitere Personen legt der Admin unter ⚙ → Familie an." : "";
+    $("#pickHint").textContent = list.length === 1 ? "Weitere Personen legt der Admin unter Profil → Familie an." : "";
   } catch { $("#profiles").innerHTML = `<div class="hint">Server nicht erreichbar.</div>`; }
   $("#profiles .profile")?.focus();
 }
 function setInert(on) { for (const el of $$("body > header, body > main, #selBar")) el.inert = on; }
 async function choose(u) {
-  pickUser = u; pin = "";
+  pickUser = u;
   applyLook(u.look);
   if (!u.has_pin) return login("");
   $("#pickList").hidden = true; $("#pickPin").hidden = false;
   $("#pinAv").outerHTML = avatar(u, "lg", "pinAv");
   $("#pinName").textContent = u.name;
-  drawDots();
-  document.activeElement?.blur();   // Ziffern/Enter gehen an den PIN-Handler, nicht an einen Knopf
+  $("#pinInput").value = "";
+  $("#pinInput").focus();   // noch im Antippen – sonst öffnet das Handy die Tastatur nicht
 }
-function drawDots() { $("#dots").innerHTML = Array.from({ length: Math.max(4, pin.length) }, (_, i) => `<i class="${i < pin.length ? "on" : ""}"></i>`).join(""); }
-$("#pad").innerHTML = [1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].map((k) => `<button data-k="${k}" aria-label="${k === "⌫" ? "Löschen" : k === "✓" ? "OK" : k}">${k === "⌫" ? ic("backspace") : k === "✓" ? ic("check") : k}</button>`).join("");
-$("#pad").addEventListener("click", (e) => {
-  const k = e.target.closest("button")?.dataset.k; if (k == null) return;
-  if (k === "⌫") pin = pin.slice(0, -1);
-  else if (k === "✓") { if (pin.length >= 4) login(pin); return; }
-  else if (pin.length < 8) pin += k;
-  drawDots();
-});
-document.addEventListener("keydown", (e) => {
-  if ($("#pickPin").hidden || $("#picker").hidden) return;
-  if (/^\d$/.test(e.key) && pin.length < 8) { pin += e.key; drawDots(); }
-  else if (e.key === "Backspace") { pin = pin.slice(0, -1); drawDots(); }
-  else if (e.key === "Enter" && pin.length >= 4) { e.preventDefault(); login(pin); }
-  else if (e.key === "Escape") showPicker();
-});
+$("#pinInput").addEventListener("input", (e) => { const v = e.target.value.replace(/\D/g, ""); if (v !== e.target.value) e.target.value = v; });
+$("#pinInput").addEventListener("keydown", (e) => { if (e.key === "Escape") showPicker(); });
+$("#pinForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#pinInput").value; if (v.length >= 4) login(v); else $("#pinInput").focus(); });
 $("#pinBack").addEventListener("click", showPicker);
 async function login(p) {
   let res;
   try { res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: pickUser.id, pin: p }) }); }
   catch { return toast("Server nicht erreichbar.", true); }
   const d = await res.json().catch(() => ({}));
-  if (!res.ok) { pin = ""; drawDots(); $("#dots").classList.remove("shake"); void $("#dots").offsetWidth; $("#dots").classList.add("shake"); return toast(d.error || "Fehler", true); }
+  if (!res.ok) { const i = $("#pinInput"); i.value = ""; i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); i.focus(); return toast(d.error || "Fehler", true); }
   token = d.token; store.set("kinbox_token", token);
   $("#picker").hidden = true; setInert(false);
   // Zustand des vorherigen Profils verwerfen
-  sel = null; pin = ""; $("#q").value = ""; $("#site").value = ""; $("#jobs").innerHTML = ""; lastActive = 0; items = []; albums = new Map();
+  sel = null; $("#q").value = ""; $("#site").value = ""; $("#jobs").innerHTML = ""; lastActive = 0; items = []; albums = new Map();
   known = new Map(); queue = null; heroId = ""; stopHero(); $("#hero").innerHTML = $("#home").innerHTML = "";
   $("#ownerFilter").innerHTML = `<option value="">Alle Personen</option>`;
   scope = "home"; load(); pollJobs();
@@ -1057,7 +1117,7 @@ async function load() {
   if (gen !== loadGen) return;
   data = d;
   me = data.user; isAdmin = data.is_admin;
-  applyLook(me.look);
+  applyLook(me.look); shareProfile(); drawHome();
   loadPos();
   items = data.items; recent = data.pos_recent || Object.keys(pos);
   for (const x of items) known.set(x.id, x);
@@ -2831,16 +2891,57 @@ async function copy(input) {
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copy($("#" + b.dataset.copy)); });
 
 // ---- Einstellungen ------------------------------------------------------
-let prof = {};
+// Übersicht (#setMenu) und Unterseiten. Jede Ebene ist ein Eintrag im Verlauf – so führt auch die Zurück-Taste des
+// Handys von der Unterseite zur Übersicht, und nach einem Ausflug (Einstellungen der App) steht man wieder hier.
+let prof = {}, tabNow = "home";
+const inApp = navigator.userAgent.includes("KinboxApp");
+document.documentElement.classList.toggle("in-app", inApp);
 function showTab(tab) {
-  $$("#setTabs button").forEach((b) => b.classList.toggle("active", b.dataset.t === tab));
-  $$("#setDlg [data-p]").forEach((p) => p.hidden = p.dataset.p !== tab);
+  const home = tab === "home", pane = $(`#setDlg > [data-p="${tab}"]`);
+  tabNow = tab;
+  $("#setBack").hidden = $("#setTitle").hidden = home;
+  $("#setBrand").hidden = !home;
+  $("#setTitle").textContent = home ? "" : $(`#setMenu [data-t="${tab}"] span`).textContent;
+  $$("#setDlg > [data-p]").forEach((p) => p.hidden = p !== pane);
+  pane.scrollTop = 0;
   if (tab === "family") loadPeople();
-  if (tab === "server" && isAdmin) checkAppUpdate();   // fragt GitHub – nur, wenn der Reiter auch angesehen wird
+  if (tab === "subs") loadSubs();
+  if (tab === "server") checkAppUpdate();   // fragt GitHub – nur, wenn die Seite auch angesehen wird
 }
-$("#setTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-t]"); if (b) showTab(b.dataset.t); });
-$$("#setDlg [data-close]").forEach((b) => b.addEventListener("click", () => $("#setDlg").close()));
-$("#whoBtn").addEventListener("click", () => openSettings("profile"));
+function setBack() { history.state?.set && history.state.set !== "home" ? history.back() : showTab("home"); }
+$("#setMenu").addEventListener("click", (e) => {
+  const tab = e.target.closest("button[data-t]")?.dataset.t; if (!tab) return;
+  if (tab === "app" && inApp) return void (location.href = "/kbapp/options.html");
+  showTab(tab); history.pushState({ set: tab }, "");
+});
+$("#setBack").addEventListener("click", setBack);
+$("#setClose").addEventListener("click", () => $("#setDlg").close());
+$("#setDlg").addEventListener("cancel", (e) => { if (tabNow !== "home" && e.target === $("#setDlg")) { e.preventDefault(); setBack(); } });
+$("#setDlg").addEventListener("close", (e) => {
+  if (e.target !== $("#setDlg")) return;
+  const s = history.state?.set;
+  if (s) history.go(s === "home" ? -1 : -2);
+});
+addEventListener("popstate", (e) => {
+  if (!$("#setDlg").open) return;
+  for (const d of [$("#askDlg"), $("#cropDlg")]) if (d.open) d.close();
+  const tab = e.state?.set;
+  if (!tab) $("#setDlg").close(); else if (tab !== tabNow) showTab(tab);
+});
+$("#whoBtn").addEventListener("click", () => openSettings());
+$("#introOn").checked = store.get("kinbox_intro") !== "off";
+$("#introOn").addEventListener("change", (e) => store.set("kinbox_intro", e.target.checked ? "" : "off"));
+
+// Rückfrage (Promise<bool>); mit `copy` stattdessen ein Wert zum Kopieren
+function ask({ title, text, yes, danger = false, copy = "" }) {
+  const d = $("#askDlg");
+  $("#askTitle").textContent = title; $("#askText").textContent = text; $("#askYes").textContent = yes;
+  $("#askYes").className = danger ? "btn danger" : "btn primary";
+  $("#askNo").hidden = !!copy; $("#askCopy").hidden = !copy; $("#askVal").value = copy;
+  d.returnValue = ""; d.showModal();
+  return new Promise((ok) => d.addEventListener("close", () => ok(d.returnValue === "ok"), { once: true }));
+}
+function fold(btn, box, open) { box.hidden = !open; btn.setAttribute("aria-expanded", open); }
 
 function emojiPicker(el, selected, onPick) {
   el.innerHTML = AVATARS.map((a) => `<button type="button" class="${a === selected ? "active" : ""}">${a}</button>`).join("");
@@ -2935,10 +3036,55 @@ $("#cropAuto").addEventListener("click", () => { cropAuto(); drawCrop(); });
 $("#cropCancel").addEventListener("click", () => $("#cropDlg").close());
 const sendPicture = (path, blob) => api(path, { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg" } });
 
-async function openSettings(tab = "profile") {
+// Zuletzt gesehenes Profil: füllt die Übersicht sofort, bis der Server antwortet
+const lastMe = () => { try { return JSON.parse(store.get("kinbox_me")); } catch { return null; } };
+function drawHome(u = me) {
+  if (!u) return;
+  $("#homeAv").outerHTML = avatar(u, "xl", "homeAv"); $("#homeName").textContent = u.name;
+  $("#famTab").hidden = $("#srvTab").hidden = u.role !== "admin";
+  if (u === me) store.set("kinbox_me", JSON.stringify({ id: u.id, name: u.name, avatar: u.avatar, color: u.color, pic: u.pic, role: u.role }));
+}
+const LOOK = { style: "classic", accent: "#3d6af2" };
+function drawLook() {
+  const l = { ...LOOK, ...(me.look || {}) };
+  $$("#profLooks .look").forEach((b) => { b.classList.toggle("active", b.dataset.style === l.style); b.setAttribute("aria-pressed", b.dataset.style === l.style); });
+  $$("#profAccents button").forEach((b) => { b.classList.toggle("active", b.dataset.c === l.accent); b.setAttribute("aria-pressed", b.dataset.c === l.accent); });
+  applyLook(me.look);
+}
+async function setLook(patch) {   // gilt sofort, ohne „Speichern“
+  const was = me.look;
+  me.look = { ...LOOK, ...(was || {}), ...patch };
+  drawLook(); shareProfile();
+  try { await api("/api/me", { method: "POST", body: JSON.stringify({ look: me.look }) }); }
+  catch (e) { me.look = was; drawLook(); shareProfile(); toast(e.message, true); }
+}
+$("#profAccents").innerHTML = ACCENTS.map((c, i) => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Akzentfarbe ${i + 1}"></button>`).join("");
+$("#profLooks").onclick = (e) => { const b = e.target.closest(".look"); if (b) setLook({ style: b.dataset.style }); };
+$("#profAccents").onclick = (e) => { const b = e.target.closest("button"); if (b) setLook({ accent: b.dataset.c }); };
+$("#emoBtn").onclick = () => fold($("#emoBtn"), $("#profEmojis"), $("#profEmojis").hidden);
+
+/** Nach dem Speichern: zurück zur Übersicht mit frischem Namen und Bild */
+function saved() {
+  toast("Gespeichert");
+  if ($("#setDlg").open && tabNow !== "home") setBack();
+  load(); openSettings();   // Fenster ist noch offen: füllt nur Namen, Bild und Formulare neu
+}
+
+async function openSettings(tab = "home", restore = false) {
+  const d = $("#setDlg"), menu = $("#setMenu");
+  if (tab === "app" && inApp || !$(`#setDlg > [data-p="${tab}"]`)) tab = "home";
+  if (!d.open) {   // sofort zeigen, die Werte kommen gleich nach (bis dahin ist die Liste gesperrt)
+    if (!restore) history.pushState({ set: "home" }, "");
+    drawHome(me || lastMe());
+    menu.inert = true;
+    showTab("home");
+    d.showModal();
+  }
   try {
-    const [p, m] = await Promise.all([api("/api/ping"), api("/api/me")]);
-    me = p.user; isAdmin = p.is_admin;
+    const m = await api("/api/me");
+    me = m.user; isAdmin = me.role === "admin";
+    drawHome();
+    const p = await api("/api/ping");
     if (prof.url) URL.revokeObjectURL(prof.url);
     prof = { name: me.name, avatar: me.avatar, color: me.color, pic: me.pic || "" };   // crop/url: neues, noch nicht gespeichertes Bild
     $("#profName").value = me.name;
@@ -2946,24 +3092,17 @@ async function openSettings(tab = "profile") {
       $("#profAv").innerHTML = esc(prof.avatar) + (prof.url ? `<img src="${prof.url}" alt="">` : picImg(me.id, prof.pic));
       const own = !!(prof.url || prof.pic);
       $("#picEdit").hidden = !prof.crop; $("#picDel").hidden = !own;
+      $("#profColorBox").hidden = own;   // die Farbe sieht man nur hinter einem Emoji
       $$("#profEmojis button").forEach((b) => b.classList.toggle("active", !own && b.textContent === prof.avatar)); };
     const setPic = (c) => { if (prof.url) URL.revokeObjectURL(prof.url); prof.crop = c; prof.url = c ? URL.createObjectURL(c.blob) : ""; if (!c) prof.pic = ""; drawAv(); };
-    emojiPicker($("#profEmojis"), me.avatar, (a) => { prof.avatar = a; setPic(null); });
-    drawAv();
+    emojiPicker($("#profEmojis"), me.avatar, (a) => { prof.avatar = a; setPic(null); fold($("#emoBtn"), $("#profEmojis"), false); });
+    fold($("#emoBtn"), $("#profEmojis"), false);
+    drawAv(); drawHome();
     $("#picBtn").onclick = () => choosePicture(setPic);
     $("#picEdit").onclick = async () => { const c = await cropPicture(prof.crop); if (c) setPic(c); };
     $("#picDel").onclick = () => setPic(null);
     $("#profColors").innerHTML = COLORS.map((c, i) => `<button type="button" style="background:${c}" data-c="${c}" class="${c === me.color ? "active" : ""}" aria-label="Farbe ${i + 1}" aria-pressed="${c === me.color}"></button>`).join("");
     $("#profColors").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; prof.color = b.dataset.c; $$("#profColors button").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); }); drawAv(); };
-    prof.look = { style: "classic", accent: "#3d6af2", ...(me.look || {}) };
-    const drawLook = () => {
-      $$("#profLooks .look").forEach((b) => b.classList.toggle("active", b.dataset.style === prof.look.style));
-      $$("#profAccents button").forEach((b) => { b.classList.toggle("active", b.dataset.c === prof.look.accent); b.setAttribute("aria-pressed", b.dataset.c === prof.look.accent); });
-      applyLook(prof.look);
-    };
-    $("#profAccents").innerHTML = ACCENTS.map((c, i) => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Akzentfarbe ${i + 1}"></button>`).join("");
-    $("#profLooks").onclick = (e) => { const b = e.target.closest(".look"); if (b) { prof.look.style = b.dataset.style; drawLook(); } };
-    $("#profAccents").onclick = (e) => { const b = e.target.closest("button"); if (b) { prof.look.accent = b.dataset.c; drawLook(); } };
     drawLook();
     $("#profPin").value = ""; $("#profPinOff").checked = false;
     $("#profPinOffBox").hidden = !me.has_pin;
@@ -2971,48 +3110,48 @@ async function openSettings(tab = "profile") {
     $("#profInfo").innerHTML = `${isAdmin ? "Admin · " : ""}${fmtBytes(p.usage) || "0 B"} genutzt${p.quota_gb ? ` von ${p.quota_gb} GB` : ""} · Ordner: <code>${esc(me.folder || "(Hauptordner)")}</code>`;
     $("#extUrl").value = location.origin; $("#extToken").value = m.token;
     $("#appConnect").href = `kinbox://setup?server=${encodeURIComponent(location.origin)}&token=${encodeURIComponent(m.token)}`;
-    $("#appSetup").hidden = navigator.userAgent.includes("KinboxApp");   // schon in der App
     $("#cAfter").checked = !!p.cleanup.after_pc_download;
     $("#cDays").value = p.cleanup.max_age_days || 0;
     $("#cGb").value = p.cleanup.max_size_gb || 0;
     renderLog(p.cleanup_log);
-    $("#famTab").hidden = $("#srvTab").hidden = !isAdmin;
     if (isAdmin) {
       $("#nStart").value = p.night.start.padStart(5, "0");
       $("#nEnd").value = p.night.end.padStart(5, "0");
       $("#cookiesAll").checked = p.cookies_all !== false;
       $("#rateMb").value = p.rate_limit_mb || 0;
       $("#minFree").value = p.min_free_gb ?? 1;
+      $("#maxPar").value = String(p.max_parallel);
+      $("#dlDir").value = $("#dlDir").dataset.was = p.download_dir;
       api("/api/cookies").then(showCookies).catch(() => {});
       refPoll();
       $("#srvInfo").innerHTML = `Kinbox ${esc(p.version)} · yt-dlp ${esc(p.ytdlp)} · ffmpeg ${p.ffmpeg ? "✓" : "✗"} · JS ${esc(p.js_runtime || "✗")} · Ordner <code>${esc(p.download_dir)}</code>${p.free >= 0 ? ` · <span>${esc(fmtBytes(p.free) || "0 B")} frei</span>` : ""}`;
     }
-    if (!isAdmin && (tab === "family" || tab === "server")) tab = "profile";
-    showTab(tab);
-    if (!$("#setDlg").open) $("#setDlg").showModal();
-  } catch (e) { toast(e.message, true); }
+    menu.inert = false;
+    if (!isAdmin && (tab === "family" || tab === "server")) tab = "home";
+    if (tab !== "home" && d.open) {
+      if (history.state?.set !== tab) history.pushState({ set: tab }, "");
+      showTab(tab);
+    }
+  } catch (e) { toast(e.message, true); if (d.open) d.close(); }   // leere Formulare darf niemand speichern
 }
 function renderLog(log) { $("#cleanLog").innerHTML = log?.length ? log.map((l) => `${ago(l.time)} · ${esc(l.name)} (${fmtBytes(l.size)}) – ${esc(l.reason)}`).join("<br>") : "–"; }
 
 $("#profForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const body = { name: $("#profName").value.trim(), avatar: prof.avatar, color: prof.color, look: prof.look };
+  const body = { name: $("#profName").value.trim(), avatar: prof.avatar, color: prof.color };
   if ($("#profPinOff").checked) body.pin = "";
   else if ($("#profPin").value.trim()) body.pin = $("#profPin").value.trim();
   if (me.pic && !prof.pic && !prof.crop) body.pic = "";   // zurück zum Emoji
   try { await api("/api/me", { method: "POST", body: JSON.stringify(body) });
     if (prof.crop) await sendPicture("/api/me/avatar", prof.crop.blob);
-    toast("Gespeichert");
-    me.look = prof.look;   // sonst setzt der close-Handler das alte Aussehen zurück, bis load() antwortet
-    $("#setDlg").close(); load(); }
+    saved(); }
   catch (err) { toast(err.message, true); }
 });
-$("#setDlg").addEventListener("close", () => applyLook(me?.look));  // nicht gespeicherte Vorschau verwerfen
 $("#switchProfile").addEventListener("click", () => { token = ""; store.set("kinbox_token", ""); showPicker(); });
 $("#cleanForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   try { await api("/api/settings", { method: "POST", body: JSON.stringify({ cleanup: { after_pc_download: $("#cAfter").checked, max_age_days: +$("#cDays").value || 0, max_size_gb: +$("#cGb").value || 0 } }) });
-    toast("Gespeichert"); $("#setDlg").close(); setTimeout(load, 3000); load();
+    saved(); setTimeout(load, 3000);
   } catch (err) { toast(err.message, true); }
 });
 $("#runCleanup").addEventListener("click", async () => {
@@ -3077,8 +3216,16 @@ $("#cookieDel").addEventListener("click", async () => {
 });
 $("#srvForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { await api("/api/settings", { method: "POST", body: JSON.stringify({ night: { start: $("#nStart").value || "01:00", end: $("#nEnd").value || "07:00" }, cookies_all_profiles: $("#cookiesAll").checked, rate_limit_mb: +$("#rateMb").value || 0, min_free_gb: +$("#minFree").value || 0 }) }); toast("Gespeichert"); $("#setDlg").close(); }
+  try { await api("/api/settings", { method: "POST", body: JSON.stringify({ night: { start: $("#nStart").value || "01:00", end: $("#nEnd").value || "07:00" }, cookies_all_profiles: $("#cookiesAll").checked, rate_limit_mb: +$("#rateMb").value || 0, min_free_gb: +$("#minFree").value || 0,
+    max_parallel: +$("#maxPar").value, ...($("#dlDir").value.trim() && $("#dlDir").value.trim() !== $("#dlDir").dataset.was ? { download_dir: $("#dlDir").value.trim() } : {}) }) }); saved(); }
   catch (err) { toast(err.message, true); }
+});
+
+$("#ytUpdate").addEventListener("click", async () => {
+  const b = $("#ytUpdate"); b.disabled = true; $("#ytInfo").textContent = t("Aktualisiere … (kann dauern)");
+  try { const r = await api("/api/update", { method: "POST" }); $("#ytInfo").textContent = t(`${r.ok ? "Aktuell" : "Update fehlgeschlagen"}: yt-dlp ${r.ytdlp}`); }
+  catch (e) { $("#ytInfo").textContent = e.message; }
+  b.disabled = false;
 });
 
 // ---- Familie verwalten (Admin) -------------------------------------------
@@ -3104,7 +3251,7 @@ async function loadPeople() {
         <button class="btn" data-a="edit">${ic("pencil")} Bearbeiten</button>
         ${!self ? `<button class="btn" data-a="pic">${ic("image")} Bild</button>` : ""}
         ${!self && u.pic ? `<button class="btn" data-a="nopic">Bild entfernen</button>` : ""}
-        <button class="btn" data-a="token" title="Alter Link & Erweiterung hören auf zu funktionieren">${ic("key")} Neuer Schlüssel</button>
+        <button class="btn" data-a="token" title="Alter Link & Erweiterung hören auf zu funktionieren">${ic("key")} Neuer Token</button>
         ${!self ? `<button class="btn danger" data-a="del">${confirmDel === u.id ? "Wirklich? Dateien behalten" : "Löschen"}</button>` : ""}
         ${!self && confirmDel === u.id ? `<button class="btn danger" data-a="delfiles">…und Dateien löschen</button>` : ""}
       </div>
@@ -3135,7 +3282,18 @@ $("#people").addEventListener("click", async (e) => {
     if (a === "nopic") await api(`/api/users/${id}`, { method: "PATCH", body: JSON.stringify({ pic: "" }) });
     if (a === "edit") { openEdit = openEdit === id ? null : id; return loadPeople(); }
     if (a === "cancel") { openEdit = null; return loadPeople(); }
-    if (a === "token") { await api(`/api/users/${id}/token`, { method: "POST" }); toast("Neuer Schlüssel – bitte neu einladen"); if (id === me.id) { location.reload(); return; } }
+    if (a === "token") {
+      const own = id === me.id;
+      if (!await ask({ title: t(`Neuen Token für ${u.name} erstellen?`), yes: "Neuen Token erstellen", danger: true,
+        text: t("Bist du sicher? Dabei wird die Verbindung getrennt: App, Browser-Erweiterung und Einladungslinks mit dem alten Token funktionieren nicht mehr.")
+          + "\n\n" + t("Damit wieder eine Verbindung besteht, muss dort in den Einstellungen der neue Token eingetragen werden.") })) return;
+      const r = await api(`/api/users/${id}/token`, { method: "POST" });
+      if (own) { token = r.token; store.set("kinbox_token", token); $("#extToken").value = token; shareProfile(); }   // dieses Fenster (und die App darum) bleibt angemeldet
+      loadPeople(); load();
+      await ask({ title: "Neuer Token", yes: "Fertig", copy: r.token,
+        text: t("Trage ihn auf den anderen Geräten in den Einstellungen ein oder schicke über „Einladen“ einen neuen Link.") });
+      return;
+    }
     if (a === "del") {
       if (confirmDel !== id) {   // nur die Löschknöpfe umschalten – Eingaben in offenen Formularen bleiben erhalten
         const was = confirmDel; confirmDel = id; clearTimeout(confirmT);
@@ -3162,7 +3320,9 @@ $("#people").addEventListener("submit", async (e) => {
   catch (err) { toast(err.message, true); }
 });
 let newAvatar = AVATARS[0];
-emojiPicker($("#newEmojis"), newAvatar, (a) => newAvatar = a);
+$("#newEmo").textContent = newAvatar;
+emojiPicker($("#newEmojis"), newAvatar, (a) => { newAvatar = a; $("#newEmo").textContent = a; fold($("#newEmoBtn"), $("#newEmojis"), false); });
+$("#newEmoBtn").onclick = () => fold($("#newEmoBtn"), $("#newEmojis"), $("#newEmojis").hidden);
 $("#newForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = { name: $("#newName").value.trim(), avatar: newAvatar, quota_gb: +$("#newQuota").value || 0, role: $("#newAdmin").checked ? "admin" : "member" };
@@ -3197,7 +3357,6 @@ async function loadSubs() {
   if (list.some((s) => s.checking || !s.last_check) && $("#setDlg").open) subT = setTimeout(loadSubs, 2000);
   else if (list.some((s) => s.last_new)) pollJobs();
 }
-$("#setTabs").addEventListener("click", (e) => { if (e.target.closest('button[data-t="subs"]')) loadSubs(); });
 $("#subList").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const id = b.closest(".person").dataset.id;
@@ -3254,9 +3413,12 @@ function drawJobs(active) {
 }
 
 let toastT;
-function toast(msg, err = false) { const el = $("#toast"); el.textContent = msg; el.className = "toast" + (err ? " err" : ""); el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3000); }
+function toast(msg, err = false) { const el = $("#toast"); el.textContent = msg; el.className = "toast" + (err ? " err" : ""); el.hidden = false; try { el.hidePopover(); el.showPopover(); } catch {}   // Popover: auch über offenen Fenstern sichtbar
+  clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3000); }
 
-if (token) { load(); pollJobs(); } else showPicker();
+const setAt = history.state?.set || (location.hash === "#profil" ? "home" : "");   // zurück aus den Einstellungen der App
+if (location.hash === "#profil") history.replaceState(null, "", location.pathname);
+if (token) { load(); pollJobs(); if (setAt) openSettings(setAt, !!history.state?.set); } else showPicker();
 </script>
 </body>
 </html>

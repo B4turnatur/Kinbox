@@ -17,27 +17,31 @@
   const color = (name) => { probe.style.color = `var(${name})`; return num(getComputedStyle(probe).color); };
   const page = () => num([document.body, root].map((e) => getComputedStyle(e).backgroundColor).find((c) => !/, 0\)$|^transparent$/.test(c)) || "#000");
 
+  // Zurück aus „App & Verbindung“: die Mediathek öffnet das Profil selbst (bis dahin schon als „Profil“ anzeigen)
+  const selfOpen = !!history.state?.set;
   let opening = false, last = "", typed = null;
   const isOpen = (id) => !!$(id)?.open;
   function report() {
     const count = $("queueCount");
     const s = JSON.stringify({
       tab: path === "/library" ? (opening || isOpen("setDlg") ? "PROFILE" : "LIBRARY")
-        : path.endsWith("/options.html") ? "SETTINGS"
+        : path.endsWith("/options.html") ? "PROFILE"
         : path.endsWith("/popup.html") ? ($("view-queue").hidden ? "DOWNLOAD" : "QUEUE") : "",
-      full: isOpen("feedDlg") || (isOpen("playerDlg") && !$("playerDlg").classList.contains("mini")),
+      profile: window.kbProfile || null,   // angemeldetes Profil samt Aussehen: gilt auch für die Seiten der App
+      full: root.classList.contains("kb-intro") || $("picker")?.hidden === false || isOpen("feedDlg") || (isOpen("playerDlg") && !$("playerDlg").classList.contains("mini")),
       queue: count ? (count.hidden ? 0 : +count.textContent || 0) : null,
       url: typed,
       look: [page(), ...["--bg2", "--line", "--accent", "--accent2", "--muted", "--ok", "--err"].map(color)].join(","),
     });
     if (s !== last) { last = s; KinboxApp.nav(K, s); }
   }
-  async function profile() {
-    if (opening || isOpen("setDlg")) return;
+  async function profile(self = false) {   // self: die Mediathek öffnet es von allein
+    if (isOpen("setDlg")) { if ($("setBack")?.hidden === false) $("setBack").click(); return; }
+    if (opening) return;
     opening = true;
     report();
     // warten, bis die Mediathek angemeldet ist, dann ihren eigenen Knopf benutzen
-    for (let i = 0, clicked = false; i < 80 && !isOpen("setDlg"); i++) {
+    for (let i = 0, clicked = self; i < 80 && !isOpen("setDlg"); i++) {
       if (!clicked && $("whoName")?.textContent.trim()) { home(); $("whoBtn").click(); clicked = true; }
       await new Promise((r) => setTimeout(r, 100));
     }
@@ -53,9 +57,17 @@
   const soon = () => setTimeout(report, 0);
   const mo = new MutationObserver(soon);
   mo.observe(root, { attributes: true });
-  for (const id of ["setDlg", "playerDlg", "feedDlg", "view-queue"]) if ($(id)) mo.observe($(id), { attributes: true, attributeFilter: ["open", "class", "hidden"] });
+  for (const id of ["setDlg", "playerDlg", "feedDlg", "view-queue", "picker"]) if ($(id)) mo.observe($(id), { attributes: true, attributeFilter: ["open", "class", "hidden"] });
   if ($("queueCount")) mo.observe($("queueCount"), { attributes: true, childList: true, characterData: true, subtree: true });
+  document.addEventListener("kbprofile", soon);
+  // Mediathek vor 3.28: dort fehlt der Weg zu den Einstellungen der App
+  if ($("setTabs")) {
+    const b = document.createElement("button");
+    b.textContent = "App & Verbindung";
+    b.onclick = () => (location.href = "/kbapp/options.html");
+    $("setTabs").append(b);
+  }
   $("url")?.addEventListener("change", (e) => { typed = e.target.value.trim(); soon(); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(report, 100));
-  if (wantProfile) profile(); else report();
+  if ((wantProfile || selfOpen) && !isOpen("setDlg")) profile(selfOpen); else report();
 }

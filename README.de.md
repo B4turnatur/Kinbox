@@ -93,7 +93,7 @@ Läuft auf deinem PC, keine Cloud, kein Konto. Nur dieser PC oder fürs ganze He
 
 yt-dlp aktualisierst du in den Einstellungen der Erweiterung mit „yt-dlp aktualisieren“.
 
-**Kinbox selbst** aktualisierst du in der Mediathek als Admin → ⚙ → **Server** → „Jetzt aktualisieren“. Kinbox lädt die neueste Version von GitHub und startet sich selbst neu (geht mit `Kinbox.exe` und mit der Python-Installation; vorher laufende Downloads abwarten). Die Browser-Erweiterung wird weiterhin separat aktualisiert.
+**Kinbox selbst** aktualisierst du in der Mediathek als Admin → Profil → **Server-Einstellungen** → „Jetzt aktualisieren“. Kinbox lädt die neueste Version von GitHub und startet sich selbst neu (geht mit `Kinbox.exe` und mit der Python-Installation; vorher laufende Downloads abwarten). Die Browser-Erweiterung wird weiterhin separat aktualisiert.
 
 ### Windows mit Python (install.bat)
 
@@ -154,7 +154,9 @@ python3 server/server.py
 
 Nur im WLAN zu Hause nutzbar. Du kannst gleich zurück zu YouTube & Co.: Solange ein Download läuft, zeigt Kinbox eine leise Benachrichtigung („Warte auf deinen Download …“) und speichert die Datei aufs Handy, sobald sie fertig ist. Die App speichert die Datei selbst (mit Fortschrittsbalken in der Benachrichtigung); reißt das WLAN kurz ab, geht es dort weiter, wo es stand, und klappt das Speichern wirklich nicht, steht der Grund in der Benachrichtigung. Lange aufs App-Symbol tippen → **Aus Zwischenablage** öffnet einen kopierten Link in Kinbox.
 
-**Leiste unten:** Download · Warteschlange (mit Zahl der laufenden Aufträge) · Mediathek · Einstellungen · Profil. Der Punkt am Profilbild zeigt, ob dein Kinbox-Server erreichbar ist (grün) oder nicht (rot). Beim Tippen, im Player und bei Clips verschwindet die Leiste.
+**Leiste unten:** Download · Warteschlange (mit Zahl der laufenden Aufträge) · Mediathek · Profil. Unter **Profil** findest du alles zum Einstellen: Profil bearbeiten, Design, Aufräumen, Abos, Familie, Server-Einstellungen und „App & Verbindung“ (Server-Adresse, Token, Benachrichtigungen, Presets, Startanimation, App-Update). Der Punkt am Profilbild zeigt, ob dein Kinbox-Server erreichbar ist (grün) oder nicht (rot). Beim Tippen, im Player und bei Clips verschwindet die Leiste.
+
+**Design** (Stil und Farbe) gehört zu deinem Profil und gilt in App, Mediathek und Browser-Erweiterung. **Startanimation:** antippen überspringt sie; ausschalten kannst du sie unter Profil → App & Verbindung – in der App und im Browser jeweils für dieses Gerät.
 
 **Updates (ab 3.26.0):** Sobald dein Kinbox-Server aktualisiert ist, bietet die App beim Öffnen die passende neue Version an – **Aktualisieren** tippen und in Android bestätigen (beim ersten Mal „Aus dieser Quelle zulassen“ einschalten). Selbst nachsehen: Einstellungen der App → ganz unten → **Nach Update suchen**. Wer eine ältere App hat, installiert 3.26.0 einmal wie oben von Hand.
 
@@ -164,7 +166,7 @@ Nur im WLAN zu Hause nutzbar. Du kannst gleich zurück zu YouTube & Co.: Solange
 
 Jede Person hat ihren **eigenen Bereich**: eigener Ordner, eigene Mediathek, eigene Warteschlange, eigene Aufräum-Regeln und ein eigener Schlüssel (Token) für Erweiterung und Handy.
 
-**Person hinzufügen (Admin):** Mediathek → dein Profil oben rechts → **👨‍👩‍👧 Familie** → Name, Bild, optional PIN und Speicher-Kontingent → **＋ Hinzufügen** → **✉ Einladen**. Die Einladung enthält einen Link, der die Person direkt anmeldet, plus Adresse und Token für die Browser-Erweiterung – einfach per Messenger schicken.
+**Person hinzufügen (Admin):** Mediathek → Profil → **Familie** → Name, Bild, optional PIN und Speicher-Kontingent → **＋ Hinzufügen** → **✉ Einladen**. Die Einladung enthält einen Link, der die Person direkt anmeldet, plus Adresse und Token für die Browser-Erweiterung – einfach per Messenger schicken.
 
 | | |
 |---|---|
@@ -175,7 +177,7 @@ Jede Person hat ihren **eigenen Bereich**: eigener Ordner, eigene Mediathek, eig
 | **Speicher-Kontingent** | Pro Person einstellbar (z. B. 20 GB). Ist es voll, startet kein neuer Download, bis etwas gelöscht wird. |
 | **Aufräumen pro Person** | Jede Person stellt selbst ein, ob und wann *ihre* Dateien gelöscht werden. |
 | **Admin-Rechte** | Familie verwalten, Nachtfenster, Server-Einstellungen, yt-dlp aktualisieren. Es können mehrere Admins sein. |
-| **Neuer Schlüssel** | Macht alte Einladungslinks und Erweiterungs-Zugänge einer Person ungültig – z. B. wenn ein Handy verloren ging. |
+| **Neuer Token** | Macht alte Einladungslinks und Zugänge (App, Erweiterung) einer Person ungültig – z. B. wenn ein Handy verloren ging. Kinbox fragt vorher nach und zeigt danach den neuen Token, der auf den anderen Geräten einzutragen ist. |
 
 **Datenschutz in der Familie:** Admins können im Bereich *Alle* sämtliche Dateien sehen. Sag das der Familie.
 
@@ -249,7 +251,7 @@ Gelöscht werden **nur Dateien, die Kinbox selbst geladen hat** – und nie welc
 
 ## 🔔 Abos
 
-Mediathek → ⚙ → **Abos**: Link zu einem YouTube-Kanal oder einer Playlist einfügen (oder ein TikTok-Profil – alles, was yt-dlp als Playlist kennt), Video oder Audio wählen und wie oft geprüft wird. Kinbox schaut im Hintergrund nach neuen Videos und lädt sie in deine Mediathek (Unterordner = Name des Abos). „Nur Videos ab jetzt“ überspringt alles, was schon da ist. Kontingent und Nachtzeit gelten; Fehler stehen beim Abo.
+Mediathek → Profil → **Abos**: Link zu einem YouTube-Kanal oder einer Playlist einfügen (oder ein TikTok-Profil – alles, was yt-dlp als Playlist kennt), Video oder Audio wählen und wie oft geprüft wird. Kinbox schaut im Hintergrund nach neuen Videos und lädt sie in deine Mediathek (Unterordner = Name des Abos). „Nur Videos ab jetzt“ überspringt alles, was schon da ist. Kontingent und Nachtzeit gelten; Fehler stehen beim Abo.
 
 ## Server-Einstellungen (`server/settings.json`)
 
@@ -267,13 +269,13 @@ Wird beim ersten Start angelegt. Nach Änderungen den Server neu starten.
 | `site_args` | Zusätzliche Argumente nur für bestimmte Seiten (enthält schon einen TikTok-Fix) |
 | `night` | Nachtfenster, z. B. `{"start": "01:00", "end": "07:00"}` |
 | `cookies_all_profiles` | `true` (Standard): Cookies gelten für die Downloads aller Profile; `false`: nur für den Admin. YouTube-Verlauf, „Später ansehen“ und „Mag ich“ sind für andere Profile immer gesperrt |
-| `rate_limit_mb` | Tempolimit für alle Downloads in MB/s (`0` = volle Leitung). Einstellbar in der Mediathek unter ⚙ → Server. Ein niedrigeres Limit aus dem Popup gilt weiter, ein höheres wird gedeckelt |
+| `rate_limit_mb` | Tempolimit für alle Downloads in MB/s (`0` = volle Leitung). Einstellbar in der Mediathek unter Profil → Server-Einstellungen. Ein niedrigeres Limit aus dem Popup gilt weiter, ein höheres wird gedeckelt |
 | `min_free_gb` | Sind auf der Download-Platte weniger GB frei, nimmt Kinbox keine neuen Downloads an (Standard `1`, `0` = aus). Der Reiter „Server“ zeigt den freien Platz |
 | `auto_retry` | Wie oft ein fehlgeschlagener Download von selbst wiederholt wird (Standard `2`, `0` = aus, höchstens 5) |
 | `auto_update_ytdlp` | `true` (Standard): yt-dlp von selbst aktualisieren, wenn ein Fehler nach „Seite hat sich geändert“ aussieht |
 | `allowed_hosts` | Zusätzliche Adressnamen, unter denen die Mediathek geöffnet werden darf (z. B. DynDNS). IP-Adressen, `localhost`, `*.local`, `*.ts.net` und Namen ohne Punkt gehen immer; andere Namen werden automatisch gelernt, sobald sie einmal mit gültigem Token benutzt wurden |
 
-**Cookies (für Instagram und den YouTube-Bot-Check):** Im Browser einloggen, mit einer Erweiterung wie „Get cookies.txt LOCALLY" eine `cookies.txt` exportieren und in der Mediathek unter ⚙ → Server → **cookies.txt hochladen** auswählen – fertig. Mehrere Seiten (z. B. Instagram und YouTube) nacheinander hochladen geht, sie werden zusammengeführt. Alternativ die Datei selbst auf den Server legen und den Pfad in `cookies_file` eintragen. Kinbox nutzt sie dann automatisch für alle Downloads (auch vom Handy). Statt der Datei darf auch ihr Ordner angegeben werden.
+**Cookies (für Instagram und den YouTube-Bot-Check):** Im Browser einloggen, mit einer Erweiterung wie „Get cookies.txt LOCALLY" eine `cookies.txt` exportieren und in der Mediathek unter Profil → Server-Einstellungen → **cookies.txt hochladen** auswählen – fertig. Mehrere Seiten (z. B. Instagram und YouTube) nacheinander hochladen geht, sie werden zusammengeführt. Alternativ die Datei selbst auf den Server legen und den Pfad in `cookies_file` eintragen. Kinbox nutzt sie dann automatisch für alle Downloads (auch vom Handy). Statt der Datei darf auch ihr Ordner angegeben werden.
 
 ## Wenn etwas nicht geht
 

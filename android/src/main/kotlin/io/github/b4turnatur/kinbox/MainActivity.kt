@@ -81,7 +81,7 @@ class MainActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         Box.init(this)
-        web = WebView(this)
+        web = WebView(this).apply { setBackgroundColor(Box.look.page) }   // kein weißes Aufblitzen vor der ersten Seite
         nav = NavBar(this) { go(it) }
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -145,6 +145,8 @@ class MainActivity : Activity() {
 
     private fun open(i: Intent) {
         if (i.action == ACTION_PASTE) { pastePending = true; return load("popup.html?window=1") }
+        // Startanimation nur beim normalen Öffnen – wer einen Link teilt, will laden
+        if (i.action == Intent.ACTION_MAIN && Box.store().optBoolean("intro", true)) return load("popup.html?window=1$INTRO")
         open(when (i.action) {
             Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT)
             Intent.ACTION_VIEW -> i.dataString
@@ -184,7 +186,6 @@ class MainActivity : Activity() {
     private fun go(tab: Tab) {
         val here = when (tab) {
             Tab.DOWNLOAD, Tab.QUEUE -> page == POPUP
-            Tab.SETTINGS -> page == OPTIONS
             Tab.LIBRARY, Tab.PROFILE -> page == LIBRARY
         }
         wantProfile = tab == Tab.PROFILE && !here
@@ -194,9 +195,8 @@ class MainActivity : Activity() {
                 if (here) js("document.querySelector('.tab[data-view=$view]').click()")
                 else load("popup.html?$popupQuery" + if (tab == Tab.QUEUE) "&view=queue" else "")
             }
-            Tab.SETTINGS -> if (here) js("scrollTo({ top: 0, behavior: 'smooth' })") else load("options.html")
             Tab.LIBRARY -> if (here) js("window.kbNav?.home()") else show(Box.library())
-            Tab.PROFILE -> if (here) js("window.kbNav?.profile()") else show(Box.library())
+            Tab.PROFILE -> if (here) js("window.kbNav?.profile()") else show(Box.library() + "#profil")
         }
         nav.tab = tab
     }
@@ -206,11 +206,11 @@ class MainActivity : Activity() {
     private fun started(url: String) {
         val u = Uri.parse(url)
         page = u.path ?: ""
-        covered = false
-        if (page == POPUP) popupQuery = (u.encodedQuery ?: "window=1").removeSuffix("&view=queue")
+        covered = url.endsWith(INTRO)
+        if (page == POPUP) popupQuery = (u.encodedQuery ?: "window=1").removeSuffix("&view=queue").removeSuffix(INTRO)
         nav.tab = when (page) {
-            OPTIONS -> Tab.SETTINGS
-            LIBRARY -> if (wantProfile) Tab.PROFILE else Tab.LIBRARY
+            OPTIONS -> Tab.PROFILE
+            LIBRARY -> if (wantProfile || u.fragment == "profil") Tab.PROFILE else Tab.LIBRARY
             else -> if (url.endsWith("&view=queue")) Tab.QUEUE else Tab.DOWNLOAD
         }
         layout()
@@ -225,6 +225,7 @@ class MainActivity : Activity() {
 
     private fun report(s: JSONObject) {
         Look.parse(s.optString("look"))?.let { Box.look = it; look(it) }
+        s.optJSONObject("profile")?.let { if (page == LIBRARY && Box.adopt(it)) { nav.who = null; who() } }
         val was = nav.tab
         Tab.entries.find { it.name == s.optString("tab") }?.let { nav.tab = it }
         if (!s.isNull("queue")) nav.queue = s.optInt("queue")
@@ -335,7 +336,7 @@ class MainActivity : Activity() {
             return try {
                 var data = assets.open(name).use { it.readBytes() }
                 if (mime == "text/html") data = String(data).replaceFirst("<head>",
-                    "<head><script>window.KB_KEY=\"$key\"</script><script src=\"/kbapp/app.js\"></script>").toByteArray()
+                    "<head><script>window.KB_KEY=\"$key\"</script><script src=\"/kbapp/lib/intro.js\"></script><script src=\"/kbapp/app.js\"></script>").toByteArray()
                 WebResourceResponse(mime, "utf-8", ByteArrayInputStream(data))
             } catch (_: Exception) {
                 WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null)
@@ -365,7 +366,15 @@ class MainActivity : Activity() {
         override fun onPageStarted(v: WebView, url: String, icon: Bitmap?) = started(url)
 
         override fun onPageFinished(v: WebView, url: String) {
-            if (url == failed) { failed = null; wantProfile = false; who(); v.post { if (v.canGoBack()) v.goBack() }; return }
+            if (failed != null && url.substringBefore('#') == failed?.substringBefore('#')) {
+                failed = null
+                // Server weg und „Profil“ gewollt: wenigstens an die Einstellungen (Adresse, Token) muss man kommen
+                val profile = wantProfile || Uri.parse(url).fragment == "profil"
+                wantProfile = false
+                who()
+                v.post { if (profile) load("options.html") else if (v.canGoBack()) v.goBack() }
+                return
+            }
             if (own(Uri.parse(url))) inject()   // nav.js bekommt den Schlüssel – nur auf eigenen Seiten
         }
     }
@@ -424,6 +433,7 @@ class MainActivity : Activity() {
         const val OPTIONS = "/kbapp/options.html"
         const val SETUP = "/kbapp/setup.html"
         const val LIBRARY = "/library"
+        const val INTRO = "&intro=1"
         val MIME = mapOf("html" to "text/html", "js" to "text/javascript", "css" to "text/css", "svg" to "image/svg+xml",
             "png" to "image/png", "json" to "application/json")
         fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
@@ -472,6 +482,17 @@ object Box {
         if (url("serverUrl2").isEmpty()) throw e
         away = !away
         f()
+    }
+
+    /** Mediathek meldet das angemeldete Profil: Token („Profil wechseln“, neuer Token) und Aussehen gelten dann für die
+     *  ganze App. true = anderer Token */
+    fun adopt(p: JSONObject): Boolean {
+        val s = store()
+        val token = p.optString("token").ifEmpty { return false }
+        val other = token != s.optString("token")
+        if (other || p.optString("style") != s.optString("style") || p.optString("accent") != s.optString("accent"))
+            saveStore(s.put("token", token).put("style", p.optString("style")).put("accent", p.optString("accent")).toString())
+        return other
     }
 
     fun library() = "${server()}/library?token=${enc(token())}"

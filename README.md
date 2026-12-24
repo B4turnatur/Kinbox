@@ -134,7 +134,7 @@ yt-dlp supports 1,000+ sites, and the popup and right-click menu work on all of 
 
 To update yt-dlp, click "Update yt-dlp" in the extension settings.
 
-To update **Kinbox itself**: open the library as admin → ⚙ → **Server** → "Update now". Kinbox downloads the latest release and restarts on its own (works for `Kinbox.exe` and for the Python install; wait until running downloads have finished). The browser extension is updated separately.
+To update **Kinbox itself**: open the library as admin → Profile → **Server settings** → "Update now". Kinbox downloads the latest release and restarts on its own (works for `Kinbox.exe` and for the Python install; wait until running downloads have finished). The browser extension is updated separately.
 
 ### Windows with Python (install.bat)
 
@@ -199,7 +199,9 @@ Shortcuts: **Alt+Shift+D** popup · **Alt+Shift+Q** download the current page ·
 
 Only works on the home Wi-Fi. You can switch straight back to YouTube & Co.: while a download is running, Kinbox keeps a quiet notification ("Waiting for your download …") and saves the file to the phone as soon as it is ready. The app saves the file itself (with a progress bar in the notification); if Wi-Fi drops for a moment, it resumes where it stopped, and if saving really fails, the notification says why. Long-press the app icon → **From clipboard** to open a copied link in Kinbox.
 
-**Bar at the bottom:** Download · Queue (with the number of active jobs) · Library · Settings · Profile. The dot on your picture shows whether your Kinbox server is reachable (green) or not (red). The bar hides while you type, in the player and in Clips.
+**Bar at the bottom:** Download · Queue (with the number of active jobs) · Library · Profile. Everything you can set lives under **Profile**: edit profile, design, clean-up, subscriptions, family, server settings and "App & connection" (server address, token, notifications, presets, start animation, app update). The dot on your picture shows whether your Kinbox server is reachable (green) or not (red). The bar hides while you type, in the player and in Clips.
+
+**Design** (style and colour) belongs to your profile and applies to the app, the library and the browser extension. **Start animation:** tap to skip it; turn it off under Profile → App & connection – in the app and in the browser, each for this device.
 
 **Updates (since 3.26.0):** once your Kinbox server has been updated, the app offers the matching new version when you open it – tap **Update** and confirm in Android (the first time, switch on "Allow from this source"). To check yourself: app settings → at the very bottom → **Check for update**. If you have an older app, install 3.26.0 manually once as described above.
 
@@ -207,18 +209,18 @@ Only works on the home Wi-Fi. You can switch straight back to YouTube & Co.: whi
 
 <p align="center"><img src="docs/images/profiles-en.png" width="720" alt="Who's watching? profile picker"></p>
 
-**Add a person (admin):** library → your profile (top right) → **Family** → name, picture, optional PIN and quota → **＋ Add** → **✉ Invite**. The invitation contains a link that signs the person in directly, plus the address and token for the extension.
+**Add a person (admin):** library → Profile → **Family** → name, picture, optional PIN and quota → **＋ Add** → **✉ Invite**. The invitation contains a link that signs the person in directly, plus the address and token for the extension.
 
 **Your own profile picture:** library → your profile (top right) → **Upload your own picture**. Kinbox crops and shrinks it automatically; drag, zoom or rotate it if you want a different part, then **Apply** → **Save**. JPG, PNG, WebP and everything else the browser can show. Admins can also set pictures for others under **Family → Image**.
 
 - *Mine* = your own files · *Family* = files others shared · *All* = admins only
 - Each person gets their own subfolder (`Downloads/Kinbox/<name>`); the admin keeps the main folder
-- **New key** invalidates a person's old links and extension access (e.g. a lost phone)
+- **New token** invalidates a person's old links and access (app, extension), e.g. after losing a phone. Kinbox asks first and then shows the new token to enter on the other devices
 - **Privacy:** admins can see everyone's files under *All*. Let your family know.
 
 ## 🔔 Subscriptions
 
-Library → ⚙ → **Subscriptions**: paste a link to a YouTube channel or playlist (or a TikTok profile – anything yt-dlp sees as a playlist), pick video or audio and how often to check. Kinbox looks for new videos in the background and downloads them into your library (subfolder = subscription name). "Only videos from now on" skips everything that is already there. Storage quotas and the night window apply; errors show up next to the subscription.
+Library → Profile → **Subscriptions**: paste a link to a YouTube channel or playlist (or a TikTok profile – anything yt-dlp sees as a playlist), pick video or audio and how often to check. Kinbox looks for new videos in the background and downloads them into your library (subfolder = subscription name). "Only videos from now on" skips everything that is already there. Storage quotas and the night window apply; errors show up next to the subscription.
 
 ## Server settings (`server/settings.json`)
 
@@ -236,13 +238,13 @@ This file is created on first start. Restart the server after editing it.
 | `site_args` | extra arguments for specific sites (includes a TikTok fix) |
 | `night` | night window, e.g. `{"start": "01:00", "end": "07:00"}` |
 | `cookies_all_profiles` | `true` (default): the cookies are used for every profile's downloads; `false`: admin only. YouTube history, Watch later and Liked are always blocked for other profiles |
-| `rate_limit_mb` | speed limit for every download in MB/s (`0` = full speed). Set it in the library under ⚙ → Server. A lower limit chosen in the popup still applies, a higher one is capped |
+| `rate_limit_mb` | speed limit for every download in MB/s (`0` = full speed). Set it in the library under Profile → Server settings. A lower limit chosen in the popup still applies, a higher one is capped |
 | `min_free_gb` | if less than this many GB are free on the download drive, Kinbox accepts no new downloads (default `1`, `0` = off). The Server tab shows the free space |
 | `auto_retry` | how often a failed download is repeated automatically (default `2`, `0` = off, max. 5) |
 | `auto_update_ytdlp` | `true` (default): update yt-dlp automatically when an error looks like the site has changed |
 | `allowed_hosts` | extra host names the library may be opened under (e.g. a DynDNS name). IP addresses, `localhost`, `*.local`, `*.ts.net` and names without a dot always work; other names are learned automatically once used with a valid token |
 
-**Cookies:** log in in your browser, export a `cookies.txt` with an extension like "Get cookies.txt LOCALLY" and pick it in the library under ⚙ → Server → **Upload cookies.txt** – that's it. You can upload several sites (e.g. Instagram and YouTube) one after another; they get merged. Alternatively put the file on the server yourself and set `cookies_file`. Kinbox then uses them automatically for every download (phone shortcuts included). You may also point it at the folder containing `cookies.txt`.
+**Cookies:** log in in your browser, export a `cookies.txt` with an extension like "Get cookies.txt LOCALLY" and pick it in the library under Profile → Server settings → **Upload cookies.txt** – that's it. You can upload several sites (e.g. Instagram and YouTube) one after another; they get merged. Alternatively put the file on the server yourself and set `cookies_file`. Kinbox then uses them automatically for every download (phone shortcuts included). You may also point it at the folder containing `cookies.txt`.
 
 ## Troubleshooting
 

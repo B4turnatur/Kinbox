@@ -18,7 +18,7 @@
   .btn { background: var(--bg3); border: 1px solid var(--line); border-radius: min(9px, var(--round)); padding: 8px 14px; font-weight: 600; }
   .btn:hover { border-color: var(--accent); }
   .btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .result { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg3); display: none; white-space: pre-wrap; }
+  .result { margin-top: 12px; padding: 10px 12px; border-radius: min(10px, var(--round)); background: var(--bg3); display: none; white-space: pre-wrap; }
   .result.ok { display: block; border-left: 4px solid var(--ok); }
   .result.bad { display: block; border-left: 4px solid var(--err); }
   .check { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
@@ -47,7 +47,7 @@
 <h1><span class="logo"><svg class="i"><use href="icons.svg#logo"/></svg></span> <span class="appname">Kinbox</span></h1>
 
 <section class="panel">
-  <h2>1. Mit deinem Server verbinden</h2>
+  <h2>Mit deinem Server verbinden</h2>
   <p>Die Adresse und den Token zeigt <code>start.bat</code> beim Start auf dem Server an (Token steht auch in <code>settings.json</code>).</p>
   <div class="row">
     <label class="field">Server-Adresse <input id="serverUrl" placeholder="http://192.168.178.20:8765" spellcheck="false"></label>
@@ -63,8 +63,8 @@
 </section>
 
 <section class="panel" id="serverPanel" hidden>
-  <h2>2. Server <small class="muted" style="font-weight:500">(nur Admin)</small></h2>
-  <p>Profile für die Familie verwaltest du in der <a href="#" id="famLink">Mediathek → ⚙ → Familie</a>.</p>
+  <h2>Server <small class="muted" style="font-weight:500">(nur Admin)</small></h2>
+  <p>Profile für die Familie verwaltest du in der <a href="#" id="famLink">Mediathek → Profil → Familie</a>.</p>
   <div class="row">
     <label class="field">Download-Ordner auf dem Server <input id="downloadDir" spellcheck="false"></label>
     <label class="field" style="max-width:160px">Gleichzeitige Downloads
@@ -103,7 +103,7 @@
 </section>
 
 <section class="panel">
-  <h2>3. Verhalten</h2>
+  <h2>Verhalten</h2>
   <label class="switch"><input type="checkbox" id="showYoutubeButton"><span></span>„Kinbox"-Button unter YouTube-Videos anzeigen</label>
   <label class="switch"><input type="checkbox" id="showSocialButtons"><span></span>„Kinbox"-Button über Videos auf TikTok, Instagram, X und Reddit</label>
   <div class="grid2" id="socialBox" style="margin:2px 0 8px 46px">
@@ -124,8 +124,9 @@
     <a href="#" id="shortcuts">Ändern</a></p>
 </section>
 
-<section class="panel">
-  <h2>4. Aussehen</h2>
+<section class="panel" id="lookPanel">
+  <h2>Aussehen</h2>
+  <p>Gilt für dein Profil – auch in der Mediathek und in der App.</p>
   <label class="lbl">Stil</label>
   <div class="looks" id="looks">
     <button class="look" data-style="classic"><i></i><i></i><i class="b"></i><b>Klassisch</b></button>
@@ -138,7 +139,7 @@
 </section>
 
 <section class="panel">
-  <h2>5. Presets</h2>
+  <h2>Presets</h2>
   <p>Eigene Presets legst du im Popup über „★ Als Preset" an. Dort kannst du sie auch als Standard festlegen.</p>
   <div class="plist" id="presetList"></div>
   <div class="row" style="margin-top:14px">

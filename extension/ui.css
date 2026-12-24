@@ -10,7 +10,7 @@ a { color: var(--accent2); }
 button { font: inherit; color: inherit; cursor: pointer; }
 input, select {
   font: inherit; color: var(--text); background: var(--bg3); border: 1px solid var(--line);
-  border-radius: 8px; padding: 7px 9px; width: 100%; outline: none; transition: border-color .15s;
+  border-radius: min(8px, var(--round)); padding: 7px 9px; width: 100%; outline: none; transition: border-color .15s;
 }
 input:focus, select:focus { border-color: var(--accent); }
 input.invalid { border-color: var(--err); }
@@ -224,3 +224,5 @@ input.invalid { border-color: var(--err); }
 [data-style=mono] .seg button.active { box-shadow: inset 0 0 0 1px var(--accent); }
 [data-style=mono] .switch span::after { background: var(--bg); }
 [data-style=mono] .switch input:not(:checked) + span::after { background: var(--muted); }
+#clearDone { flex: none; white-space: nowrap; }
+#serverInfo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

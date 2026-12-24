@@ -7,7 +7,7 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.27.1** (Erweiterung 3.11.10) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku.
+- Version **3.27.1** (Erweiterung 3.11.10) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus Profil-Seite, Startanimation und gemeinsames Design (3.28.0, Erweiterung 3.12.0, noch nicht veröffentlicht).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -15,7 +15,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Nächste Schritte
 1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 3.27.1 selbst anbieten, sobald der Server auf 3.27.1 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo und das alte Violett.
-3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, neue Leiste unten (auch älteres Android), Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
+3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Leiste unten, Profil-Seite, PIN-Tastatur und Startanimation (auch älteres Android), Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
 4. **Mit echten Seiten prüfen:** liefert yt-dlp bei YouTube/TikTok Hashtags (`tags`/`desc`)? Online-Untertitel bei YouTube? Knöpfe der Erweiterung auf echtem YouTube/TikTok/Instagram?
 5. Ideen, noch nicht begonnen: Benachrichtigungen (ntfy/Telegram, braucht erst ein Konzept, s. u.), Kinderprofil, stilles Teilen in der Android-App, `.bat`-Texte und Server-Konsole zweisprachig, Jellyfin-Anbindung, Pflicht-PIN fürs Admin-Profil.
 
@@ -60,6 +60,9 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - `.bat` haben CRLF: nur per Python/Editor ändern, nicht per msys-`sed -i`.
 - `APP_VERSION` muss dem Tag entsprechen – sonst bietet das Selbstupdate endlos dieselbe Version an.
 - App-Update: Server bietet immer die APK **seiner eigenen** Version an (`/api/android`), nicht die neueste – so passen App und Server zusammen. App prüft Paketname + Version, Android die Signatur. Installieren über PackageInstaller-Session; `CLEAR_TASK` nötig, sonst kommt nach einem Abbruch nur die alte Einstellungsseite nach vorn. Beim Teilen aus anderen Apps wird nicht gefragt.
+- Design gehört zum Profil (`user.look` auf dem Server): Popup/Einstellungen übernehmen es per `syncLook()` aus `/api/ping`, die App zusätzlich sofort über `window.kbProfile` → `nav.js` → `Box.adopt()`. Darüber läuft auch „Profil wechseln“/neuer Token für die ganze App.
+- Alle Einstellungen liegen unter Profil (`#setDlg`, Übersicht + Unterseiten, Zurück über `history.state.set`); in der App führt „App & Verbindung“ zu `options.html`. Server weg → „Profil“ öffnet direkt `options.html`.
+- Startanimation `intro.js` (identisch in `extension/lib/` und `server/static/`), pro Gerät abschaltbar, in der App nur beim normalen Öffnen (`&intro=1`).
 - Standardfarbe = Blau aus dem Logo (`#3d6af2`), bei Blau dreht der Verlauf Richtung Türkis (`--shift` −28, sonst +28). Altes Standard-Violett in Profilen wird beim Serverstart zu Blau (`users_load`), weil die Mediathek es bei jedem Speichern mitschrieb; wählbares Violett der Mediathek ist deshalb `#7d5cff`.
 - App-Name = `class="appname"` in Unbounded 600, in allen Stilen gleich; Schrift als Data-URI in `theme.css`, nur die Buchstaben „Kinbox“ (1 KB, offline). Bei anderem Namen neu erzeugen (fonttools `instancer` wght=600 → `subset --text=…`).
 - App-Leiste unten (`NavBar.kt`) ist nativ, nicht Teil der Seiten – bleibt beim Seitenwechsel stehen und ist auch unter Dialogen der Mediathek sichtbar, funktioniert auch mit älteren Servern. `assets/nav.js` läuft in jeder eigenen Seite und meldet Bereich, Vollbild, Auftragszahl und Farben. Erweiterungs-Popup am PC bewusst unverändert (Kopfzeile nur per CSS in `app.js` umgebaut).
@@ -85,6 +88,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 3.28.0 (unveröffentlicht) Profil-Seite nach Skizze, Leiste mit vier Punkten, ein Design für alle Seiten, „Neuer Token“ mit Rückfrage, Emoji-Knopf, PIN über Handy-Tastatur, Startanimation, Hinweise auch über offenen Fenstern sichtbar, „NaNp“ behoben – library.html, intro.js, common.js, options/popup, app.js, nav.js, MainActivity.kt, NavBar.kt
 - 2026-12-24 – 3.27.1 Standardfarbe Blau statt Violett, auch Verläufe, Knöpfe auf YouTube & Co., Einrichtungsfenster – theme.css, theme.js, library.html, server.py, content/*, NavBar.kt
 - 2026-12-24 – 3.27.1 App-Name überall in Unbounded, Mediathek-Kopf und Profil-Auswahl zeigen jetzt „Kinbox“ – theme.css, popup/options/setup/library.html, i18n.js
 - 2026-12-24 – 3.27.0 Android-App: Logo mittig, Leiste unten mit Download/Warteschlange/Mediathek/Einstellungen/Profil – NavBar.kt, nav.js, MainActivity.kt, app.js, popup.js (`view=queue`)

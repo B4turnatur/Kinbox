@@ -21,7 +21,6 @@ enum class Tab(val label: Int, val icon: Int) {
     DOWNLOAD(R.string.nav_download, R.drawable.nav_download),
     QUEUE(R.string.nav_queue, R.drawable.nav_queue),
     LIBRARY(R.string.nav_library, R.drawable.nav_library),
-    SETTINGS(R.string.nav_settings, R.drawable.nav_settings),
     PROFILE(R.string.nav_profile, R.drawable.nav_profile),
 }
 
@@ -40,7 +39,7 @@ class Look(val page: Int, val bar: Int, val line: Int, val accent: Int, val on: 
     }
 }
 
-// Leiste unten: Download · Warteschlange · Mediathek · Einstellungen · Profil. Gehört zur App und nicht zur Seite,
+// Leiste unten: Download · Warteschlange · Mediathek · Profil (dort liegen auch alle Einstellungen). Gehört zur App und nicht zur Seite,
 // damit sie beim Seitenwechsel stehen bleibt und auch unter offenen Fenstern der Mediathek (Profil) sichtbar ist.
 class NavBar(c: Context, private val onTap: (Tab) -> Unit) : LinearLayout(c) {
     private val dp = resources.displayMetrics.density

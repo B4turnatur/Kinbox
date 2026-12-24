@@ -96,6 +96,15 @@ export async function saveSettings(patch) {
   await chrome.storage.sync.set(token !== undefined ? { ...rest, token } : rest);
 }
 
+// Aussehen (Stil + Farbe) gehört zum Profil auf dem Server und gilt überall. `user` kommt aus /api/ping.
+export async function syncLook(user) {
+  if (!user || user.look === undefined) return null;      // älterer Server
+  const look = { style: user.look?.style || DEFAULT_SETTINGS.style, accent: user.look?.accent || DEFAULT_SETTINGS.accent };
+  const s = await getSettings();
+  if (s.style !== look.style || s.accent !== look.accent) { await saveSettings(look); globalThis.kbLook?.(look); }
+  return look;
+}
+
 export async function allPresets() {
   const s = await getSettings();
   return [

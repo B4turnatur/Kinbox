@@ -724,9 +724,10 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
 #side, #topNav { isolation: isolate; }
 .gliding :is(#scopes button.active, .colls .chip.active) { background: none !important; box-shadow: none !important; border-color: transparent !important; }
 :is([data-layout=side], [data-layout=kino]) :is(#scopes button, #side .chip) { transition: color .25s; }
+[data-layout=kino] #scopes button { transition-duration: .6s; }
 .kb-turn { & .bar { view-transition-name: kb-bar; } & #playerDlg.mini { view-transition-name: kb-mini; } }
 .kb-turn::view-transition { pointer-events: none; }        /* schnell weiterklicken bleibt möglich */
-.kb-turn::view-transition-old(root), .kb-turn::view-transition-new(root) { animation: kbturnout .52s cubic-bezier(.4, .1, .15, 1) both; mix-blend-mode: normal; }
+.kb-turn::view-transition-old(root), .kb-turn::view-transition-new(root) { animation: kbturnout .95s cubic-bezier(.45, .05, .25, 1) both; mix-blend-mode: normal; }
 .kb-turn::view-transition-new(root) { animation-name: kbturnin; }
 .kb-turn::view-transition-group(kb-bar), .kb-turn::view-transition-group(kb-mini), .kb-turn::view-transition-new(kb-bar), .kb-turn::view-transition-new(kb-mini) { animation: none; }
 .kb-turn::view-transition-old(kb-bar), .kb-turn::view-transition-old(kb-mini) { display: none; }
@@ -1471,6 +1472,7 @@ let shown = null;                                         // Bereich, der gerade
 
 // ---- Reiter wechseln: Markierung gleitet (Seitenleiste und Kino), im Kino schiebt sich dazu die ganze Seite
 const navPlace = (s) => ({ home: 0, mine: 1, all: 1.5, family: 2, favs: 3 })[s] ?? 4 + colls.findIndex((c) => "coll:" + c.id === s);
+const TURN = { duration: 950, easing: "cubic-bezier(.45, .05, .25, 1)" };   // Kino: ruhiges Schieben; dieselben Werte stehen im CSS bei kbturnout
 let navKey = "", navGhost = null, turning = null;
 function markNav() {
   const lay = document.documentElement.dataset.layout, box = lay === "side" ? $("#side") : lay === "kino" ? $("#topNav") : null;
@@ -1490,7 +1492,7 @@ function markNav() {
   const at = (b) => ({ left: b.left - o.left + box.scrollLeft + "px", top: b.top - o.top + box.scrollTop + "px", width: b.width + "px", height: b.height + "px" });
   g.className = "navglide"; g.setAttribute("aria-hidden", "true"); box.append(g); box.classList.add("gliding");
   const end = () => { g.remove(); if (navGhost === g) { navGhost = null; box.classList.remove("gliding"); } };
-  g.animate([at(from), at(to)], { duration: 420, easing: "cubic-bezier(.3, .9, .25, 1)", fill: "both" }).finished.then(end, end);
+  g.animate([at(from), at(to)], { ...(lay === "kino" ? TURN : { duration: 420, easing: "cubic-bezier(.3, .9, .25, 1)" }), fill: "both" }).finished.then(end, end);
 }
 /** Alte Seite schiebt sich hinaus, neue herein: dir 1 = nach links (Reiter weiter rechts), -1 = nach rechts. Der Kopf bleibt stehen. */
 function pageTurn(dir, show) {
@@ -1498,7 +1500,7 @@ function pageTurn(dir, show) {
   const go = () => { show(); scrollTo({ top: 0, behavior: "instant" }); root.classList.remove("scrolled"); };
   if (calm.matches) return go();
   if (!document.startViewTransition) {                    // ältere Browser: nur die neue Seite schiebt sich herein
-    go(); return void $("body > main").animate([{ transform: `translateX(${dir * 100}vw)` }, { transform: "none" }], { duration: 480, easing: "cubic-bezier(.4, .1, .15, 1)" });
+    go(); return void $("body > main").animate([{ transform: `translateX(${dir * 100}vw)` }, { transform: "none" }], TURN);
   }
   root.style.setProperty("--turn", dir); root.classList.add("kb-turn");
   const tr = turning = document.startViewTransition(go);

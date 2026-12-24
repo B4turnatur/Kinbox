@@ -25,7 +25,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Entscheidungen & Gründe
 **Allgemein**
 - Aufbau der Webseite (`user.look.layout`: `side`/`kino`/`legacy`, leer = `side`): jedes Bedienteil gibt es nur einmal, `kbPlace()` setzt es um, Aussehen im CSS unter `[data-layout]`. Unter 901 px und in der App immer `legacy`. Neue Teile im Kopf in `PLACES` für alle drei eintragen.
-- Reiterwechsel: `markNav()` lässt eine Markierung (`.navglide`) gleiten; im Kino schiebt `pageTurn()` die ganze Seite per View Transition, Richtung aus `navPlace()`. Kopf (`.bar`) und Mini-Player stehen still. `view-transition-name` nur während des Wechsels (`.kb-turn`), sonst verliert das Menü seine Unschärfe. Legacy bleibt ohne.
+- Reiterwechsel: `markNav()` lässt eine Markierung (`.navglide`) gleiten; im Kino schiebt `pageTurn()` die ganze Seite per View Transition, Richtung aus `navPlace()`, Tempo in `TURN` und im CSS (0,95 s; 0,52 s war dem Nutzer zu hektisch). Kopf (`.bar`) und Mini-Player stehen still. `view-transition-name` nur während des Wechsels (`.kb-turn`), sonst verliert das Menü seine Unschärfe. Legacy bleibt ohne.
 - Drei Entwürfe gezeigt; „Kacheln“ (Mosaik) nicht genommen.
 - WebView vergrößert bei geänderter Android-Schriftgröße kleine und große Schrift verschieden stark: Größen nachmessen (`getBoundingClientRect`), nie `getComputedStyle().fontSize` weiterrechnen.
 - Startton wird im Browser erzeugt (Web Audio) statt als Datei mitgeliefert – klein, keine fremden Rechte. Auf der Webseite bleibt er meist still, weil Browser Ton ohne Antippen sperren.

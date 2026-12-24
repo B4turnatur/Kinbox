@@ -47,9 +47,11 @@
       "js": [
         "lib/i18n.js",
         "content/icons.js",
+        "content/ui.js",
         "content/youtube.js"
       ],
       "css": [
+        "content/kb.css",
         "content/youtube.css"
       ],
       "run_at": "document_idle"
@@ -67,9 +69,11 @@
       "js": [
         "lib/i18n.js",
         "content/icons.js",
+        "content/ui.js",
         "content/social.js"
       ],
       "css": [
+        "content/kb.css",
         "content/social.css"
       ],
       "run_at": "document_idle"

@@ -99,11 +99,18 @@ async function quickQueue(url, preset, meta = {}, tabId, extra = {}) {
   const opts = Object.assign(presetOptions(s.defaults, preset), extra);
   opts.url = url;
   if (meta.title) opts.title = cleanTitle(meta.title);
+  const coll = await getColl();
+  if (coll) opts.collection = coll.id;
   const yt = youtubeId(url);
   if (yt) opts.thumbnail = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
   try {
-    const job = await queueJob(opts);
-    toast(tabId, `✓ ${t("Zur Warteschlange hinzugefügt")}: ${job.title}`);
+    const job = await queueJob(opts).catch(async (e) => {
+      if (!coll || e.message !== "Diese Sammlung gibt es nicht mehr") throw e;
+      await setColl(null); delete opts.collection;         // inzwischen gelöscht: ohne Sammlung laden statt gar nicht
+      return queueJob(opts);
+    });
+    const into = opts.collection && (coll.id === "favs" ? t("Favoriten") : coll.name);
+    toast(tabId, `✓ ${t("Zur Warteschlange hinzugefügt")}: ${job.title}${into ? ` · in „${into}“` : ""}`);
     return job;
   } catch (e) {
     toast(tabId, `✗ ${t(e.message)}`, true);
@@ -112,20 +119,25 @@ async function quickQueue(url, preset, meta = {}, tabId, extra = {}) {
   }
 }
 
+// Gewählte Sammlung: gilt für Fenster, Knöpfe, Rechtsklick und Tasten, bis der Browser geschlossen wird (auch lib/shell.js)
+const getColl = async () => { try { return (await chrome.storage.session.get("coll")).coll || null; } catch { return null; } };
+const setColl = (coll) => chrome.storage.session.set({ coll });
+
 async function toast(tabId, text, error = false) {
   if (!tabId) return;
   try {
+    const { accent } = await getSettings();
     await chrome.scripting.executeScript({
       target: { tabId },
-      args: [text, error],
-      func: (text, error) => {
+      args: [text, error, accent],
+      func: (text, error, accent) => {
         const el = document.createElement("div");
         el.textContent = text;
         Object.assign(el.style, {
           position: "fixed", bottom: "24px", left: "50%", transform: "translateX(-50%) translateY(20px)",
-          background: error ? "#b3261e" : "#1f1f23", color: "#fff", padding: "12px 18px", borderRadius: "12px",
-          font: "500 14px system-ui, sans-serif", zIndex: 2147483647, boxShadow: "0 8px 30px rgba(0,0,0,.35)",
-          opacity: "0", transition: "all .25s ease", maxWidth: "80vw", borderLeft: `4px solid ${error ? "#ffb4ab" : "#3d6af2"}`,
+          background: error ? "#b3261e" : "#1b1b21", color: "#fff", padding: "13px 22px", borderRadius: "24px",
+          font: "600 14px system-ui, sans-serif", zIndex: 2147483647, boxShadow: "0 8px 30px rgba(0,0,0,.35)",
+          opacity: "0", transition: "all .25s ease", maxWidth: "80vw", border: `1px solid ${error ? "#ffb4ab" : accent}`,
         });
         document.documentElement.appendChild(el);
         requestAnimationFrame(() => { el.style.opacity = "1"; el.style.transform = "translateX(-50%)"; });
@@ -275,6 +287,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       switch (msg.type) {
         case "presets":
           return reply({ ok: true, presets: await allPresets() });
+        case "colls": {                                   // für das Menü der Knöpfe; ältere Server kennen das nicht
+          const r = await api("/api/collections", { timeout: 6000 }).catch(() => null);
+          return reply({ ok: true, colls: r && [{ id: "favs", name: "Favoriten", count: r.favs }, ...r.collections], coll: await getColl() });
+        }
+        case "setColl":
+          await setColl(msg.coll ? { id: String(msg.coll.id), name: String(msg.coll.name) } : null);
+          return reply({ ok: true });
         case "quick": {
           const preset = msg.presetId ? (await allPresets()).find((p) => p.id === msg.presetId) || null : null;
           const job = await quickQueue(msg.url, preset, { title: msg.title }, sender.tab?.id, msg.options || {});

@@ -32,7 +32,7 @@ function run(href, videos = []) {
       runtime: { id: "x", onMessage: { addListener: (f) => (listener = f) }, sendMessage: async () => null },
       storage: { sync: { get: () => {}, set: () => {} }, onChanged: { addListener() {} } },
     },
-    translateEl() {}, kbIcon: () => "", t: (s) => s, addEventListener() {}, requestAnimationFrame: () => 1,
+    translateEl() {}, kbLook() {}, kbMenu: async () => {}, kbIcon: () => "", t: (s) => s, addEventListener() {}, requestAnimationFrame: () => 1,
     setTimeout, clearTimeout, URL,
   };
   vm.runInNewContext(code, ctx);

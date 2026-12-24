@@ -15,7 +15,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-0. **Erweiterung erneuern, Schritt 3:** Kanal/Playlist aus dem Fenster abonnieren (`/api/subs`) → Knöpfe auf YouTube, TikTok & Co. im neuen Aussehen, mit Sammlung. Schritt 1 (Fenster) und 2 („In Sammlung“) sind auf `main`, Rückmeldung des Nutzers steht aus.
+0. **Neue Erweiterung im Alltag prüfen** (Nutzer wollte vor dem Release nicht testen): Knöpfe auf echtem TikTok/Instagram/X/Reddit, Abo und Sammlung mit der echten Mediathek. YouTube-Seite wurde in Chrome angesehen.
 0. **4.3.0 veröffentlichen**, nur wenn der Nutzer es ausdrücklich sagt.
 0. **Rückmeldung zur neuen Webseite** mit der echten Mediathek am PC abwarten (bisher nur Testdaten).
 1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.2.1 selbst anbieten, sobald der Server auf 4.2.1 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
@@ -31,6 +31,8 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Kino: Reiter „Sammlungen“ (`scope` = `colls`, nur im Browser; Daten kommen vom Bereich `home`) mit Kacheln (`drawTiles()`); Favoriten und einzelne Sammlungen gehören zu diesem Reiter. „Auswählen“ steht dort neben dem Seitentitel (`#pageSel`).
 - Erweiterungs-Fenster am PC: Rahmen in `lib/shell.js` + `shell.css`, alles unter `[data-layout]` (setzt `theme.js`, nicht in der App). Aufbau, Stil und Farbe kommen per `syncLook()` aus dem Profil. Die App nutzt dieselbe `popup.html` und muss pixelgleich bleiben: neue Teile nie in `ui.css`, immer hinter `[data-layout]` bzw. `!inApp`.
 - „In Sammlung“: Auswahl liegt in `storage.session` (bis Browser-Ende), nie in den gespeicherten Standards; Name steht auch auf dem Herunterladen-Knopf. Server ohne `GET /api/collections` (bis 4.2) → Zeile bleibt weg.
+- Knöpfe auf Webseiten: Farben und Menü gemeinsam in `content/ui.js` + `content/kb.css`, Lage in `youtube.css`/`social.css`. Gewählte Sammlung (`storage.session`) gilt auch für Knöpfe, Rechtsklick und Tasten; gelöschte Sammlung → Download trotzdem, ohne Sammlung (`quickQueue()`).
+- Abonnieren im Fenster: `/api/info` nennt den Kanal (`channel_link()`, nur YouTube/TikTok), Vorlage folgt der gewählten Art (`subPreset()`), immer nur neue Videos.
 - Drei Entwürfe gezeigt; „Kacheln“ (Mosaik) nicht genommen.
 - WebView vergrößert bei geänderter Android-Schriftgröße kleine und große Schrift verschieden stark: Größen nachmessen (`getBoundingClientRect`), nie `getComputedStyle().fontSize` weiterrechnen.
 - Startton wird im Browser erzeugt (Web Audio) statt als Datei mitgeliefert – klein, keine fremden Rechte. Auf der Webseite bleibt er meist still, weil Browser Ton ohne Antippen sperren.
@@ -97,7 +99,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - `CLAUDE.md` (Claude) / `AGENTS.md` (Codex) – Arbeitsregeln, inhaltlich gleich halten · `CONTRIBUTING.md` – Einrichten, Testen, Release
 - `server/server.py` – alles Serverseitige: `build_args()` (Optionen → yt-dlp), `_run_job()`, `run_photos()`, `run_edit()`, `lib_add()`/`lib_delete()`, `users_load()`/`check_pin()`, `avatar_save()`, `auth()`
 - `server/static/library.html` – Mediathek, Player, Profil-Auswahl, Einstellungen
-- `extension/popup.js`, `lib/shell.js` + `shell.css` (Rahmen am PC), `background.js`, `options.js`, `content/social.js`, `content/youtube.js`, `lib/common.js`
+- `extension/popup.js`, `lib/shell.js` + `shell.css` (Rahmen am PC), `background.js`, `options.js`, `content/social.js`, `content/youtube.js`, `content/ui.js` + `kb.css`, `lib/common.js`
 - Doppelte Dateien, müssen gleich sein (Test prüft es): `i18n.js`, `theme.css`, `icons.svg`, `logo.svg` in `extension/` und `server/static/`
 - `android/src/main/kotlin/…/MainActivity.kt` – Android-Hülle; `NavBar.kt` + `assets/nav.js` – Leiste unten; `Update.kt` – App-Update; `android/src/main/assets/app.js` – Ersatz für chrome.*
 - `docs/superpowers/` – Entwurf und Plan der automatischen Sammlungen · `branding/concepts/` – Logo-Entwürfe
@@ -113,7 +115,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
-- 2026-12-24 – 4.3.0 Erweiterungs-Fenster neu: Leiste/Kino/Legacy passend zum Profil, kleine Mediathek mit Player, Profilseite, Anmelden mit PIN statt Token, Einstellungen mit Menü – extension/lib/shell.js, shell.css, popup.*, options.*, common.js (`ACCENTS`, `syncLook()`), theme.js, i18n.js; beim Herunterladen „In Sammlung“ wählen (Option `collection`, `coll_put()`, `GET /api/collections`) – server.py, tests/test_autocoll.py
+- 2026-12-24 – 4.3.0 Erweiterungs-Fenster neu: Leiste/Kino/Legacy passend zum Profil, kleine Mediathek mit Player, Profilseite, Anmelden mit PIN statt Token, Einstellungen mit Menü – extension/lib/shell.js, shell.css, popup.*, options.*, common.js (`ACCENTS`, `syncLook()`), theme.js, i18n.js; beim Herunterladen „In Sammlung“ wählen (Option `collection`, `coll_put()`, `GET /api/collections`) – server.py, tests/test_autocoll.py; Kanal/Playlist abonnieren; Knöpfe auf Webseiten im neuen Aussehen – content/ui.js, content/kb.css, tests/test_subs.py
 - 2026-12-24 – 4.2.1 Markierung gleitet beim Reiterwechsel, im Kino schiebt sich die ganze Seite nach links/rechts, Kino-Menü genau in der Seitenmitte, Kino mit Seite „Sammlungen“ – library.html (`markNav()`, `pageTurn()`, `showLib()`, `drawTiles()`), i18n.js
 - 2026-12-24 – 4.2.0 Webseite am PC mit drei Aufbauten zur Auswahl (Seitenleiste, Kino, Legacy) unter Profil → Design; Logo in Papier/Terminal sitzt wieder im Rahmen – library.html (`kbPlace()`, `drawColls()`), server.py (`LOOK_LAYOUTS`), intro.js, i18n.js, tests/test_hardening.py
 - 2026-12-24 – 4.1.1 App merkt sich je Seite Stelle, Bereich, Filter und Aufgeklapptes (`kbMem`), nochmal Antippen scrollt nach oben, Kopf der Mediathek bleibt stehen, Zurück-Taste aus Unterseiten zur Übersicht; Startanimation ohne Sprung bei anderer Android-Schriftgröße – intro.js, popup.js, library.html, app.js, nav.js, MainActivity.kt

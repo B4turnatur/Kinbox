@@ -1,0 +1,49 @@
+/* Aussehen der Kinbox-Knöpfe und -Menüs auf fremden Seiten, passend zu theme.css. data-kb-style und Farben setzt ui.js.
+   Nur Farben und Formen – Lage und Größe stehen in youtube.css bzw. social.css. */
+#kinbox-btn, #kinbox-float, .kb-menu {
+  --kb-a: var(--kb-accent, #3d6af2);
+  --kb-grad: linear-gradient(135deg, var(--kb-a), color-mix(in oklab, var(--kb-a) 86%, #000));
+  --kb-r: 99px; --kb-r2: 24px;
+  --kb-bg: #1b1b21; --kb-row: #2a2a33; --kb-text: #ececf1; --kb-muted: #9a9aa8; --kb-line: #2e2e38;
+  --kb-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  html:is([data-kb-style=classic], :not([data-kb-style])) .kb-menu { --kb-bg: #fff; --kb-row: #eeeef4; --kb-text: #17171c; --kb-muted: #6b6b78; --kb-line: #e0e0e8; }
+}
+html[data-kb-style=clean] :is(#kinbox-btn, #kinbox-float, .kb-menu) { --kb-grad: var(--kb-a); --kb-bg: #000; --kb-row: #1f1f22; --kb-text: #f4f4f5; --kb-muted: #96969e; --kb-line: #262629; }
+html[data-kb-style=paper] :is(#kinbox-btn, #kinbox-float, .kb-menu) { --kb-grad: var(--kb-a); --kb-r: 3px; --kb-r2: 4px; --kb-bg: #fbf9f4; --kb-row: #e9e3d6; --kb-text: #211d16; --kb-muted: #6e6555; --kb-line: #d6cdbb; }
+html[data-kb-style=mono] :is(#kinbox-btn, #kinbox-float, .kb-menu) { --kb-grad: var(--kb-a); --kb-r: 0px; --kb-r2: 0px; --kb-bg: #111311; --kb-row: #222622; --kb-text: #d7dcd2; --kb-muted: #7b8378; --kb-line: #2a2e2a; --kb-font: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+html[data-kb-style=gradient] :is(#kinbox-btn, #kinbox-float, .kb-menu) { --kb-grad: linear-gradient(120deg, var(--kb-a), var(--kb-b, color-mix(in oklab, var(--kb-a) 62%, #000)));
+  --kb-bg: linear-gradient(180deg, color-mix(in oklab, var(--kb-a) 34%, #0b0a10), #100e16 85%); --kb-row: rgba(255, 255, 255, .12); --kb-text: #fff; --kb-muted: rgba(255, 255, 255, .7); --kb-line: rgba(255, 255, 255, .14); }
+
+/* Knopf: Logo, Name, Pfeil fürs Menü */
+#kinbox-btn, #kinbox-float { border-radius: var(--kb-r); background: var(--kb-grad); color: var(--kb-on, #fff); overflow: hidden; }
+#kinbox-btn > button, #kinbox-float > button {
+  all: unset; box-sizing: border-box; height: 100%; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; color: inherit; font: 650 14px/1 var(--kb-font); transition: background .15s;
+}
+#kinbox-btn > button:hover, #kinbox-float > button:hover { background: rgba(255, 255, 255, .17); }
+#kinbox-btn > button:focus-visible, #kinbox-float > button:focus-visible, .kb-menu button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+:is(#kinbox-btn, #kinbox-float) > :is(.kinbox-main, .kinbox-f-main) { padding: 0 9px 0 13px; }
+:is(.kinbox-main, .kinbox-f-main) .kb-i { width: 17px; height: 17px; }
+:is(#kinbox-btn, #kinbox-float) > :is(.kinbox-more, .kinbox-f-more) { padding: 0 11px 0 7px; }
+:is(#kinbox-btn, #kinbox-float) .busy .kb-i { animation: kb-hop .6s ease-in-out infinite; }
+@keyframes kb-hop { 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { :is(#kinbox-btn, #kinbox-float) .busy .kb-i { animation: none; opacity: .5; } }
+.kb-i { width: 18px; height: 18px; flex: none; }
+
+/* Menü */
+.kb-menu { box-sizing: border-box; width: 296px; max-width: calc(100vw - 16px); max-height: min(620px, calc(100vh - 16px)); overflow-y: auto; scrollbar-width: none; padding: 8px; display: flex; flex-direction: column; gap: 2px;
+  border: 1px solid var(--kb-line); border-radius: var(--kb-r2); background: var(--kb-bg); color: var(--kb-text); box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+.kb-menu[hidden] { display: none; }
+.kb-menu:empty { visibility: hidden; }                     /* Inhalt kommt gleich */
+.kb-menu button { all: unset; box-sizing: border-box; flex: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 35px; padding: 0 14px; border-radius: var(--kb-r); cursor: pointer; color: var(--kb-text); font: 600 14px/1.25 var(--kb-font); }
+.kb-menu button:hover { background: var(--kb-row); }
+.kb-menu .kb-i { color: var(--kb-a); }
+@supports (color: oklch(from red l c h)) { html:not([data-kb-style=paper]) .kb-menu .kb-i { color: oklch(from var(--kb-a) max(l, .58) c h); } }
+.kb-menu span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-menu em { max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kb-muted); font-style: normal; font-weight: 500; font-size: 13px; }
+.kb-menu .kb-on em { color: var(--kb-text); }
+.kb-menu .kb-first, .kb-menu .kb-first:hover { min-height: 42px; margin-bottom: 4px; background: var(--kb-grad); color: var(--kb-on, #fff); }
+.kb-menu .kb-first .kb-i { color: inherit !important; }
+.kb-menu .kb-back { margin-bottom: 4px; }
+.kb-menu hr { flex: none; width: calc(100% - 28px); height: 1px; margin: 5px 14px; border: 0; background: var(--kb-line); }

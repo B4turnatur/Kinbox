@@ -7,15 +7,9 @@
   const INST = Math.random().toString(36).slice(2);   // eigener Knopf vs. Knopf eines verwaisten Vorgängers
   const BTN_ID = "kinbox-btn";
   const MENU_ID = "kinbox-menu";
-  let presets = [];
   let enabled = true;
 
-  // Gewählte Akzentfarbe/Stil (Einstellungen → Aussehen) an die Kinbox-Knöpfe weitergeben.
-  const look = (s) => { const d = document.documentElement; d.style.setProperty("--kb-accent", s.accent); s.style === "gradient" && s.accentB ? d.style.setProperty("--kb-b", s.accentB) : d.style.removeProperty("--kb-b"); d.dataset.kbStyle = s.style; };
-  chrome.storage.sync.get({ style: "classic", accent: "#3d6af2", accentB: "" }, look);
-  chrome.storage.onChanged.addListener((c, area) => {
-    if (area === "sync" && (c.style || c.accent || c.accentB)) chrome.storage.sync.get({ style: "classic", accent: "#3d6af2", accentB: "" }, look);
-  });
+  kbLook();                                                // Farben und Stil aus dem Profil (ui.js)
   chrome.storage.sync.get({ showYoutubeButton: true }, (s) => {
     enabled = s.showYoutubeButton;
     if (enabled) start();
@@ -25,7 +19,6 @@
       enabled = c.showYoutubeButton.newValue;
       enabled ? start() : document.getElementById(BTN_ID)?.remove();
     }
-    if (area === "sync" && (c.presets || c.hiddenBuiltins)) presets = [];
   });
 
   let observer = null;
@@ -79,7 +72,7 @@
       wrap.dataset.kind = kind();
       wrap.innerHTML = `
         <button class="kinbox-main" title="Mit Kinbox herunterladen">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>
+          ${kbIcon("logo")}
           <span>Kinbox</span>
         </button>
         <button class="kinbox-more" title="Mehr Optionen">${kbIcon("chevron")}</button>`;
@@ -100,34 +93,25 @@
   async function toggleMenu(wrap) {
     if (document.getElementById(MENU_ID)) return closeMenu();
     if (!alive()) return reloadHint();
-    if (!presets.length) {
-      const r = await chrome.runtime.sendMessage({ type: "presets" }).catch(() => null);
-      presets = r?.presets || [];
-    }
     const menu = document.createElement("div");
     menu.id = MENU_ID;
-    const add = (ic, label, fn, cls = "") => {
-      const b = document.createElement("button");
-      b.className = cls;
-      b.innerHTML = kbIcon(ic);
-      b.append(t(label));
-      b.addEventListener("click", (e) => { e.stopPropagation(); closeMenu(); fn(); });
-      menu.appendChild(b);
-    };
-    add("download", "Standard-Einstellungen", () => quick(null));
-    for (const p of presets) add(p.icon, p.name, () => quick(p.id));
-    // Video aus einer Playlist: sonst lädt Kinbox nur dieses eine Video (Mixe „RD…“ sind endlos – ausgelassen)
-    const list = new URL(location.href).searchParams.get("list");
-    if (list && !/^RD/.test(list)) add("playlist", "Ganze Playlist laden", () => quick(null, { playlist: "all" }));
-    add("sliders", "Mit Optionen … (zuschneiden, Kapitel …)", () => chrome.runtime.sendMessage({ type: "openCustom", url: currentUrl() }), "kinbox-accent");
     // direkt an <body>: YouTubes Knopfleiste schneidet überstehende Elemente ab
     document.body.appendChild(menu);
-    const r = wrap.getBoundingClientRect(), h = menu.offsetHeight;
-    menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + "px";
-    menu.style.top = (r.bottom + 6 + h > innerHeight && r.top - 6 - h > 0 ? r.top - 6 - h : r.bottom + 6) + "px";
-    menu._close = (e) => { if (e.type === "scroll" || !menu.contains(e.target) && !wrap.contains(e.target)) closeMenu(); };
+    const place = () => {
+      const r = wrap.getBoundingClientRect(), h = menu.offsetHeight, w = menu.offsetWidth;
+      const down = r.bottom + 8 + h <= innerHeight, up = !down && r.top - 8 - h > 0, side = !down && !up && r.left - w - 8 > 8;   // sonst neben den Knopf
+      menu.style.left = Math.max(8, Math.min(side ? r.left - w - 8 : r.left, innerWidth - w - 8)) + "px";
+      menu.style.top = Math.max(8, down ? r.bottom + 8 : up ? r.top - 8 - h : innerHeight - h - 8) + "px";
+    };
+    const extra = [];
+    // Video aus einer Playlist: sonst lädt Kinbox nur dieses eine Video (Mixe „RD…“ sind endlos – ausgelassen)
+    const list = new URL(location.href).searchParams.get("list");
+    if (list && !/^RD/.test(list)) extra.push(["playlist", "Ganze Playlist laden", () => quick(null, { playlist: "all" })]);
+    extra.push(["sliders", "Mit Optionen …", () => chrome.runtime.sendMessage({ type: "openCustom", url: currentUrl() })]);
+    menu._close = (e) => { if (e.type === "scroll" && !menu.contains(e.target) || e.type !== "scroll" && !menu.contains(e.target) && !wrap.contains(e.target)) closeMenu(); };
     document.addEventListener("pointerdown", menu._close, true);  // „click“ kommt nicht immer an (YouTube baut beim Drücken um)
     addEventListener("scroll", menu._close, true);
+    await kbMenu(menu, { run: quick, close: closeMenu, extra, moved: place });
   }
 
   function closeMenu() {

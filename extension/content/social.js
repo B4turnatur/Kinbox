@@ -126,12 +126,7 @@
   // Schwebender Knopf
   // ---------------------------------------------------------------------
   let enabled = true;
-  // Gewählte Akzentfarbe/Stil (Einstellungen → Aussehen) an die Kinbox-Knöpfe weitergeben.
-  const look = (s) => { const d = document.documentElement; d.style.setProperty("--kb-accent", s.accent); s.style === "gradient" && s.accentB ? d.style.setProperty("--kb-b", s.accentB) : d.style.removeProperty("--kb-b"); d.dataset.kbStyle = s.style; };
-  chrome.storage.sync.get({ style: "classic", accent: "#3d6af2", accentB: "" }, look);
-  chrome.storage.onChanged.addListener((c, area) => {
-    if (area === "sync" && (c.style || c.accent || c.accentB)) chrome.storage.sync.get({ style: "classic", accent: "#3d6af2", accentB: "" }, look);
-  });
+  kbLook();                                                // Farben und Stil aus dem Profil (ui.js)
   // An/aus (gesamt + pro Seite) und Ecke über dem Video – Einstellungen → Verhalten oder Menü ▾
   let pos = "tl";
   const prefs = (s) => {
@@ -146,7 +141,7 @@
   root.hidden = true;
   root.innerHTML = `
     <button class="kinbox-f-main" title="Mit Kinbox herunterladen">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg><span>Kinbox</span>
+      ${kbIcon("logo")}<span>Kinbox</span>
     </button><button class="kinbox-f-more" title="Mehr Optionen">${kbIcon("chevron")}</button>
     <div class="kinbox-f-menu" hidden></div>`;
   translateEl(root);
@@ -215,35 +210,32 @@
 
   async function openMenu() {
     const menu = root.querySelector(".kinbox-f-menu");
-    const r = await chrome.runtime.sendMessage({ type: "presets" }).catch(() => null);
-    menu.innerHTML = "";
-    const add = (ic, label, fn, cls = "") => {
-      const b = document.createElement("button");
-      b.innerHTML = kbIcon(ic);
-      b.append(t(label)); b.className = cls;
-      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); closeMenu(); fn(); });
-      menu.appendChild(b);
+    menu.replaceChildren(); menu.hidden = false; menuOpen = true;
+    root.classList.add("kb-open");
+    // Menü bleibt im Bild: nach oben oder unten, je nachdem wo Platz ist
+    const moved = () => {
+      const r = root.getBoundingClientRect(), h = menu.offsetHeight, up = r.top - h - 14 > 0, down = r.bottom + h + 14 < innerHeight;
+      root.classList.toggle("kb-up", up && (pos[0] === "b" || !down));
+      menu.style.marginTop = !up && !down ? Math.min(0, innerHeight - h - 8 - (r.bottom + 6)) + "px" : "";
     };
-    add("download", "Standard-Einstellungen", () => quick(null));
-    for (const p of r?.presets || []) add(p.icon, p.name, () => quick(p.id));
-    add("sliders", "Mit Optionen …", () => {
-      const url = targetUrl();
-      if (!url) return flash("Adresse nicht gefunden", true);
-      chrome.runtime.sendMessage({ type: "openCustom", url });
-    }, "kinbox-f-accent");
-    add("swap", "Knopf in andere Ecke", () => {
-      const next = { tl: "tr", tr: "br", br: "bl", bl: "tl" }[pos];
-      pos = next; place();
-      chrome.storage.sync.set({ socialPos: next });
-    });
-    add("ban", "Auf dieser Seite ausblenden", async () => {
-      const { socialOff } = await chrome.storage.sync.get({ socialOff: [] });
-      chrome.storage.sync.set({ socialOff: [...new Set([...socialOff, SITE])] });
-    });
-    menu.hidden = false;
-    menuOpen = true;
+    await kbMenu(menu, { run: quick, close: closeMenu, moved, extra: [
+      ["sliders", "Mit Optionen …", () => {
+        const url = targetUrl();
+        if (!url) return flash("Adresse nicht gefunden", true);
+        chrome.runtime.sendMessage({ type: "openCustom", url });
+      }],
+      ["swap", "Knopf in andere Ecke", () => {
+        const next = { tl: "tr", tr: "br", br: "bl", bl: "tl" }[pos];
+        pos = next; place();
+        chrome.storage.sync.set({ socialPos: next });
+      }],
+      ["ban", "Auf dieser Seite ausblenden", async () => {
+        const { socialOff } = await chrome.storage.sync.get({ socialOff: [] });
+        chrome.storage.sync.set({ socialOff: [...new Set([...socialOff, SITE])] });
+      }],
+    ] });
   }
-  function closeMenu() { root.querySelector(".kinbox-f-menu").hidden = true; menuOpen = false; }
+  function closeMenu() { root.querySelector(".kinbox-f-menu").hidden = true; root.classList.remove("kb-open"); menuOpen = false; }
 
   async function quick(presetId) {
     const url = targetUrl();

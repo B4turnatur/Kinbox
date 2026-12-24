@@ -2635,11 +2635,20 @@ def photo_info(url: str, user: dict | None = None) -> dict | None:
     return out
 
 
+def channel_link(info: dict) -> str:
+    """Kanal zum Video oder zur Liste, wenn man ihn abonnieren kann (YouTube, TikTok); @name bevorzugt."""
+    for u in (info.get("uploader_url"), info.get("channel_url")):
+        if isinstance(u, str) and len(u) < 300 and (YT_CHANNEL_RE.match(u) or re.match(r"https?://www\.tiktok\.com/@[\w.-]+/?$", u)):
+            return u
+    return ""
+
+
 def summarize_info(info: dict) -> dict:
     if info.get("_type") == "playlist":
         entries = info.get("entries") or []
         return {
             "type": "playlist", "title": info.get("title"), "uploader": info.get("uploader") or info.get("channel"),
+            "channel_url": channel_link(info),
             "count": info.get("playlist_count") or len(entries),
             "thumbnail": (info.get("thumbnails") or [{}])[-1].get("url"),
             "entries": [{"title": e.get("title"), "duration": e.get("duration")} for e in entries[:500]],
@@ -2669,7 +2678,7 @@ def summarize_info(info: dict) -> dict:
     subs = sorted((info.get("subtitles") or {}).keys())
     auto = sorted((info.get("automatic_captions") or {}).keys())
     return {
-        "type": "video", "id": info.get("id"), "title": info.get("title"),
+        "type": "video", "channel_url": channel_link(info), "id": info.get("id"), "title": info.get("title"),
         "uploader": info.get("uploader") or info.get("channel"), "duration": duration,
         "thumbnail": info.get("thumbnail"), "extractor": info.get("extractor_key"),
         "webpage_url": info.get("webpage_url"), "is_live": bool(info.get("is_live")), "track": info.get("track"),

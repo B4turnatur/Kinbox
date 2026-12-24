@@ -132,4 +132,13 @@ with tempfile.TemporaryDirectory() as d:
     server.sub_check(sid)
     assert server.SUBS == {} and json.loads(server.SUBS_FILE.read_text(encoding="utf-8")) == []
 
+# Kanal zum Video (für „Kanal abonnieren“ in der Erweiterung): nur YouTube-Kanäle und TikTok-Profile, @name zuerst
+L = server.channel_link
+assert L({"uploader_url": "https://www.youtube.com/@see", "channel_url": "https://www.youtube.com/channel/UC1"}) == "https://www.youtube.com/@see"
+assert L({"uploader_url": None, "channel_url": "https://www.youtube.com/channel/UC1"}).endswith("/channel/UC1")
+assert L({"uploader_url": "https://www.tiktok.com/@ka.nal_1"}) == "https://www.tiktok.com/@ka.nal_1"
+for bad in ("javascript:alert(1)", "http://192.168.1.1/@x", "https://evil.example/www.tiktok.com/@x", 5, ["x"], "https://www.youtube.com/watch?v=1", "https://www.youtube.com/@" + "x" * 400):
+    assert L({"uploader_url": bad}) == "", bad
+assert server.summarize_info({"id": "1", "uploader_url": "https://www.youtube.com/@see"})["channel_url"].endswith("@see")
+assert server.summarize_info({"_type": "playlist", "entries": []})["channel_url"] == ""
 print("subs ok")

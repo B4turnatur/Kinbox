@@ -1,66 +1,10 @@
-#kinbox-float {
-  position: fixed;
-  z-index: 2147483646;
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--kb-accent, #3d6af2), var(--kb-b, color-mix(in oklab, var(--kb-accent, #3d6af2) 86%, #000)));
-  color: oklch(from var(--kb-accent, #3d6af2) clamp(0, (.7 - l) * 1000, 1) 0 0);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, .45);
-  font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  pointer-events: auto;
-  transition: opacity .15s;
-}
+/* Lage und Größe des schwebenden Knopfs über Videos; Farben und Menü: kb.css */
+#kinbox-float { position: fixed; z-index: 2147483646; display: inline-flex; align-items: center; height: 34px; box-shadow: 0 5px 20px rgba(0, 0, 0, .45); pointer-events: auto; }
 #kinbox-float[hidden] { display: none; }
-#kinbox-float.err { background: #b3261e; }
-#kinbox-float button {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: inherit;
-  font: inherit;
-}
-#kinbox-float .kinbox-f-main { padding: 0 9px 0 11px; border-radius: 16px 0 0 16px; }
-#kinbox-float .kinbox-f-more { padding: 0 10px 0 7px; border-left: 1px solid rgba(255, 255, 255, .3); border-radius: 0 16px 16px 0; font-size: 11px; }
-#kinbox-float button:hover { background: rgba(255, 255, 255, .15); }
-#kinbox-float .busy svg { animation: kinbox-f-bounce .6s ease-in-out infinite; }
-@keyframes kinbox-f-bounce { 50% { transform: translateY(3px); } }
-#kinbox-float .kinbox-f-menu {
-  position: absolute;
-  top: 38px;
-  left: 0;
-  min-width: 260px;
-  background: #1f1f23;
-  border: 1px solid #333;
-  border-radius: 12px;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, .5);
-}
-#kinbox-float .kinbox-f-menu[hidden] { display: none; }
-#kinbox-float.kb-up .kinbox-f-menu { top: auto; bottom: 38px; }
+#kinbox-float.err { background: #b3261e; color: #fff; }
+#kinbox-float.kb-open { overflow: visible; }                /* sonst schneidet die Rundung das Menü ab */
+#kinbox-float > .kinbox-f-main { border-radius: var(--kb-r) 0 0 var(--kb-r); }
+#kinbox-float > .kinbox-f-more { border-radius: 0 var(--kb-r) var(--kb-r) 0; }
+#kinbox-float .kinbox-f-menu { position: absolute; top: calc(100% + 6px); left: 0; }
+#kinbox-float.kb-up .kinbox-f-menu { top: auto; bottom: calc(100% + 6px); }
 #kinbox-float.kb-right .kinbox-f-menu { left: auto; right: 0; }
-#kinbox-float .kinbox-f-menu button {
-  width: 100%;
-  padding: 0 12px;
-  height: 34px;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 13px;
-  white-space: nowrap;
-  color: #ececf1;
-}
-#kinbox-float .kinbox-f-menu button:hover { background: #2d2d35; }
-#kinbox-float .kinbox-f-menu .kinbox-f-accent { color: oklch(from var(--kb-accent, #3d6af2) max(l, .6) c h); border-top: 1px solid #333; border-radius: 0 0 8px 8px; margin-top: 4px; }
-
-/* Stile aus Einstellungen → Aussehen (data-kb-style setzt das Content-Skript) */
-html[data-kb-style=clean] #kinbox-float, html[data-kb-style=mono] #kinbox-float { background: var(--kb-accent, #3d6af2); }
-html[data-kb-style=paper] #kinbox-float { background: #211d16; }
-html[data-kb-style=mono] #kinbox-float, html[data-kb-style=mono] #kinbox-float button { border-radius: 2px !important; font-family: ui-monospace, Consolas, monospace; }
-.kb-i { width: 16px; height: 16px; flex: none; }

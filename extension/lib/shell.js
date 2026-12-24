@@ -68,6 +68,8 @@ export function initShell(c) {
   $("span", pc).insertAdjacentHTML("afterend", icon("download"));
   $("#moreBtn").before(pc);
   bindColl(pc);
+  pc.insertAdjacentHTML("beforebegin", `<label class="switch more" id="subRow" hidden><input type="checkbox"><span></span>${icon("refresh")}<div><b></b><small></small></div></label>`);
+  $("#subRow input").addEventListener("change", (e) => toggleSub(e.target));
   for (const v of $$(".view")) v.addEventListener("scroll", () => { if (!v.hidden) document.body.classList.toggle("scrolled", v.scrollTop > 6); }, { passive: true });
   let t; $("#libQ").addEventListener("input", () => { clearTimeout(t); t = setTimeout(drawLib, 120); });
   $("#libGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) play(b.dataset.id); });
@@ -81,7 +83,7 @@ let who = null;
 export async function setUser(user, text = "") {
   if (who?.user && user && who.user.id !== user.id) pick(null);   // andere Person, andere Sammlungen
   who = { user, text };
-  if (user) loadColls();
+  if (user) { loadColls(); loadSubs(); }
   const base = await serverBase(ctx.settings());
   $("#whoami").innerHTML = user ? avatarHtml(user, base) : `<span class="av none">${icon("user")}</span>`;
   drawProfile(base);
@@ -140,6 +142,43 @@ function drawColls() {
   if (!colls) return;
   const line = (id, name, ic, n, own) => `<button type="button" class="prow pick${(chosen?.id || "") === id ? " me" : ""}" data-c="${escapeHtml(id)}">${icon(ic)}<span class="t"${own ? ' translate="no"' : ""}>${escapeHtml(name)}</span><em>${n ?? ""}</em>${(chosen?.id || "") === id ? icon("check").replace('class="i"', 'class="i go"') : ""}</button>`;
   $("#cList").innerHTML = line("", "Keine", "x") + colls.map((c) => line(c.id, c.name, c.ic || "folder", c.count, !c.ic)).join("");
+}
+
+// ---- Kanal oder Playlist abonnieren: ein Schalter, neue Videos lädt der Server dann von selbst -----------
+
+let subs = null, offer = null;                            // offer: { urls, name, list, preset }
+const subKey = (u) => { try { const x = new URL(u); return (x.hostname.replace(/^(www|m)\./, "") + x.pathname.replace(/\/(videos|featured)?\/?$/, "") + (x.searchParams.get("list") || "")).toLowerCase(); } catch { return ""; } };
+const subNow = () => offer && subs?.find((s) => offer.urls.some((u) => subKey(u) === subKey(s.url)));
+const PRESET_TEXT = { best: "beste Qualität", 1080: "1080p", 720: "720p", both: "Video + MP3", mp3: "MP3", music: "MP3", flac: "FLAC", whatsapp: "klein" };
+export function offerSub(target, preset) { offer = target && { ...target, preset }; drawSub(); }
+async function loadSubs() {
+  try { subs = (await api("/api/subs", { settings: ctx.settings(), timeout: 8000 })).filter((s) => !s.owner || s.owner === who?.user?.id); } catch { subs = null; }
+  drawSub();
+}
+function drawSub() {
+  const row = $("#subRow"); if (!row) return;
+  row.hidden = !offer || !subs;
+  if (row.hidden) return;
+  const on = subNow();
+  $("input", row).checked = !!on;
+  $("b", row).textContent = offer.list ? "Playlist abonnieren" : "Kanal abonnieren";
+  const what = globalThis.t(PRESET_TEXT[on?.preset || offer.preset] || "beste Qualität");
+  $("small", row).textContent = [offer.name || on?.name, globalThis.t("neue Videos kommen von selbst"), what].filter(Boolean).join(" · ");
+}
+async function toggleSub(box) {
+  const settings = ctx.settings(), old = subNow();
+  box.disabled = true;
+  try {
+    if (box.checked && !old) {
+      await api("/api/subs", { method: "POST", body: { url: offer.urls[0], name: offer.name, preset: offer.preset, from_now: true }, settings });
+      ctx.toast("Abonniert – Kinbox schaut jetzt regelmäßig nach");
+    } else if (!box.checked && old) {
+      await api(`/api/subs/${encodeURIComponent(old.id)}`, { method: "DELETE", settings });
+      ctx.toast("Abo beendet – geladene Videos bleiben");
+    }
+  } catch (e) { ctx.toast(e.message, true); }
+  box.disabled = false;
+  loadSubs();
 }
 
 // ---- Kleine Mediathek ---------------------------------------------------

@@ -226,7 +226,18 @@ function render() {
   renderChoices(kind);
   summaries();
   remember();
+  shell?.offerSub(subTarget(), subPreset(kind));
 }
+
+/** Was lässt sich hier abonnieren? Playlist-/Kanal-Link → dieser, sonst der Kanal des Videos (nennt der Server ab 4.3) */
+function subTarget() {
+  const url = $("#url").value.trim(), list = playlistId(url);
+  if (list && !/^RD/.test(list) && (playlistMode !== "single" || info?.type === "playlist")) return { list: true, name: info?.type === "playlist" ? info.title : "", urls: [`https://www.youtube.com/playlist?list=${list}`] };
+  if (info?.type === "playlist") return /^https?:\/\/([\w-]+\.)*(youtube\.com|tiktok\.com|soundcloud\.com|vimeo\.com|twitch\.tv)\//i.test(url) ? { name: info.uploader || info.title, urls: [url, info.channel_url].filter(Boolean) } : null;
+  return info?.channel_url ? { name: info.uploader || "", urls: [info.channel_url] } : null;
+}
+const subPreset = (kind) => kind === "music" ? (opts.audioFormat === "flac" ? "flac" : opts.musicTags ? "music" : "mp3")
+  : kind === "small" ? "whatsapp" : kind === "video" ? (opts.alsoAudio ? "both" : ["1080", "720"].includes(opts.quality) ? opts.quality : "best") : "best";
 
 function summaries() {
   drawName();

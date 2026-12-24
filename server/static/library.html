@@ -20,6 +20,7 @@ function applyLook(l) {
   try { localStorage.setItem("kinbox_look", JSON.stringify(l)); } catch {}
 }
 try { applyLook(JSON.parse(localStorage.getItem("kinbox_look") || "{}")); } catch {}
+document.documentElement.classList.toggle("in-app", navigator.userAgent.includes("KinboxApp"));   // sofort, sonst blitzt der Kopf der Webseite auf
 // Startanimation: einmal pro Tab, abschaltbar unter Profil → App & Verbindung. In der App spielt sie die Startseite.
 try {
   if (!navigator.userAgent.includes("KinboxApp") && !location.hash && !history.state?.set
@@ -289,7 +290,21 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 @media (max-width: 640px) {
   #setDlg { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; background: var(--bg); }
 }
-.in-app #whoBtn, .in-app #setClose { display: none; }   /* App: Profil liegt in der Leiste unten */
+.in-app #whoBtn, .in-app #setClose, .in-app #addBtn { display: none; }   /* App: Profil und Download liegen in der Leiste unten */
+/* App: Logo und Name kommen von der Mitte (dort stehen sie auf allen anderen Seiten, gleiche Größe und Höhe) und gleiten nach links,
+   danach erscheint rechts die Pille mit Dateien und Speicher. Ausgelöst von kbSlide(). */
+.in-app header .bar { height: 54px; padding: 0 16px; flex-wrap: nowrap; }
+.in-app header .brand { flex: none; font-size: 17px; gap: 9px; }
+.in-app header .stats { background: var(--bg3); border: 1px solid var(--line); border-radius: var(--round); padding: 5px 12px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.in-app header .stats:empty { display: none; }
+.in-app header.slide .brand { animation: brandleft .75s cubic-bezier(.6, 0, .2, 1) .15s backwards; }
+.in-app header.slide .stats { animation: pillin .3s ease-out .7s backwards; }
+.in-app header { --mid: translateX(calc(min(50vw, 640px) - 16px - 50%)); }
+.in-app header.hold .brand { transform: var(--mid); }
+.in-app header.hold .stats { opacity: 0; }
+@keyframes brandleft { from { transform: var(--mid); } }
+@keyframes pillin { from { opacity: 0; transform: translateX(10px); } }
+@media (prefers-reduced-motion: reduce) { .in-app header.slide * { animation: none !important; } }
 .emojis[hidden] { display: none; }
 .emojis { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
 .emojis button { width: 40px; height: 40px; border-radius: min(10px, var(--round)); border: 1px solid var(--line); background: var(--bg3); font-size: 20px; }
@@ -621,7 +636,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   </div>
 </div>
 
-<header>
+<header class="hold"><!-- hold: nur App, Logo wartet in der Mitte (auch schon im allerersten Bild) -->
   <div class="bar">
     <div class="brand"><span class="logo"><svg class="i"><use href="/static/icons.svg#logo"/></svg></span><span class="names"><span class="appname">Kinbox</span><span class="stats" id="stats"></span></span></div>
     <button class="btn primary" id="addBtn"><svg class="i"><use href="/static/icons.svg#plus"/></svg> Link</button>
@@ -653,6 +668,15 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
     <div class="chips colls" id="colls"></div>
   </div>
 </header>
+<script>
+if (document.documentElement.classList.contains("in-app")) {
+  const head = document.querySelector("body > header");
+  head.querySelector(".bar").append(document.getElementById("stats"));   // als Pille nach rechts
+  // hold: Profil oder Profil-Auswahl liegt darüber, das Logo wartet in der Mitte
+  window.kbSlide = (hold) => { head.classList.remove("slide", "hold"); void head.offsetWidth; head.classList.add(hold ? "hold" : "slide"); };
+  kbSlide(location.hash === "#profil" || !!history.state?.set);
+}
+</script>
 
 <main>
   <section class="hero" id="hero" hidden></section>
@@ -1078,6 +1102,7 @@ function shareProfile() {
 async function showPicker() {
   shareProfile(); store.set("kinbox_me", "");
   clearTimeout(pollT); pollGen++;   // laufende Abfrage verwerfen
+  window.kbSlide?.(true);
   $("#picker").hidden = false; $("#pickList").hidden = false; $("#pickPin").hidden = true;
   $$("dialog[open]").forEach((d) => d.close());
   setInert(true);   // sonst landen Tastendrücke (PIN!) im Suchfeld dahinter
@@ -1126,7 +1151,7 @@ async function login(p) {
   const d = await res.json().catch(() => ({}));
   if (!res.ok) { const i = $("#pinInput"); i.value = ""; i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); i.focus(); return toast(d.error || "Fehler", true); }
   token = d.token; store.set("kinbox_token", token);
-  $("#picker").hidden = true; setInert(false);
+  $("#picker").hidden = true; setInert(false); window.kbSlide?.();
   // Zustand des vorherigen Profils verwerfen
   sel = null; $("#q").value = ""; $("#site").value = ""; $("#jobs").innerHTML = ""; lastActive = 0; items = []; albums = new Map();
   known = new Map(); queue = null; heroId = ""; stopHero(); $("#hero").innerHTML = $("#home").innerHTML = "";
@@ -1213,6 +1238,7 @@ function render() {
     : scope === "favs" ? "Noch keine Favoriten.<br>Öffne eine Datei und tippe auf „Favorit“."
     : scope.startsWith("coll:") ? "Diese Sammlung ist noch leer.<br>Öffne eine Datei und tippe auf „Zur Sammlung“ – oder wähle mehrere mit „Auswählen“."
     : scope === "family" ? "Noch nichts geteilt.<br>Öffne eine deiner Dateien und tippe auf „Mit Familie teilen“."
+    : inApp ? "Noch nichts heruntergeladen.<br>Tippe unten auf „Download“ und füge einen Link ein."
     : "Noch nichts heruntergeladen.<br>Tippe auf „＋ Link“ oder nutze die Browser-Erweiterung.";
   if (home) { $("#grid").innerHTML = ""; renderHome(); }
   else { stopHero(); $("#grid").innerHTML = cardsHtml(list); }
@@ -2930,7 +2956,6 @@ const PARENT = { night: "server", dl: "server", cookies: "server", tags: "server
 // Handys von der Unterseite zur Übersicht, und nach einem Ausflug (Einstellungen der App) steht man wieder hier.
 let prof = {}, tabNow = "home";
 const inApp = navigator.userAgent.includes("KinboxApp");
-document.documentElement.classList.toggle("in-app", inApp);
 function showTab(tab) {
   const home = tab === "home", pane = $(`#setDlg > [data-p="${tab}"]`);
   tabNow = tab;
@@ -2955,6 +2980,7 @@ $("#setClose").addEventListener("click", () => $("#setDlg").close());
 $("#setDlg").addEventListener("cancel", (e) => { if (tabNow !== "home" && e.target === $("#setDlg")) { e.preventDefault(); setBack(); } });
 $("#setDlg").addEventListener("close", (e) => {
   if (e.target !== $("#setDlg")) return;
+  window.kbSlide?.();
   if (history.state?.d) history.go(-history.state.d);
 });
 addEventListener("popstate", (e) => {
@@ -3114,6 +3140,7 @@ async function openSettings(tab = "home", restore = false) {
     menu.inert = true;
     showTab("home");
     d.showModal();
+    window.kbSlide?.(true);
   }
   try {
     const m = await api("/api/me");

@@ -142,7 +142,7 @@
     "Automatisches Aufräumen ist": "Automatic clean-up is", "– deine Dateien bleiben, bis du sie löschst.": "– your files stay until you delete them.",
     "Nichts gefunden.": "Nothing found.", "Noch nichts geteilt.": "Nothing shared yet.",
     "Öffne eine deiner Dateien und tippe auf „Mit Familie teilen“.": "Open one of your files and tap \"Share with family\".",
-    "Noch nichts heruntergeladen.": "Nothing downloaded yet.", "Tippe auf „＋ Link“ oder nutze die Browser-Erweiterung.": "Tap \"＋ Link\" or use the browser extension.",
+    "Noch nichts heruntergeladen.": "Nothing downloaded yet.", "Tippe unten auf „Download“ und füge einen Link ein.": "Tap \"Download\" below and paste a link.", "Tippe auf „＋ Link“ oder nutze die Browser-Erweiterung.": "Tap \"＋ Link\" or use the browser extension.",
     "Wird gleich gelöscht": "Will be deleted soon", "Wird nie automatisch gelöscht": "Never deleted automatically", "Mit der Familie geteilt": "Shared with the family",
     "Keine Vorschau": "No preview", "Dieses Format kann der Browser nicht abspielen – lade die Datei herunter.": "The browser can't play this format – download the file.",
     "Geteilt": "Shared", "Mit Familie teilen": "Share with family", "Behalten (an)": "Keep (on)", "Behalten": "Keep",

@@ -236,7 +236,7 @@ Im Browser `http://<IP-des-Servers>:8765` öffnen (oder in der Erweiterung auf �
   - **Geschwindigkeit** 0,25–3× (Tasten S, < >), **Bild** Helligkeit/Kontrast/Sättigung, **Ton** verstärken bis 300 % und **Nachtmodus** (leise Stellen lauter, laute leiser), **Wiederholen**, **A–B-Wiederholung** (Taste B, auf der Zeitleiste markiert), **Schlaf-Timer** (15–90 min oder Ende des Videos, blendet sanft aus), **Standbild speichern** als PNG, **Tastenkürzel** (Taste ?).
   - Außerdem: Klick auf die Zeit zeigt die Restzeit, am Handy Doppeltipp links/rechts = 10 s zurück/vor (öfter tippen = weiter), Mausrad über dem Lautstärkeregler.
 - Tasten: Leertaste/K Pause · ←/→ 5 s · J/L 10 s · , . Einzelbild · 0–9 springen · ↑/↓ Lautstärke · **M** Ton · **S** Tempo · **C** Untertitel · **G**/**H** Untertitel-Verzögerung · **R** Wiederholen · **B** A–B · **I** Bild-in-Bild · **F** Vollbild · **Z** Zoom zurück · **N**/**P** nächstes/vorheriges · **?** Hilfe
-- **＋ Link**: Link einfügen, Art wählen, fertig
+- **＋ Link**: Link einfügen, Art wählen, fertig (in der Android-App stattdessen unten auf „Download“)
 - Am Handy: „Zum Startbildschirm hinzufügen" – dann wirkt sie wie eine App
 
 **Direkt aus „Teilen" am Handy:** Android → die Kinbox-App (siehe oben). iPhone → in der Mediathek unter „＋ Link" → „📱 Direkt aus der Teilen-Funktion" steht die Anleitung für die App „Kurzbefehle".

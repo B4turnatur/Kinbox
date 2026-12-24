@@ -49,8 +49,9 @@
     report();
   }
   function home() {
-    document.querySelectorAll("dialog[open]:not(.mini)").forEach((d) => d.close());
-    scrollTo({ top: 0, behavior: "smooth" });
+    const open = document.querySelectorAll("dialog[open]:not(.mini)");
+    open.forEach((d) => d.close());
+    scrollTo({ top: 0, behavior: open.length ? "auto" : "smooth" });   // aus dem Profil: der Kopf muss gleich zu sehen sein (Logo gleitet)
   }
   window.kbNav = { report, profile, home };
 

@@ -225,18 +225,29 @@ const ACCENTS = [
 const markLook = () => {
   for (const b of document.querySelectorAll("#looks .look")) b.classList.toggle("active", b.dataset.style === settings.style);
   for (const b of $("#accents").children) b.classList.toggle("active", b.dataset.accent === settings.accent);
+  const own = !ACCENTS.some(([c]) => c === settings.accent);
+  $("#ownBtn").classList.toggle("active", own);
+  if (own) $("#ownBtn").style.setProperty("--ownc", settings.accent);
 };
 
 function renderLook() {
   const box = $("#accents");
-  box.innerHTML = ACCENTS.map(([c, n]) => `<button data-accent="${c}" title="${t(n)}" style="background:${c}"></button>`).join("");
+  box.innerHTML = ACCENTS.map(([c, n]) => `<button data-accent="${c}" title="${t(n)}" style="background:${c}"></button>`).join("")
+    + `<button class="ownc" id="ownBtn" title="${t("Eigene Farbe")}" aria-label="${t("Eigene Farbe")}"></button>`;
   const set = (patch) => {
     Object.assign(settings, patch); kbLook(settings); saveSettings(patch); markLook();
     // ins Profil, damit Mediathek und App gleich aussehen
     if (settings.serverUrl) api("/api/me", { method: "POST", body: { look: { style: settings.style, accent: settings.accent } } }).catch(() => {});
   };
   $("#looks").addEventListener("click", (e) => { const b = e.target.closest(".look"); if (b) set({ style: b.dataset.style }); });
-  box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) set({ accent: b.dataset.accent }); });
+  let pick = null;
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const own = b.id === "ownBtn" && $("#ownColor").hidden;
+    $("#ownColor").hidden = !own;
+    if (b.id !== "ownBtn") return set({ accent: b.dataset.accent });
+    if (own) (pick ||= kbColor($("#ownColor"), { input: (c) => kbLook({ ...settings, accent: c }), change: (c) => set({ accent: c }) })).set(settings.accent);
+  });
   markLook();
 }
 

@@ -31,7 +31,7 @@
       full: root.classList.contains("kb-intro") || $("picker")?.hidden === false || isOpen("feedDlg") || (isOpen("playerDlg") && !$("playerDlg").classList.contains("mini")),
       queue: count ? (count.hidden ? 0 : +count.textContent || 0) : null,
       url: typed,
-      look: [page(), ...["--bg2", "--line", "--accent", "--accent2", "--muted", "--ok", "--err"].map(color)].join(","),
+      look: [page(), ...["--bar, var(--bg2)", "--line", "--accent", "--accent2", "--muted", "--ok", "--err"].map(color)].join(","),
     });
     if (s !== last) { last = s; KinboxApp.nav(K, s); }
   }

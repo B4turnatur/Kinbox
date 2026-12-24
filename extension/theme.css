@@ -9,9 +9,7 @@
   --line: #2e2e38;
   --text: #ececf1;
   --muted: #9a9aa8;
-  --accent2: color-mix(in oklab, var(--accent) 65%, white);
   --accent-bg: color-mix(in srgb, var(--accent) 16%, transparent);
-  --grad: linear-gradient(135deg, var(--accent), oklch(from var(--accent) l c calc(h + var(--shift, 28))));
   --ok: #3ecf8e;
   --warn: #f5a524;
   --err: #ff6b6b;
@@ -19,45 +17,38 @@
   --round: 99px;   /* Obergrenze für kleine Rundungen (Knöpfe, Chips) */
   color-scheme: dark;
 }
-/* Standard = Blau aus dem Logo. --shift = Farbton-Drehung der Verläufe: Blau läuft wie im Logo Richtung Türkis, alles andere +28 */
-:root { --accent: #3d6af2; --shift: -28; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* Die gewählte Farbe gilt überall unverfälscht – nie den Farbton drehen oder aufhellen (bis 4.0 wurde Rot so zu Orange).
+     --accent  = genau die gewählte Farbe, für Flächen          --on     = Schrift darauf (weiß, bei sehr hellen Farben schwarz)
+     --accent2 = dieselbe Farbe für Symbole und Links; nur wenn sie auf dem Hintergrund nicht zu erkennen wäre, etwas heller/dunkler
+     --grad    = große Knöpfe; in „Klassisch“ zum Rand hin leicht dunkler, gleicher Farbton. Berechnung ganz unten. */
+:root { --accent: #3d6af2; --accent2: var(--accent); --grad: var(--accent); --on: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 @media (prefers-color-scheme: light) {
   :root, [data-style=classic] {
     --bg: #f7f7fa; --bg2: #ffffff; --bg3: #eeeef4; --line: #e0e0e8;
     --text: #17171c; --muted: #6b6b78; --accent-bg: color-mix(in srgb, var(--accent) 12%, transparent);
-    --accent2: color-mix(in oklab, var(--accent) 85%, black);
     color-scheme: light;
   }
 }
 
-/* Schlicht: flach, neutrale Grautöne, keine Verläufe */
+/* Schlicht: für OLED – reines Schwarz, Flächen ohne Rahmen, keine Verläufe, Gewähltes voll in der eigenen Farbe. Immer dunkel. */
 [data-style=clean] {
-  --bg: #111113; --bg2: #18181b; --bg3: #212125; --line: #2c2c31; --text: #ededef; --muted: #8b8b94;
-  --accent2: color-mix(in oklab, var(--accent) 70%, white); --accent-bg: color-mix(in srgb, var(--accent) 14%, transparent);
-  --grad: var(--accent); --radius: 7px; --round: 6px; color-scheme: dark;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-}
-@media (prefers-color-scheme: light) {
-  [data-style=clean] {
-    --bg: #fafafa; --bg2: #ffffff; --bg3: #f1f1f3; --line: #e3e3e7; --text: #18181b; --muted: #71717a;
-    --accent2: color-mix(in oklab, var(--accent) 85%, black); --accent-bg: color-mix(in srgb, var(--accent) 10%, transparent);
-    color-scheme: light;
-  }
+  --bg: #000; --bg2: #151517; --bg3: #1f1f22; --line: #262629; --bar: #000; --text: #f4f4f5; --muted: #96969e;
+  --accent-bg: color-mix(in srgb, var(--accent) 22%, #000); --radius: 18px; --round: 99px; color-scheme: dark;
 }
 
 /* Papier: warmes Hell, Serifen-Überschriften, Tinte statt Leuchtfarbe */
 [data-style=paper] {
   --bg: #f2eee5; --bg2: #fbf9f4; --bg3: #e9e3d6; --line: #d6cdbb; --text: #211d16; --muted: #6e6555;
-  --accent2: color-mix(in oklab, var(--accent) 80%, black); --accent-bg: color-mix(in srgb, var(--accent) 12%, transparent);
-  --grad: #211d16; --ok: #2b8a3e; --warn: #c27c0e; --err: #c92a2a; --radius: 3px; --round: 3px; color-scheme: light;
+  --accent-bg: color-mix(in srgb, var(--accent) 12%, transparent);
+  --ok: #2b8a3e; --warn: #c27c0e; --err: #c92a2a; --radius: 3px; --round: 3px; color-scheme: light;
  
 }
 
 /* Terminal: Monospace, eckig, dunkel */
 [data-style=mono] {
   --bg: #0b0c0b; --bg2: #111311; --bg3: #191b19; --line: #2a2e2a; --text: #d7dcd2; --muted: #7b8378;
-  --accent2: color-mix(in oklab, var(--accent) 70%, white); --accent-bg: color-mix(in srgb, var(--accent) 14%, transparent);
-  --grad: var(--accent); --radius: 0px; --round: 0px; color-scheme: dark;
+  --accent-bg: color-mix(in srgb, var(--accent) 14%, transparent);
+  --radius: 0px; --round: 0px; color-scheme: dark;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
@@ -87,6 +78,15 @@
 @keyframes kbpillout { from { opacity: 1; } to { opacity: 1; transform: translateX(calc(100% + 20px)); } }
 @media (prefers-reduced-motion: reduce) { .kbfrom::before, .kbfrom .brand { animation: none; } }
 
+/* ---- Schlicht: Rahmen weg, Gewähltes gefüllt */
+[data-style=clean] :is(.switch, .prow, .btn, .act, .chip, .mini, .media, .job, .card, .notice, .choices button, .cliphint, .who, .stats, .pitem, .panel, .result, .filters, .seg.chips button, .chips button):not(.ghost, .primary) { border-color: transparent; }
+[data-style=clean] :is(input, select):not(:focus, .invalid) { border-color: transparent; }
+[data-style=clean] :is(.switch > span, .tgl) { background: #3b3b40; }
+[data-style=clean] .switch.small { background: none; }
+[data-style=clean] :is(.choices button.active, .chip.active, .chips button.active) { background: var(--accent); border-color: var(--accent); color: var(--on); box-shadow: none; }
+[data-style=clean] :is(.choices button.active small, .choices button.active .i, .chip.active .i, .chip.active em) { color: inherit; }
+[data-style=clean] :is(header, .topbar, .actionbar) { background: var(--bg); }
+
 /* ==== Gemeinsame Bausteine für alle Seiten (seit 4.0) ====
    Zeile = Pille über die ganze Breite: .switch (mit Schalter rechts) und .prow (Knopf, rechts Wert und Pfeil).
    Felder und Auswahlfelder sind Pillen, Überschriften überall gleich (.lbl / h2). Hier ändern, nicht in den einzelnen Seiten. */
@@ -102,7 +102,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px !import
 .switch > span, .tgl { order: 2; margin-left: auto; position: relative; flex: none; width: 40px; height: 24px; border-radius: min(12px, var(--round)); background: var(--line); transition: background .15s; }
 .switch > span::after, .tgl::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: min(9px, var(--round)); background: #fff; top: 3px; left: 3px; transition: transform .15s; }
 .switch > input:checked + span, [aria-pressed=true] > .tgl { background: var(--accent); }
-.switch > input:checked + span::after, [aria-pressed=true] > .tgl::after { transform: translateX(16px); }
+.switch > input:checked + span::after, [aria-pressed=true] > .tgl::after { transform: translateX(16px); background: var(--on); }
 .switch > input:focus-visible + span { outline: 2px solid var(--accent2); outline-offset: 2px; }
 .prow:active { background: var(--bg3); }
 .switch.small { min-height: 34px; padding: 2px 0; background: none; border: none; border-radius: 0; font-size: 13px; font-weight: 500; }
@@ -122,14 +122,51 @@ summary.prow::-webkit-details-marker { display: none; }
 .plist { display: flex; flex-direction: column; gap: 8px; }
 /* aufgeklappter Inhalt unter einer Zeile */
 .pbox { display: flex; flex-direction: column; gap: 10px; padding: 10px 0 8px 18px; }
-[data-style=clean] :is(.switch, .prow) { background: var(--bg); }
 
 /* Gemeinsame Stil-Details */
 .logo .i { display: none; width: 62%; height: 62%; }   /* Logo = logo.svg als Hintergrund; Papier/Terminal: einfarbiges K */
 [data-style=paper] .logo .i, [data-style=mono] .logo .i { display: block; }
-[data-style=clean] .logo { border-radius: 6px; }
 [data-style=paper] .brand, [data-style=paper] h1, [data-style=paper] h2 { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
 [data-style=paper] .logo { background: none; color: var(--text); border: 1.5px solid var(--text); }
 [data-style=paper] input, [data-style=paper] select { background: #fffdf8; }
 [data-style=mono] * { border-radius: 0 !important; }
 [data-style=mono] .logo { background: none; color: var(--accent); border: 1px solid var(--accent); }
+
+/* ---- Farbwähler (colorpick.js) und Knopf „Eigene Farbe“ ---- */
+.cp { scroll-margin: 14px; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 18px 16px; background: var(--bg2); border: 1px solid var(--line); border-radius: min(26px, var(--round)); }
+.cp-wheel { position: relative; width: min(240px, 66vw); aspect-ratio: 1; border-radius: 50% !important; cursor: crosshair; touch-action: none; user-select: none; }
+.cp-wheel::before { content: ""; position: absolute; inset: 0; border-radius: 50%; filter: brightness(var(--cpv, 1));
+  background: radial-gradient(closest-side, #fff, transparent), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.cp-wheel:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+.cp-wheel > i { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50% !important; border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .55); pointer-events: none; }
+.cp-row { display: flex !important; flex-direction: row !important; align-items: center; gap: 12px; width: 100%; max-width: 330px; color: var(--muted); font-size: 13px; }
+.cp-v { flex: 1; min-width: 0; height: 28px; margin: 0; padding: 0 !important; background: none !important; border: none !important; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.cp-v::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #000, var(--cph, #fff)); border: 1px solid var(--line); }
+.cp-v::-moz-range-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #000, var(--cph, #fff)); border: 1px solid var(--line); }
+.cp-v::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .5); }
+.cp-v::-moz-range-thumb { width: 26px; height: 26px; border: none; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .5); }
+.cp-now { flex: none; width: 42px; height: 42px; border-radius: 50% !important; border: 2px solid var(--line); }
+.cp-hex { flex: 1; width: auto !important; min-width: 0; font-family: ui-monospace, Consolas, monospace !important; }
+.cp-hex.invalid { border-color: var(--err) !important; }
+.cp-dark[hidden] { display: none !important; }
+.cp-rgb { flex: none; font-variant-numeric: tabular-nums; }
+.ownc { position: relative; background: conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; }
+.ownc::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--ownc, var(--bg2)); }
+/* Vorschau der Designs: kleine Seite mit Zeile, ausgewählter Pille und großem Knopf */
+.look { gap: 6px !important; padding: 11px !important; }
+.look i { width: 100%; height: 13px !important; border-radius: min(7px, var(--round)) !important; background: var(--bg2) !important; border: 1px solid var(--line); }
+.look i:nth-child(2) { width: 62%; background: var(--accent-bg) !important; border-color: var(--accent); }
+.look i.b { margin-bottom: 4px; height: 19px !important; border: none; border-radius: min(10px, var(--round)) !important; background: var(--grad) !important; }
+.look[data-style=clean] i:first-child { border-color: transparent; }
+.look[data-style=clean] i:nth-child(2) { background: var(--accent) !important; }
+.look small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+
+/* ---- Farbe berechnen (Erklärung oben). Ältere WebViews können das nicht und nehmen überall die Farbe selbst. */
+@supports (color: oklch(from red l c h)) {
+  :root { --on: oklch(from var(--accent) clamp(0, (.7 - l) * 1000, 1) 0 0); }
+  :root, [data-style] { --accent2: oklch(from var(--accent) max(l, .56) c h); }
+  [data-style=paper] { --accent2: oklch(from var(--accent) min(l, .6) c h); }
+  @media (prefers-color-scheme: light) { :root:not([data-style]), [data-style=classic] { --accent2: oklch(from var(--accent) min(l, .6) c h); } }
+  :root, [data-style=classic] { --grad: linear-gradient(135deg, var(--accent), oklch(from var(--accent) calc(l - .06) c h)); }
+  [data-style=clean], [data-style=paper], [data-style=mono] { --grad: var(--accent); }
+}

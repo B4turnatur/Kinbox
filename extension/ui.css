@@ -32,7 +32,7 @@ input.invalid { border-color: var(--err); }
   border-bottom: 2px solid transparent;
 }
 .tab.active { color: var(--text); border-color: var(--accent); }
-.tab b { background: var(--accent); color: #fff; border-radius: min(10px, var(--round)); padding: 0 6px; font-size: 11px; margin-left: 3px; }
+.tab b { background: var(--accent); color: var(--on); border-radius: min(10px, var(--round)); padding: 0 6px; font-size: 11px; margin-left: 3px; }
 .icon-btn { background: none; border: none; color: var(--muted); font-size: 16px; padding: 6px 8px; border-radius: var(--round); margin-left: auto; }
 .icon-btn:hover { background: var(--bg3); color: var(--text); }
 .url-row .icon-btn { margin-left: 0; }
@@ -90,9 +90,7 @@ input.invalid { border-color: var(--err); }
 /* ---- Auswahl: was (Leiste) und wie (passende Pillen darunter) ---- */
 .kinds { margin: 14px 0 10px; }
 .kinds button { padding: 9px 2px; font-size: 13px; }
-[data-style] .kinds.seg button.active { background: var(--accent); color: #fff; box-shadow: none; }
-[data-style=paper] .kinds.seg button.active { color: #fbf9f4; }
-[data-style=mono] .kinds.seg button.active { color: var(--bg); }
+[data-style] .kinds.seg button.active { background: var(--accent); color: var(--on); box-shadow: none; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .choices button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 50px; padding: 6px 16px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--round); text-align: left; transition: border-color .15s, background .15s; }
 @media (hover: hover) { .choices button:hover { border-color: var(--accent); } }
@@ -102,7 +100,7 @@ input.invalid { border-color: var(--err); }
 .choices .i { color: var(--accent2); }
 .choices button.active { background: var(--accent-bg); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .choices button.ghost { background: none; border-style: dashed; }
-.choices .tag { font-size: 10px; font-weight: 700; background: var(--accent); color: #fff; border-radius: 4px; padding: 0 4px; margin-left: 5px; vertical-align: 1px; }
+.choices .tag { font-size: 10px; font-weight: 700; background: var(--accent); color: var(--on); border-radius: 4px; padding: 0 4px; margin-left: 5px; vertical-align: 1px; }
 .more { margin-top: 8px; }
 .cliphint { display: flex; align-items: center; margin-bottom: 10px; background: var(--accent-bg); border: 1px solid var(--accent); border-radius: var(--round); }
 .cliptext { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 16px; background: none; border: none; font-weight: 600; text-align: left; }
@@ -154,7 +152,7 @@ input.invalid { border-color: var(--err); }
 .actionbar-top { margin-bottom: 6px; }
 .actionbar-top .switch { padding: 0 6px; }
 .primary {
-  width: 100%; border: none; border-radius: var(--round); padding: 11px; color: #fff; font-weight: 700; font-size: 14px;
+  width: 100%; border: none; border-radius: var(--round); padding: 11px; color: var(--on); font-weight: 700; font-size: 14px;
   background: var(--grad); display: flex; flex-direction: column; align-items: center; gap: 1px;
   transition: transform .1s, filter .15s;
 }
@@ -209,26 +207,19 @@ input.invalid { border-color: var(--err); }
 
 /* ---- Stil-Feinheiten ---- */
 [data-style=clean] .status.ok i, [data-style=mono] .status.ok i { box-shadow: none; }
-[data-style=clean] .seg button.active { box-shadow: 0 0 0 1px var(--line); }
-[data-style=clean] .primary { flex-direction: row; justify-content: center; gap: 8px; padding: 9px; font-size: 13px; font-weight: 600; }
-[data-style=clean] .primary small::before { content: "·"; margin-right: 8px; opacity: .6; }
-[data-style=clean] .choices button.active, [data-style=clean] .chips button.active { background: var(--bg2); box-shadow: inset 0 0 0 1px var(--accent); }
-[data-style=clean] .topbar, [data-style=clean] .actionbar { background: var(--bg); }
-[data-style=clean] :is(.media, .choices button, .card, .job) { background: var(--bg); }
-[data-style=clean] :is(.tab b, .choices .tag) { border-radius: 4px; }
 
 [data-style=paper] .meta .title, [data-style=paper] .jgroup h2, [data-style=paper] .job .jn { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
 [data-style=paper] .brand { font-size: 16px; }
 [data-style=paper] .seg, [data-style=paper] .seg button, [data-style=paper] .chips button { border-radius: 2px; }
 [data-style=paper] .seg button.active { box-shadow: inset 0 -2px 0 var(--accent); background: var(--bg2); }
-[data-style=paper] .primary { color: #fbf9f4; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+[data-style=paper] .primary { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
 [data-style=paper] .primary small { text-transform: none; letter-spacing: 0; }
 [data-style=paper] .toast { box-shadow: 0 6px 18px rgba(60, 45, 20, .18); }
 
 [data-style=mono] .tab.active::before { content: "> "; color: var(--accent); }
 [data-style=mono] .tab.active { border-color: transparent; }
 [data-style=mono] .lbl::before { content: "# "; color: var(--accent); }
-[data-style=mono] .primary { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; color: var(--bg); }
+[data-style=mono] .primary { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; }
 [data-style=mono] .primary small { text-transform: none; letter-spacing: 0; }
 [data-style=mono] .seg button.active { box-shadow: inset 0 0 0 1px var(--accent); }
 #clearDone { flex: none; }

@@ -5,8 +5,8 @@
   margin-right: 8px;
   height: 36px;
   border-radius: 18px;
-  background: linear-gradient(135deg, var(--kb-accent, #3d6af2), oklch(from var(--kb-accent, #3d6af2) l c calc(h + var(--kb-shift, -28))));
-  color: #fff;
+  background: linear-gradient(135deg, var(--kb-accent, #3d6af2), oklch(from var(--kb-accent, #3d6af2) calc(l - .06) c h));
+  color: oklch(from var(--kb-accent, #3d6af2) clamp(0, (.7 - l) * 1000, 1) 0 0);
   font-family: "Roboto", "Arial", sans-serif;
   flex: none;
   z-index: 50;
@@ -52,7 +52,7 @@
   color: #ececf1;
 }
 #kinbox-menu button:hover { background: #2d2d35; }
-#kinbox-menu .kinbox-accent { color: color-mix(in oklab, var(--kb-accent, #3d6af2) 65%, white); border-top: 1px solid #333; border-radius: 0 0 8px 8px; margin-top: 4px; }
+#kinbox-menu .kinbox-accent { color: oklch(from var(--kb-accent, #3d6af2) max(l, .6) c h); border-top: 1px solid #333; border-radius: 0 0 8px 8px; margin-top: 4px; }
 
 #kinbox-btn.kinbox-floating { position: fixed; right: 24px; bottom: 24px; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); z-index: 2000; }
 

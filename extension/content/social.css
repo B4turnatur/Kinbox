@@ -5,8 +5,8 @@
   align-items: center;
   height: 32px;
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--kb-accent, #3d6af2), oklch(from var(--kb-accent, #3d6af2) l c calc(h + var(--kb-shift, -28))));
-  color: #fff;
+  background: linear-gradient(135deg, var(--kb-accent, #3d6af2), oklch(from var(--kb-accent, #3d6af2) calc(l - .06) c h));
+  color: oklch(from var(--kb-accent, #3d6af2) clamp(0, (.7 - l) * 1000, 1) 0 0);
   box-shadow: 0 4px 18px rgba(0, 0, 0, .45);
   font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   pointer-events: auto;
@@ -22,7 +22,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #fff;
+  color: inherit;
   font: inherit;
 }
 #kinbox-float .kinbox-f-main { padding: 0 9px 0 11px; border-radius: 16px 0 0 16px; }
@@ -57,7 +57,7 @@
   color: #ececf1;
 }
 #kinbox-float .kinbox-f-menu button:hover { background: #2d2d35; }
-#kinbox-float .kinbox-f-menu .kinbox-f-accent { color: color-mix(in oklab, var(--kb-accent, #3d6af2) 65%, white); border-top: 1px solid #333; border-radius: 0 0 8px 8px; margin-top: 4px; }
+#kinbox-float .kinbox-f-menu .kinbox-f-accent { color: oklch(from var(--kb-accent, #3d6af2) max(l, .6) c h); border-top: 1px solid #333; border-radius: 0 0 8px 8px; margin-top: 4px; }
 
 /* Stile aus Einstellungen → Aussehen (data-kb-style setzt das Content-Skript) */
 html[data-kb-style=clean] #kinbox-float, html[data-kb-style=mono] #kinbox-float { background: var(--kb-accent, #3d6af2); }

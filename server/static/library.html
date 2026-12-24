@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/static/icon.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/intro.js"></script>
+<script src="/static/colorpick.js" defer></script>
 <script>
 // Aussehen sofort setzen (sonst blitzt kurz das Standard-Design auf); gespeichert wird es im Profil
 function applyLook(l) {
@@ -16,7 +17,6 @@ function applyLook(l) {
   document.documentElement.dataset.style = l.style || "classic";
   const accent = l.accent || "#3d6af2";
   document.documentElement.style.setProperty("--accent", accent);
-  document.documentElement.style.setProperty("--shift", accent === "#3d6af2" ? -28 : 28);   // s. theme.css
   try { localStorage.setItem("kinbox_look", JSON.stringify(l)); } catch {}
 }
 try { applyLook(JSON.parse(localStorage.getItem("kinbox_look") || "{}")); } catch {}
@@ -49,7 +49,7 @@ header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, va
 .btn { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--round); padding: 8px 15px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
 @media (hover: hover) { .btn:hover { border-color: var(--accent); } }
 a.btn { text-decoration: none; }
-.btn.primary { background: var(--grad); border: none; color: #fff; }
+.btn.primary { background: var(--grad); border: none; color: var(--on); }
 .btn.danger { color: var(--err); }
 .tools { max-width: 1280px; margin: 0 auto; padding: 0 16px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .search { position: relative; flex: 1 1 200px; display: flex; }
@@ -132,16 +132,16 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .pc:active { transform: scale(.92); }
 .pc:focus-visible, .rng:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pc .i { width: 20px; height: 20px; }
-#pPlay { background: var(--accent); color: #fff; }
+#pPlay { background: var(--accent); color: var(--on); }
 #pPlay:hover { filter: brightness(1.15); }
 .ptime { font-size: 12.5px; font-variant-numeric: tabular-nums; margin: 0 8px; white-space: nowrap; opacity: .92; }
 /* Regler (Zeitleiste + Lautstärke): --p = gefüllter Teil, --b = schon geladen */
 .rng { --p: 0%; --b: 0%; -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; display: block; }
 .rng::-webkit-slider-runnable-track { height: 5px; border-radius: 5px; transition: height .12s;
-  background: linear-gradient(90deg, var(--accent), var(--accent2, var(--accent))) 0 / var(--p) 100% no-repeat,
+  background: linear-gradient(var(--accent), var(--accent)) 0 / var(--p) 100% no-repeat,
               linear-gradient(rgba(255,255,255,.42), rgba(255,255,255,.42)) 0 / var(--b) 100% no-repeat, rgba(255,255,255,.2); }
 .rng::-moz-range-track { height: 5px; border-radius: 5px;
-  background: linear-gradient(90deg, var(--accent), var(--accent2, var(--accent))) 0 / var(--p) 100% no-repeat,
+  background: linear-gradient(var(--accent), var(--accent)) 0 / var(--p) 100% no-repeat,
               linear-gradient(rgba(255,255,255,.42), rgba(255,255,255,.42)) 0 / var(--b) 100% no-repeat, rgba(255,255,255,.2); }
 .rng::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; margin-top: -5px; border-radius: 50%; background: #fff; border: none;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent), 0 1px 4px rgba(0,0,0,.5); transform: scale(0); transition: transform .12s; }
@@ -196,9 +196,7 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .quick > * { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: none; border: none; color: var(--text); font-size: 12px; font-weight: 600; text-align: center; text-decoration: none; }
 .quick .i { width: 52px; height: 52px; padding: 15px; border-radius: min(50%, var(--round)); background: var(--bg3); border: 1px solid var(--line); transition: background .15s, border-color .15s; }
 .quick > *:hover .i { border-color: var(--accent); }
-.quick > .main .i { background: var(--accent); border-color: var(--accent); color: #fff; }
-[data-style=paper] .quick > .main .i { color: #fbf9f4; }
-[data-style=mono] .quick > .main .i { color: var(--bg); }
+.quick > .main .i { background: var(--accent); border-color: var(--accent); color: var(--on); }
 .quick > [aria-pressed=true] .i, .quick > [aria-expanded=true] .i { background: var(--accent-bg); border-color: var(--accent); color: var(--accent2); }
 #pMoreBox { margin-top: 14px; }
 .editbox { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
@@ -254,7 +252,7 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 @media (max-width: 380px) { .scopes button { padding: 7px 8px !important; } #feedBtn { padding: 7px 10px; } }
 .scopes button { background: none; border: none; padding: 7px 12px; border-radius: var(--round); color: var(--muted); font-weight: 600; font-size: 13px; }
 .scopes button.active { background: var(--bg2); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-.scopes b { background: var(--accent); color: #fff; border-radius: min(9px, var(--round)); padding: 0 6px; font-size: 11px; margin-left: 3px; }
+.scopes b { background: var(--accent); color: var(--on); border-radius: min(9px, var(--round)); padding: 0 6px; font-size: 11px; margin-left: 3px; }
 .thumb .owner { position: absolute; bottom: 6px; left: 6px; width: 26px; height: 26px; font-size: 14px; }
 .thumb .shr { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.65); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 5px; }
 .thumb .pin + .shr { right: 30px; }
@@ -328,7 +326,7 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .cropbar .rng { flex: 1; min-width: 60px; }
 .cropbar .rng::-webkit-slider-thumb { transform: scale(1); }
 .colors { display: flex; gap: 8px; flex-wrap: wrap; }
-.colors button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; }
+.colors button { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; }
 .colors button.active { border-color: var(--text); }
 .people { display: flex; flex-direction: column; gap: 10px; }
 /* Person oder Abo: eine Zeile, Antippen klappt die Möglichkeiten auf */
@@ -337,7 +335,7 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .person .edit { display: flex; flex-direction: column; gap: 10px; }
 .person .usage { padding: 4px 0 0; }
 .pbox .prow { min-height: 44px; }
-.tag { font-size: 10px; font-weight: 700; background: var(--accent); color: #fff; border-radius: 4px; padding: 1px 5px; vertical-align: 2px; margin-left: 4px; }
+.tag { font-size: 10px; font-weight: 700; background: var(--accent); color: var(--on); border-radius: 4px; padding: 1px 5px; vertical-align: 2px; margin-left: 4px; }
 
 /* ---- Stile (theme.css) ---- */
 .looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -354,11 +352,9 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .thumb .pin + .shr { right: 34px; }
 .close { display: grid; place-items: center; }
 [data-style=paper] .info .title, [data-style=paper] #picker h1 { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
-[data-style=paper] .btn.primary, [data-style=paper] .scopes b, [data-style=paper] .tag { color: #fbf9f4; }
 [data-style=paper] .card:hover, [data-style=mono] .card:hover { transform: none; }
-[data-style=clean] .scopes button.active { box-shadow: 0 0 0 1px var(--line); }
-[data-style=clean] .card, [data-style=clean] .job, [data-style=clean] .notice { background: var(--bg); }
-[data-style=mono] .btn.primary { color: var(--bg); text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
+[data-style=clean] .scopes button.active { background: #2e2e33; box-shadow: none; }
+[data-style=mono] .btn.primary { text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
 [data-style=mono] .scopes button.active { box-shadow: inset 0 0 0 1px var(--accent); }
 [data-style=mono] .chip.active { color: var(--accent); }
 [data-style=mono] #askDlg, [data-style=mono] #setDlg { border: 1px solid var(--line); }
@@ -477,7 +473,7 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
 .mchips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 10px 8px; }
 .mchip { all: unset; box-sizing: border-box; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); font-size: 13px; cursor: pointer; }
 .mchip:hover { background: rgba(255,255,255,.1); }
-.mchip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mchip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on); }
 .msw { all: unset; box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); cursor: pointer; }
 .msw[aria-pressed=true] { box-shadow: 0 0 0 2px rgba(18,18,24,1), 0 0 0 4px #fff; border-color: transparent; }
 .mstep { all: unset; width: 34px; height: 32px; display: grid; place-items: center; border-radius: 50%; font-size: 18px; cursor: pointer; background: rgba(255,255,255,.1); }
@@ -553,7 +549,6 @@ body:not(.at-home) :is(#hero, #home) { display: none; }
   .row-s { margin-top: 26px; }
   .rail { --w: 200px; gap: 10px; } .rail.wide { --w: 270px; } .rail.music { --w: 140px; } .rail.clips { --w: 138px; }
 }
-[data-style=paper] .hero .btn.primary { background: #fbf9f4; color: #211d16; }
 
 /* ---- Karten: durchs Video fahren (Maus) */
 .scrub { position: absolute; inset: 0; background-repeat: no-repeat; border-radius: inherit; }
@@ -930,13 +925,14 @@ if (document.documentElement.classList.contains("in-app")) {
     <div class="hint">Gilt für dein Profil: in der App, in der Mediathek und in der Browser-Erweiterung.</div>
     <h2>Stil</h2>
     <div class="looks" id="profLooks">
-      <button type="button" class="look" data-style="classic"><i></i><i></i><i class="b"></i><b>Klassisch</b></button>
-      <button type="button" class="look" data-style="clean"><i></i><i></i><i class="b"></i><b>Schlicht</b></button>
-      <button type="button" class="look" data-style="paper"><i></i><i></i><i class="b"></i><b>Papier</b></button>
-      <button type="button" class="look" data-style="mono"><i></i><i></i><i class="b"></i><b>Terminal</b></button>
+      <button type="button" class="look" data-style="classic"><i></i><i></i><i class="b"></i><b>Klassisch</b><small>Hell oder dunkel</small></button>
+      <button type="button" class="look" data-style="clean"><i></i><i></i><i class="b"></i><b>Schlicht</b><small>Tiefschwarz für OLED</small></button>
+      <button type="button" class="look" data-style="paper"><i></i><i></i><i class="b"></i><b>Papier</b><small>Warm und hell</small></button>
+      <button type="button" class="look" data-style="mono"><i></i><i></i><i class="b"></i><b>Terminal</b><small>Eckig, Computer-Schrift</small></button>
     </div>
     <h2>Farbe</h2>
     <div class="colors" id="profAccents"></div>
+    <div id="ownColor" hidden></div>
   </div>
 
   <!-- Nur im Browser; in der App öffnet „App & Verbindung“ die Einstellungen der App -->
@@ -3153,7 +3149,20 @@ function drawLook() {
   const l = { ...LOOK, ...(me.look || {}) };
   $$("#profLooks .look").forEach((b) => { b.classList.toggle("active", b.dataset.style === l.style); b.setAttribute("aria-pressed", b.dataset.style === l.style); });
   $$("#profAccents button").forEach((b) => { b.classList.toggle("active", b.dataset.c === l.accent); b.setAttribute("aria-pressed", b.dataset.c === l.accent); });
+  const own = !ACCENTS.includes(l.accent), last = own ? l.accent : store.get("kinbox_own");
+  if (own) store.set("kinbox_own", l.accent);
+  const b = $("#ownBtn");
+  b.classList.toggle("active", own); b.setAttribute("aria-pressed", own); b.style.setProperty("--ownc", last || "var(--bg2)");
   applyLook(me.look);
+}
+let ownPick = null;
+function toggleOwn(open) {
+  fold($("#ownBtn"), $("#ownColor"), open);
+  if (!open) return;
+  const start = { ...LOOK, ...(me.look || {}) }.accent;
+  ownPick ||= kbColor($("#ownColor"), { input: (c) => applyLook({ ...LOOK, ...(me.look || {}), accent: c }), change: (c) => setLook({ accent: c }) });
+  ownPick.set(start);
+  $("#ownColor").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
 }
 async function setLook(patch) {   // gilt sofort, ohne „Speichern“
   const was = me.look;
@@ -3162,9 +3171,14 @@ async function setLook(patch) {   // gilt sofort, ohne „Speichern“
   try { await api("/api/me", { method: "POST", body: JSON.stringify({ look: me.look }) }); }
   catch (e) { me.look = was; drawLook(); shareProfile(); toast(e.message, true); }
 }
-$("#profAccents").innerHTML = ACCENTS.map((c, i) => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Akzentfarbe ${i + 1}"></button>`).join("");
+$("#profAccents").innerHTML = ACCENTS.map((c, i) => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Akzentfarbe ${i + 1}"></button>`).join("")
+  + `<button type="button" class="ownc" id="ownBtn" title="Eigene Farbe" aria-label="Eigene Farbe" aria-expanded="false" aria-controls="ownColor"></button>`;
 $("#profLooks").onclick = (e) => { const b = e.target.closest(".look"); if (b) setLook({ style: b.dataset.style }); };
-$("#profAccents").onclick = (e) => { const b = e.target.closest("button"); if (b) setLook({ accent: b.dataset.c }); };
+$("#profAccents").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "ownBtn") return toggleOwn($("#ownColor").hidden);
+  toggleOwn(false); setLook({ accent: b.dataset.c });
+};
 $("#emoBtn").onclick = () => fold($("#emoBtn"), $("#profEmojis"), $("#profEmojis").hidden);
 
 /** Nach dem Speichern: zurück zur Übersicht mit frischem Namen und Bild */

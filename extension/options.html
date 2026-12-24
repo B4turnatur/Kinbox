@@ -19,7 +19,7 @@
   .row .field { flex: 1; min-width: 180px; margin: 0; }
   .btn { min-height: 42px; background: var(--bg3); border: 1px solid var(--line); border-radius: var(--round); padding: 8px 16px; font-weight: 600; }
   .btn:hover { border-color: var(--accent); }
-  .btn.accent { background: var(--grad); border: none; color: #fff; }
+  .btn.accent { background: var(--grad); border: none; color: var(--on); }
   .result { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: min(20px, var(--round)); background: var(--bg2); display: none; }
   .result.ok { display: block; border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
   .result.bad { display: block; border-color: color-mix(in srgb, var(--err) 55%, transparent); }
@@ -135,13 +135,14 @@
   <p>Gilt für dein Profil – auch in der Mediathek und in der App.</p>
   <label class="lbl">Stil</label>
   <div class="looks" id="looks">
-    <button class="look" data-style="classic"><i></i><i></i><i class="b"></i><b>Klassisch</b></button>
-    <button class="look" data-style="clean"><i></i><i></i><i class="b"></i><b>Schlicht</b></button>
-    <button class="look" data-style="paper"><i></i><i></i><i class="b"></i><b>Papier</b></button>
-    <button class="look" data-style="mono"><i></i><i></i><i class="b"></i><b>Terminal</b></button>
+    <button class="look" data-style="classic"><i></i><i></i><i class="b"></i><b>Klassisch</b><small>Hell oder dunkel</small></button>
+    <button class="look" data-style="clean"><i></i><i></i><i class="b"></i><b>Schlicht</b><small>Tiefschwarz für OLED</small></button>
+    <button class="look" data-style="paper"><i></i><i></i><i class="b"></i><b>Papier</b><small>Warm und hell</small></button>
+    <button class="look" data-style="mono"><i></i><i></i><i class="b"></i><b>Terminal</b><small>Eckig, Computer-Schrift</small></button>
   </div>
   <label class="lbl">Farbe</label>
   <div class="swatches" id="accents"></div>
+  <div id="ownColor" style="margin-top:14px" hidden></div>
 </section>
 
 <section class="panel" id="presetPanel">
@@ -158,6 +159,7 @@
 
 <p class="muted" style="text-align:center">Nur im Heimnetz nutzen – den Port nicht im Router freigeben. Für unterwegs lieber VPN (z. B. WireGuard/Tailscale).</p>
 <script src="lib/i18n.js" data-auto></script>
+<script src="lib/colorpick.js"></script>
 <script type="module" src="options.js"></script>
 </body>
 </html>

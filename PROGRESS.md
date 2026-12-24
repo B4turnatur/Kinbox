@@ -7,20 +7,18 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **4.4.2** (Erweiterung 4.4.2) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.1: Erweiterung holt ihre Updates selbst, auch bei Server auf NAS/anderem PC.
+- Version **4.4.3** (Erweiterung 4.4.3) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.2: Löschen-Taste direkt im Player mit „Rückgängig“, Hinweis für Brave auf der Seite „Aktualisierung“, Spaß beim Logo.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
-- Auf `main`, noch nicht veröffentlicht: **4.4.3** (Erweiterung 4.4.3) – Hinweis für Brave auf der Seite „Aktualisierung“; Löschen-Taste direkt im Player (ein Klick, 6 s „Rückgängig“); Spaß: fünfmal schnell aufs Logo klicken.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-0. **4.4.3 veröffentlichen**, nur wenn der Nutzer es ausdrücklich sagt.
-0. **Erweiterungs-Update mit Server auf einem NAS prüfen:** 4.4.2 ein letztes Mal von Hand einspielen, unter „Aktualisierung“ den Ordner einmal auswählen; beim nächsten Update „Aktualisieren“ klicken. Fragt Chrome bei der Erweiterung wirklich nach „bei jedem Besuch“? (Dialoge ließen sich nicht automatisch testen, Erlaubnis war im Testprofil vorgemerkt.)
+0. **Erweiterungs-Update mit Server auf einem NAS prüfen:** Server auf 4.4.3 bringen, dann muss die Erweiterung 4.4.2 sich per „Aktualisieren“ selbst erneuern (erster echter Durchlauf). Fragt der Browser wirklich nach „bei jedem Besuch“? In Brave vorher den Schalter für die Ordnerauswahl einschalten.
 0. **An der echten Kinbox.exe prüfen:** Ordner `Erweiterung` erscheint (seit 4.4.0), Erweiterung einmal daraus laden, beim nächsten Update kommt sie von selbst mit (bisher in Chrome mit nachgestelltem Ordner geprüft; Inhalt der veröffentlichten exe geprüft, nicht gestartet). Außerdem „Nur ein Stück laden …“ auf echtem YouTube anklicken.
 0. **Neue Erweiterung im Alltag prüfen** (Nutzer wollte vor dem Release nicht testen): Knöpfe auf echtem TikTok/Instagram/X/Reddit, Abo und Sammlung mit der echten Mediathek. YouTube-Seite wurde in Chrome angesehen.
 0. **Rückmeldung zur neuen Webseite** mit der echten Mediathek am PC abwarten (bisher nur Testdaten).
-1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.4.2 selbst anbieten, sobald der Server auf 4.4.2 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
+1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.4.3 selbst anbieten, sobald der Server auf 4.4.3 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo und das alte Violett.
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Leiste unten, Profil-Seite, Download-Seite mit Link-Vorschlag, PIN-Tastatur und Startanimation (auch älteres Android), Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
 4. **Mit echten Seiten prüfen:** liefert yt-dlp bei YouTube/TikTok Hashtags (`tags`/`desc`)? Online-Untertitel bei YouTube? Knöpfe der Erweiterung auf echtem YouTube/TikTok/Instagram?

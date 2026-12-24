@@ -9,12 +9,13 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Aktueller Stand
 - Version **4.2.0** (Erweiterung 4.2.0) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.1.1: drei Aufbauten der Webseite am PC (Seitenleiste = Standard, Kino, Legacy).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
+- Auf `main`, noch nicht veröffentlicht: **4.2.1** mit Animationen beim Reiterwechsel (Seitenleiste, Kino) und mittigem Kino-Menü.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-0. **Rückmeldung zur neuen Webseite (4.2.0)** abwarten: Seitenleiste und Kino mit der echten Mediathek am PC (bisher nur Testdaten).
+0. **4.2.1 veröffentlichen**, wenn der Nutzer es ausdrücklich sagt (er probiert die Animationen gerade in der Testversion aus). **Rückmeldung zur neuen Webseite (4.2.0)** abwarten: Seitenleiste und Kino mit der echten Mediathek am PC (bisher nur Testdaten).
 1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.2.0 selbst anbieten, sobald der Server auf 4.2.0 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo und das alte Violett.
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Leiste unten, Profil-Seite, Download-Seite mit Link-Vorschlag, PIN-Tastatur und Startanimation (auch älteres Android), Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
@@ -24,6 +25,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Entscheidungen & Gründe
 **Allgemein**
 - Aufbau der Webseite (`user.look.layout`: `side`/`kino`/`legacy`, leer = `side`): jedes Bedienteil gibt es nur einmal, `kbPlace()` setzt es um, Aussehen im CSS unter `[data-layout]`. Unter 901 px und in der App immer `legacy`. Neue Teile im Kopf in `PLACES` für alle drei eintragen.
+- Reiterwechsel: `markNav()` lässt eine Markierung (`.navglide`) gleiten; im Kino schiebt `pageTurn()` die ganze Seite per View Transition, Richtung aus `navPlace()`. Kopf (`.bar`) und Mini-Player stehen still. `view-transition-name` nur während des Wechsels (`.kb-turn`), sonst verliert das Menü seine Unschärfe. Legacy bleibt ohne.
 - Drei Entwürfe gezeigt; „Kacheln“ (Mosaik) nicht genommen.
 - WebView vergrößert bei geänderter Android-Schriftgröße kleine und große Schrift verschieden stark: Größen nachmessen (`getBoundingClientRect`), nie `getComputedStyle().fontSize` weiterrechnen.
 - Startton wird im Browser erzeugt (Web Audio) statt als Datei mitgeliefert – klein, keine fremden Rechte. Auf der Webseite bleibt er meist still, weil Browser Ton ohne Antippen sperren.
@@ -106,6 +108,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.2.1 Markierung gleitet beim Reiterwechsel, im Kino schiebt sich die ganze Seite nach links/rechts, Kino-Menü genau in der Seitenmitte – library.html (`markNav()`, `pageTurn()`, `showLib()`)
 - 2026-12-24 – 4.2.0 Webseite am PC mit drei Aufbauten zur Auswahl (Seitenleiste, Kino, Legacy) unter Profil → Design; Logo in Papier/Terminal sitzt wieder im Rahmen – library.html (`kbPlace()`, `drawColls()`), server.py (`LOOK_LAYOUTS`), intro.js, i18n.js, tests/test_hardening.py
 - 2026-12-24 – 4.1.1 App merkt sich je Seite Stelle, Bereich, Filter und Aufgeklapptes (`kbMem`), nochmal Antippen scrollt nach oben, Kopf der Mediathek bleibt stehen, Zurück-Taste aus Unterseiten zur Übersicht; Startanimation ohne Sprung bei anderer Android-Schriftgröße – intro.js, popup.js, library.html, app.js, nav.js, MainActivity.kt
 - 2026-12-24 – 4.1.0 Inhalt gleitet beim Seitenwechsel weich von unten herein, Kopf und Leiste bleiben stehen (`kbUp()`; nicht bei „weniger Bewegung“) – intro.js, theme.css, popup.js, app.js, library.html
@@ -116,8 +119,7 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 4.0.0 Auswahl vereint, „Mehr Optionen“ als Liste, Player mit vier runden Knöpfen, Familie/Abos aufklappbar, Aufräumen mit Pillen, App-Einstellungen in vier Seiten, Felder/Schalter/Überschriften überall gleich – theme.css, ui.css, popup.*, options.*, library.html, app.js, i18n.js
 - 2026-12-24 – 3.29.0 vor dem Herunterladen umbenennen (Option `name`): Stift auf der Download-Seite, Feld im Link-Fenster, `/api/add?name=` – server.py (`custom_name()`, `place_named()`), popup.*, library.html, tests/test_name.py
 - 2026-12-24 – 3.28.2 (nie einzeln veröffentlicht) Knöpfe als Pillen, Suchleiste mit Filter-Symbol, Filter-Pille, Logo gleitet beim Wechsel zur Mediathek hin und zurück, kein blauer Antipp-Schleier – library.html, ui.css, theme.css (`.kbfrom`), app.js, nav.js, NavBar.kt
-- 2026-12-24 – 3.28.0/3.28.1 PIN-Eingabe gegen Doppelklick abgesichert, Download-Seite mit Link-Vorschlag und gemerkter Auswahl, Warteschlange in Gruppen, Profil-Seite, Leiste mit vier Punkten, ein Design für alle Seiten, PIN über Handy-Tastatur, Startanimation – popup.*, ui.css, library.html, intro.js, common.js, app.js, nav.js, MainActivity.kt, NavBar.kt
-- 2026-12-24 – 3.27.1 Standardfarbe Blau statt Violett (auch Verläufe, YouTube-Knöpfe, Einrichtungsfenster), App-Name überall in Unbounded – theme.css, theme.js, library.html, server.py, content/*, NavBar.kt
+- 2026-12-24 – 3.27.1–3.28.1 Standardfarbe Blau, App-Name in Unbounded, PIN-Eingabe gegen Doppelklick abgesichert, Download-Seite mit Link-Vorschlag und gemerkter Auswahl, Warteschlange in Gruppen, Profil-Seite, Leiste mit vier Punkten, ein Design für alle Seiten, PIN über Handy-Tastatur, Startanimation – popup.*, ui.css, library.html, intro.js, common.js, app.js, nav.js, MainActivity.kt, NavBar.kt
 - 2026-12-24 – 3.25.0–3.27.0 eigene Profilbilder, neues Logo, App aktualisiert sich über den Server, Leiste unten in der App – NavBar.kt, nav.js, Update.kt, MainActivity.kt, server.py, library.html, tests/test_avatar.py, tests/test_android_update.py
 - 2026-11-23 bis 12-22 – 3.24.0 Startseite, Clips, Mini-Player, Karten-Vorschau; 3.22.0 automatische Sammlungen nach Hashtags, 3.23.0 Player: eigene Untertitel, Zahnrad-Menü, Online-Untertitel
 - 2026-09-27 bis 11-19 – 1.0–3.21.5 Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

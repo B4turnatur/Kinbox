@@ -719,6 +719,20 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   & .scopes button.active b { background: color-mix(in srgb, var(--on) 24%, transparent); }
 }
 
+/* Reiter wechseln (markNav, pageTurn): .navglide = die gleitende Markierung, so lange zeigen die Reiter selbst keine */
+.navglide { position: absolute; z-index: -1; border-radius: var(--round); background: var(--grad); pointer-events: none; }
+#side, #topNav { isolation: isolate; }
+.gliding :is(#scopes button.active, .colls .chip.active) { background: none !important; box-shadow: none !important; border-color: transparent !important; }
+:is([data-layout=side], [data-layout=kino]) :is(#scopes button, #side .chip) { transition: color .25s; }
+.kb-turn { & .bar { view-transition-name: kb-bar; } & #playerDlg.mini { view-transition-name: kb-mini; } }
+.kb-turn::view-transition { pointer-events: none; }        /* schnell weiterklicken bleibt möglich */
+.kb-turn::view-transition-old(root), .kb-turn::view-transition-new(root) { animation: kbturnout .52s cubic-bezier(.4, .1, .15, 1) both; mix-blend-mode: normal; }
+.kb-turn::view-transition-new(root) { animation-name: kbturnin; }
+.kb-turn::view-transition-group(kb-bar), .kb-turn::view-transition-group(kb-mini), .kb-turn::view-transition-new(kb-bar), .kb-turn::view-transition-new(kb-mini) { animation: none; }
+.kb-turn::view-transition-old(kb-bar), .kb-turn::view-transition-old(kb-mini) { display: none; }
+@keyframes kbturnout { to { transform: translateX(calc(var(--turn) * -100%)); } }
+@keyframes kbturnin { from { transform: translateX(calc(var(--turn) * 100%)); } }
+
 /* ---- Seitenleiste */
 [data-layout=side] {
   --side: 276px;
@@ -769,14 +783,16 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
 
 /* ---- Kino: Bild bis zum Rand, Kopf schwebt darüber, die erste Reihe ragt ins Bild */
 [data-layout=kino] {
-  & .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto auto; gap: 10px; padding: 20px 48px; }
+  & .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; padding: 20px 48px; }   /* Menü genau in der Mitte der Seite */
+  & #topEnd { display: flex; justify-content: flex-end; align-items: center; gap: 10px; min-width: 0; }
+  & #topEnd > :is(.btn, .who) { flex: none; min-height: 46px; padding-inline: 20px; }
   & .bar .stats { display: none; }
-  & #topNav { display: flex; gap: 2px; padding: 4px; border-radius: var(--round); background: var(--bg3); }
+  & #topNav { position: relative; display: flex; gap: 2px; padding: 4px; border-radius: var(--round); background: var(--bg3); }
   & .scopes { gap: 2px; }
   & :is(.scopes button, #feedBtn) { min-height: 40px; padding: 0 17px !important; font-size: 15px; align-self: auto; }
   & :is(.scopes, #feedBtn) .i { width: 18px; height: 18px; }
-  & .search { justify-self: end; width: 46px; transition: width .28s cubic-bezier(.2, .8, .2, 1); }
-  & .search:is(:focus-within, :has(#q:not(:placeholder-shown)), :has([aria-expanded=true]), :has(#filterBtn.on)) { width: min(300px, 100%); }
+  & .search { flex: none; width: 46px; z-index: 1; transition: width .28s cubic-bezier(.2, .8, .2, 1); }
+  & .search:is(:focus-within, :has(#q:not(:placeholder-shown)), :has([aria-expanded=true]), :has(#filterBtn.on)) { width: 270px; border-radius: var(--round); background: var(--solid, var(--bg2)); }   /* auf schmalen Bildschirmen über dem Menü, deshalb deckend */
   & .search:not(:focus-within, :has(#q:not(:placeholder-shown)), :has([aria-expanded=true]), :has(#filterBtn.on)) { & #q { padding: 0; cursor: pointer; } & #q::placeholder { color: transparent; } & #filterBtn { opacity: 0; pointer-events: none; } & .sico { left: 14px; color: inherit; } }
   & .who { padding: 0 !important; border: none; background: none; }
   & .who .av { width: 46px; height: 46px; font-size: 25px; }
@@ -880,18 +896,18 @@ window.kbPlace = (() => {
   const head = document.querySelector("body > header"), h = (x) => head.querySelector(x);
   const bar = h(".bar"), tools = h(".tools"), brand = h(".brand"), names = h(".names"), search = h(".search"), row = h(".collrow");
   const [stats, usage, who, add, scopes, feed, filters, colls, sel, side, foot] = ["stats", "usage", "whoBtn", "addBtn", "scopes", "feedBtn", "filters", "colls", "selBtn", "side", "sideFoot"].map(id);
-  const nav = document.createElement("nav"); nav.id = "topNav";
+  const nav = document.createElement("nav"), end = document.createElement("div"); nav.id = "topNav"; end.id = "topEnd";
   const PLACES = {
     legacy: [[names, stats], [bar, brand, add, who], [row, colls, sel], [tools, scopes, feed, search, filters, row], [head, bar, usage, tools]],
     side: [[foot, stats, usage, who], [side, brand, scopes, feed, id("sideHead"), colls, foot], [bar, search, sel, add], [tools, filters], [head, bar, tools]],
-    kino: [[names, stats], [nav, scopes, feed], [bar, brand, nav, search, add, who], [row, colls, sel], [tools, filters, row], [head, bar, usage, tools]],
+    kino: [[names, stats], [nav, scopes, feed], [end, search, add, who], [bar, brand, nav, end], [row, colls, sel], [tools, filters, row], [head, bar, usage, tools]],
   };
   let now = "legacy";
   const place = () => {
     const to = wide.matches && !root.classList.contains("in-app") && PLACES[window.kbWant] ? window.kbWant : "legacy";
     root.dataset.layout = to;
     if (to === now) return;
-    now = to; nav.remove(); row.remove();
+    now = to; nav.remove(); end.remove(); row.remove();
     for (const [box, ...parts] of PLACES[to]) box.append(...parts);
     side.hidden = to !== "side";
     if (typeof drawColls === "function") { drawColls(); dispatchEvent(new Event("resize")); }   // beim allerersten Mal gibt es noch nichts zu zeichnen
@@ -1439,7 +1455,7 @@ async function login(p) {
   $("#picker").hidden = true; setInert(false); window.kbSlide?.(); upNext = true;
   // Zustand des vorherigen Profils verwerfen
   sel = null; $("#q").value = ""; $("#site").value = ""; $("#jobs").innerHTML = ""; lastActive = 0; items = []; albums = new Map();
-  known = new Map(); queue = null; heroId = ""; stopHero(); $("#hero").innerHTML = $("#home").innerHTML = "";
+  known = new Map(); queue = null; shown = null; navKey = ""; heroId = ""; stopHero(); $("#hero").innerHTML = $("#home").innerHTML = "";
   $("#ownerFilter").innerHTML = `<option value="">Alle Personen</option>`;
   scope = "home"; load(); pollJobs();
 }
@@ -1451,6 +1467,44 @@ let favs = new Set(), colls = [], sel = null;   // sel: Set der ausgewählten Ka
 let known = new Map(), queue = null, recent = [];   // queue: Reihenfolge für Vor/Zurück · recent: zuletzt Angefangenes zuerst
 let albums = new Map(), loadGen = 0, loadSoonT;   // albums: Album-ID → Dateien (nach Name sortiert), einmal pro load()
 let upNext = true;                                       // nach einem Wechsel: Inhalt hereingleiten lassen, sobald er da ist
+let shown = null;                                         // Bereich, der gerade zu sehen ist (scope kann schon weiter sein)
+
+// ---- Reiter wechseln: Markierung gleitet (Seitenleiste und Kino), im Kino schiebt sich dazu die ganze Seite
+const navPlace = (s) => ({ home: 0, mine: 1, all: 1.5, family: 2, favs: 3 })[s] ?? 4 + colls.findIndex((c) => "coll:" + c.id === s);
+let navKey = "", navGhost = null, turning = null;
+function markNav() {
+  const lay = document.documentElement.dataset.layout, box = lay === "side" ? $("#side") : lay === "kino" ? $("#topNav") : null;
+  const list = $("#colls").getBoundingClientRect();
+  const spot = (k) => {                                   // Platz eines Reiters; in der Liste der Sammlungen nur, wenn er dort zu sehen ist
+    const el = box && k ? $(`[data-s="${CSS.escape(k)}"], [data-c="${CSS.escape(k)}"]`, box) : null, b = el?.getBoundingClientRect();
+    return b?.width && (el.dataset.s || (b.top > list.top - 8 && b.bottom < list.bottom + 8)) ? b : null;
+  };
+  const from = navKey === scope ? null : navGhost?.getBoundingClientRect() || spot(navKey);
+  $$("#scopes button").forEach((b) => b.classList.toggle("active", b.dataset.s === scope));
+  $$("#colls [data-c]").forEach((b) => b.classList.toggle("active", b.dataset.c === scope));
+  if (navKey === scope) return;
+  navKey = scope;
+  navGhost?.remove(); navGhost = null; $$(".gliding").forEach((x) => x.classList.remove("gliding"));
+  const to = spot(scope); if (!from || !to || calm.matches) return;
+  const g = navGhost = document.createElement("i"), o = box.getBoundingClientRect();
+  const at = (b) => ({ left: b.left - o.left + box.scrollLeft + "px", top: b.top - o.top + box.scrollTop + "px", width: b.width + "px", height: b.height + "px" });
+  g.className = "navglide"; g.setAttribute("aria-hidden", "true"); box.append(g); box.classList.add("gliding");
+  const end = () => { g.remove(); if (navGhost === g) { navGhost = null; box.classList.remove("gliding"); } };
+  g.animate([at(from), at(to)], { duration: 420, easing: "cubic-bezier(.3, .9, .25, 1)", fill: "both" }).finished.then(end, end);
+}
+/** Alte Seite schiebt sich hinaus, neue herein: dir 1 = nach links (Reiter weiter rechts), -1 = nach rechts. Der Kopf bleibt stehen. */
+function pageTurn(dir, show) {
+  const root = document.documentElement;
+  const go = () => { show(); scrollTo({ top: 0, behavior: "instant" }); root.classList.remove("scrolled"); };
+  if (calm.matches) return go();
+  if (!document.startViewTransition) {                    // ältere Browser: nur die neue Seite schiebt sich herein
+    go(); return void $("body > main").animate([{ transform: `translateX(${dir * 100}vw)` }, { transform: "none" }], { duration: 480, easing: "cubic-bezier(.4, .1, .15, 1)" });
+  }
+  root.style.setProperty("--turn", dir); root.classList.add("kb-turn");
+  const tr = turning = document.startViewTransition(go);
+  tr.ready.catch(() => {});
+  tr.finished.catch(() => {}).then(() => { if (turning === tr) { turning = null; root.classList.remove("kb-turn"); } });
+}
 async function load() {
   if (!token) return showPicker();
   const gen = ++loadGen;   // schneller Bereichswechsel: nur die Antwort der letzten Anfrage zählt
@@ -1458,7 +1512,12 @@ async function load() {
   try { d = await api(`/api/library?scope=${encodeURIComponent(scope)}&owner=${encodeURIComponent($("#ownerFilter").value)}`); }
   catch (e) { if (token && gen === loadGen) toast(e.message, true); return; }
   if (gen !== loadGen) return;
-  data = d;
+  const from = shown, dir = from === null || from === scope ? 0 : navPlace(scope) < navPlace(from) ? -1 : 1;
+  if (dir && document.documentElement.dataset.layout === "kino") { upNext = false; pageTurn(dir, () => showLib(d)); }
+  else showLib(d);
+}
+function showLib(d) {
+  data = d; shown = scope;
   me = data.user; isAdmin = data.is_admin;
   applyLook(me.look); shareProfile(); drawHome();
   loadPos();
@@ -1479,7 +1538,7 @@ async function load() {
   $("#whoName").textContent = me.name;
   $("#scopeAll").hidden = !isAdmin; $("#scopeAll").classList.toggle("active", scope === "all"); $("#scopeAll").setAttribute("aria-pressed", scope === "all");
   $("#famCount").hidden = !data.family_count; $("#famCount").textContent = data.family_count;
-  $$("#scopes button").forEach((b) => b.classList.toggle("active", b.dataset.s === scope));
+  markNav();
   $("#ownerFilter").hidden = scope !== "all";
   $("#stats").textContent = t(`${data.stats.count} Dateien · ${fmtBytes(data.stats.size) || "0 B"}`); window.kbPill?.();
   const q = +data.quota_gb;
@@ -1613,10 +1672,12 @@ $("#scopes").addEventListener("click", async (e) => {
 $("#scopeAll").addEventListener("click", () => goScope(scope === "all" ? "mine" : "all"));   // nur Admin
 async function goScope(to, k = "") {
   scope = to; kind = k; $("#q").value = ""; sorted = false; upNext = true;
+  markNav();                                              // sofort, nicht erst mit der Antwort des Servers
   if (to === "home") { $("#site").value = ""; $("#filters").hidden = true; $("#filterBtn").setAttribute("aria-expanded", false); }
   $$("#kinds .chip").forEach((c) => c.classList.toggle("active", c.dataset.k === kind));
   if (scope === "all") await fillOwners();
-  scrollTo({ top: 0 }); load();
+  if (document.documentElement.dataset.layout !== "kino" || scope === shown) scrollTo({ top: 0 });   // im Kino schiebt sich die alte Seite von ihrer Stelle aus hinaus
+  load();
 }
 async function fillOwners() {
   if ($("#ownerFilter").options.length < 2) {
@@ -3082,7 +3143,11 @@ for (const box of ["#colls", "#pageEdit"]) $(box).addEventListener("click", asyn
     } else if (c === "del") {
       if (!confirm(t(`Sammlung „${cur.name}“ löschen? Die Dateien bleiben erhalten.`))) return;
       await api(`/api/collections/${cur.id}`, { method: "DELETE" }); scope = "mine"; load();
-    } else { scope = scope === c ? "mine" : c; load(); }
+    } else {
+      scope = scope === c ? "mine" : c;
+      if (document.documentElement.dataset.layout !== "legacy") { markNav(); upNext = true; }
+      load();
+    }
   } catch (err) { toast(err.message, true); }
 });
 

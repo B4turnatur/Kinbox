@@ -28,7 +28,7 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "4.1.1"
+APP_VERSION = "4.2.0"
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno
@@ -1935,6 +1935,7 @@ def user_root(u: dict, create: bool = True) -> Path:
 
 
 LOOK_STYLES = ("classic", "clean", "paper", "mono", "gradient")   # Aussehen der Mediathek (theme.css)
+LOOK_LAYOUTS = ("side", "kino", "legacy")   # Aufbau der Webseite am PC; nichts gespeichert = "side"
 
 
 def user_public(u: dict, private=False) -> dict:
@@ -3000,9 +3001,12 @@ def _apply_profile(u: dict, body: dict, admin_fields: bool):
         if isinstance(look, dict) and look.get("style") in LOOK_STYLES and re.fullmatch(r"#[0-9a-fA-F]{6}", str(look.get("accent"))):
             # zweite Farbe für „Verlauf“; ältere Apps schicken sie nicht mit – dann bleibt sie, wie sie war
             second = look.get("accentB", (u.get("look") or {}).get("accentB"))
+            layout = look.get("layout", (u.get("look") or {}).get("layout"))   # Erweiterung und App schicken ihn nicht mit
             u["look"] = {"style": look["style"], "accent": look["accent"]}
             if re.fullmatch(r"#[0-9a-fA-F]{6}", str(second)):
                 u["look"]["accentB"] = second
+            if layout in LOOK_LAYOUTS:
+                u["look"]["layout"] = layout
         if admin_fields:
             if "quota_gb" in body:
                 try:

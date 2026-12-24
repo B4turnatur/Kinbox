@@ -26,6 +26,8 @@ function applyLook(l) {
   document.documentElement.style.setProperty("--accent", accent);
   for (const [k, v] of [["--accent-b", l.accentB], ["--on-b", l.accentB && onBoth(accent, l.accentB)]])   // nur im Stil „Verlauf“
     v ? document.documentElement.style.setProperty(k, v) : document.documentElement.style.removeProperty(k);
+  window.kbWant = l.layout || "side";   // Aufbau der Webseite: side (Standard), kino, legacy
+  window.kbPlace?.();
   try { localStorage.setItem("kinbox_look", JSON.stringify(l)); } catch {}
 }
 try { applyLook(JSON.parse(localStorage.getItem("kinbox_look") || "{}")); } catch {}
@@ -52,7 +54,7 @@ input:focus, select:focus { border-color: var(--accent); }
 header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .bar { max-width: 1280px; margin: 0 auto; padding: 12px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; margin-right: auto; }
-.logo { width: 30px; height: 30px; border-radius: 20%; display: grid; place-items: center; background: url(/static/logo.svg) center / cover; }
+.logo { width: 30px; height: 30px; border-radius: 20%; display: grid; grid-template: 100% / 100%; place-items: center; background: url(/static/logo.svg) center / cover; }
 .names { display: flex; align-items: baseline; gap: 4px 10px; min-width: 0; }
 .stats { color: var(--muted); font-weight: 500; font-size: 13px; }
 .btn { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--round); padding: 8px 15px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
@@ -634,6 +636,182 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
 ::view-transition-old(kb-media), ::view-transition-new(kb-media) { height: 100%; object-fit: cover; overflow: clip; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
 @media (prefers-reduced-motion: reduce) { .hero-pic video, .fb, .row-h h2 .i, #playerDlg { transition: none; } .burst { animation: none; opacity: 1; } }
+/* ==== Aufbau der Webseite am PC: Seitenleiste (side, Standard) und Kino (kino). „legacy“ = Aussehen bis 4.1, hat keine eigenen Regeln.
+   Am Handy und in der App ist data-layout immer legacy (kbPlace). Beide Aufbauten müssen mit allen Stilen aus theme.css funktionieren. ==== */
+#side h2, .sico, .wgo, .pagehead { display: none; }
+.lays { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lay { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 8px 8px 11px; text-align: left; font-size: 13px; background: var(--bg2); border: 1px solid var(--line); border-radius: min(20px, var(--round)); outline: 2px solid transparent; outline-offset: 2px; }
+.lay[aria-pressed=true] { outline-color: var(--accent); }
+.lay svg { width: 100%; height: auto; margin-bottom: 5px; border-radius: min(13px, var(--round)); background: var(--bg3); fill: color-mix(in srgb, var(--text) 20%, transparent); }
+.lay svg .a { fill: var(--accent); }
+.lay :is(b, small) { padding: 0 5px; }
+.lay small { color: var(--muted); font-size: 12px; font-weight: 500; }
+@media (max-width: 560px) { .lays { grid-template-columns: 1fr; } .lay { display: grid; grid-template-columns: 96px 1fr; column-gap: 8px; } .lay svg { grid-row: 1 / 3; margin: 0; } .lay b { align-self: end; } }
+
+:is([data-layout=side], [data-layout=kino]) {
+  & body > header { border-bottom: none; }
+  & .bar { max-width: none; flex-wrap: nowrap; }
+  & .tools { max-width: none; }
+  & .tools:not(:has(> .collrow)):has(> #filters[hidden]) { display: none; }
+  & .filters { border-radius: min(26px, var(--round)); }
+  & main { max-width: none; padding-bottom: 48px; }
+  & body > header .brand, & #side .brand { gap: 14px; margin: 0; font-size: 28px; }
+  & :is(#side, body > header) .logo { width: 58px; height: 58px; flex: none; }
+  & .bar > :is(.btn, .who) { flex: none; min-height: 46px; padding-inline: 20px; }
+  & .search { flex: 1 1 200px; }
+  & .search input { min-height: 46px; padding-left: 46px; background: var(--bg2); }
+  & .sico { display: block; position: absolute; left: 17px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--muted); pointer-events: none; z-index: 1; }
+  & .at-home #selBtn { display: none; }
+  & #selBtn { font-size: inherit; margin: 0; }
+  & .pagehead { display: flex; align-items: center; gap: 14px; min-height: 40px; margin: 8px 0 18px; }
+  & .at-home .pagehead { display: none; }
+  & #pageT { margin: 0; font-size: 32px; line-height: 1.15; letter-spacing: -.022em; font-weight: 700; overflow-wrap: anywhere; }
+  & #pageEdit .chip { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; color: var(--muted); }
+  & #pageEdit .chip:hover { color: var(--text); border-color: var(--accent); }
+  & #pageEdit .chip.on { color: var(--accent2); }
+
+  /* Karten ohne Rahmen: nur Bild und Text */
+  & .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px 18px; }
+  & .card { background: none; border: none; border-radius: min(20px, var(--round)); overflow: visible; }
+  & .card:hover { transform: none; }
+  & .thumb { border-radius: min(20px, var(--round)); overflow: hidden; }
+  & .thumb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transition: box-shadow .15s; }
+  & .card:hover .thumb::after { box-shadow: inset 0 0 0 2px var(--accent); }
+  & .card.sel { box-shadow: none; }
+  & .card.sel .thumb::after { box-shadow: inset 0 0 0 4px var(--accent); }
+  & .card .info { padding: 10px 4px 2px; }
+  & .card .title { font-size: 15px; }
+  & .thumb :is(.badge, .kind) { padding: 3px 9px; border-radius: min(99px, var(--round)); font-size: 12px; font-weight: 600; }
+  & .thumb .badge { right: 10px; bottom: 10px; }
+  & .thumb .kind { left: 10px; top: 10px; }
+  & .thumb :is(.pin, .shr) { top: 10px; right: 10px; width: 28px; height: 28px; border-radius: min(50%, var(--round)); }
+  & .thumb .pin + .shr { right: 44px; }
+  & .thumb .owner { left: 10px; bottom: 10px; }
+  & .tick { left: 10px; top: 10px; }
+  & .thumb .prog { left: 14px; right: 14px; bottom: 12px; height: 5px; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,.5); }
+  & .thumb:has(.prog) :is(.badge, .owner) { bottom: 26px; }
+  & .rail { --w: 288px; gap: 18px; }
+  & .rail.wide { --w: 320px; }
+  & .rail.music { --w: 184px; }
+  & .rail.clips { --w: 200px; }
+  & .rail.clips .thumb { border-radius: min(24px, var(--round)); }
+  & .rail.clips .info { padding: 64px 14px 14px; border-radius: 0 0 min(24px, var(--round)) min(24px, var(--round)); }
+  & .rail.clips :is(.badge, .owner) { bottom: auto; top: 10px; }
+  & .row-s { margin-top: 38px; }
+  & .row-h { margin-bottom: 14px; }
+  & .row-h h2 { font-size: 23px; letter-spacing: -.016em; }
+  & .notice { margin-top: 4px; }
+  & .selbar { width: max-content; max-width: calc(100vw - var(--side, 0px) - 20px); border-radius: min(32px, var(--round)); }
+
+  /* Bühne: Bild über die ganze Fläche, links abgedunkelt für die Schrift */
+  & .hero:not(.tall) .hero-pic { width: 100%; -webkit-mask: none; mask: none; }
+  & .hero-in { max-width: none; }
+  & .hero p { font-size: 17px; }
+  & .hero .hprog { height: 5px; }
+  & .hero .btn { min-height: 52px; padding: 0 26px; font-size: 16px; }
+
+  /* Menüpunkte (Start, Meine, Familie, Clips) */
+  & .scopes { padding: 0; background: none; }
+  & :is(.scopes button, #feedBtn) { display: flex; align-items: center; gap: 9px; border: none; background: none; color: var(--muted); font-weight: 600; border-radius: var(--round); }
+  & #feedBtn[hidden] { display: none; }
+  & :is(.scopes button, #feedBtn):hover { color: var(--text); background: var(--bg3); }
+  & #scopes button.active { background: var(--grad); color: var(--on); box-shadow: none; }
+  & .scopes button.active b { background: color-mix(in srgb, var(--on) 24%, transparent); }
+}
+
+/* ---- Seitenleiste */
+[data-layout=side] {
+  --side: 276px;
+  & body { padding-left: var(--side); }
+  & #side { position: fixed; z-index: 6; inset: 0 auto 0 0; width: var(--side); padding: 24px 16px 18px; display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+  & #side > * { flex: none; }
+  & #side .brand { padding: 0 6px 26px; }
+  & .scopes { flex-direction: column; gap: 4px; overflow: visible; }
+  & :is(.scopes button, #feedBtn) { width: 100%; min-height: 48px; padding: 0 18px !important; gap: 14px; font-size: 16px; justify-content: flex-start; }
+  & :is(.scopes, #feedBtn) .i { width: 21px; height: 21px; }
+  & #feedBtn { margin-top: 4px; align-self: auto; }
+  & .scopes b { margin-left: auto; font-size: 12px; }
+  & #side h2 { display: block; margin: 26px 18px 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  & #side .colls { flex: 0 1 auto; min-height: 150px; flex-direction: column; gap: 2px; overflow: hidden auto; }
+  & #side .colls .chip { width: 100%; min-height: 48px; padding: 0 18px 0 10px; gap: 13px; border: none; background: none; border-radius: min(99px, var(--round)); font-size: 15px; font-weight: 600; color: var(--text); text-align: left; }
+  & #side .colls .chip:hover { background: var(--bg3); }
+  & #side .colls .chip.active { background: var(--grad); color: var(--on); }
+  & #side .colls .chip.active em { color: inherit; }
+  & #side .colls .chip.ghost { color: var(--muted); }
+  & .cv { position: relative; flex: none; width: 34px; height: 34px; display: grid; place-items: center; overflow: hidden; border-radius: min(50%, var(--round)); background: var(--bg3); color: var(--accent2); }
+  & .cv img { width: 100%; height: 100%; object-fit: cover; }
+  & .cv .i { width: 16px; height: 16px; }
+  & .chip.active .cv:not(:has(img)) { background: color-mix(in srgb, var(--on) 22%, transparent); color: inherit; }
+  & .chip.ghost .cv { color: inherit; }
+  & .cn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  & #side .colls em { font-size: 13px; }
+  & #sideFoot { margin-top: auto; padding-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+  & #sideFoot .stats { padding: 0 18px; }
+  & #sideFoot .usage { flex-direction: column; align-items: stretch; gap: 7px; margin: 0; padding: 0 18px; }
+  & #sideFoot .ub { flex: none; }
+  & #sideFoot .who { width: 100%; min-height: 54px; padding: 0 18px 0 8px; gap: 12px; border-radius: min(27px, var(--round)); font-size: 15px; }
+  & #sideFoot .av { width: 38px; height: 38px; font-size: 21px; }
+  & #whoName { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .wgo { display: block; width: 18px; height: 18px; color: var(--muted); }
+  & .bar { padding: 24px 28px 16px 14px; }
+  & .tools { padding: 0 28px 14px 14px; }
+  & main { padding: 4px 28px 48px 14px; }
+  & .at-home main { padding-top: 4px; }
+  & .hero { width: auto; margin: 0; height: clamp(320px, 48vh, 500px); border-radius: min(32px, var(--round)); }
+  & .hero::after { background: linear-gradient(75deg, rgba(6,6,12,.8), rgba(6,6,12,.16) 62%, transparent); }
+  & .hero.tall .hero-pic { right: 64px; }
+  & .hero-in { padding: 0 40px 36px; }
+  & .hero h1 { font-size: clamp(30px, 3.9vw, 60px); }
+  & .rail { margin: -4px -28px -4px -14px; padding: 4px 28px 4px 14px; scroll-padding: 0 14px; -webkit-mask: linear-gradient(90deg, transparent, #000 14px calc(100% - 28px), transparent); mask: linear-gradient(90deg, transparent, #000 14px calc(100% - 28px), transparent); }
+  & .selbar { left: calc(50% + var(--side) / 2); }
+}
+@media (max-width: 1100px) { [data-layout=side] { --side: 232px; & body > aside .brand { font-size: 23px; } & #side .logo { width: 48px; height: 48px; } } }
+
+/* ---- Kino: Bild bis zum Rand, Kopf schwebt darüber, die erste Reihe ragt ins Bild */
+[data-layout=kino] {
+  & .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto auto; gap: 10px; padding: 20px 48px; }
+  & .bar .stats { display: none; }
+  & #topNav { display: flex; gap: 2px; padding: 4px; border-radius: var(--round); background: var(--bg3); }
+  & .scopes { gap: 2px; }
+  & :is(.scopes button, #feedBtn) { min-height: 40px; padding: 0 17px !important; font-size: 15px; align-self: auto; }
+  & :is(.scopes, #feedBtn) .i { width: 18px; height: 18px; }
+  & .search { justify-self: end; width: 46px; transition: width .28s cubic-bezier(.2, .8, .2, 1); }
+  & .search:is(:focus-within, :has(#q:not(:placeholder-shown)), :has([aria-expanded=true]), :has(#filterBtn.on)) { width: min(300px, 100%); }
+  & .search:not(:focus-within, :has(#q:not(:placeholder-shown)), :has([aria-expanded=true]), :has(#filterBtn.on)) { & #q { padding: 0; cursor: pointer; } & #q::placeholder { color: transparent; } & #filterBtn { opacity: 0; pointer-events: none; } & .sico { left: 14px; color: inherit; } }
+  & .who { padding: 0 !important; border: none; background: none; }
+  & .who .av { width: 46px; height: 46px; font-size: 25px; }
+  & #whoName { display: none; }
+  & :is(.tools, .usage) { max-width: none; padding-inline: 48px; }
+  & .at-home .usage, & .at-home .tools:has(#filters[hidden]) { display: none; }
+  & main { padding-inline: 48px; }
+  & .hero { height: clamp(520px, 84vh, 900px); width: calc(100% + 96px); margin: -98px -48px -130px; background: none; }
+  & .hero::after { background: linear-gradient(180deg, rgba(6,6,12,.62), transparent 26%), linear-gradient(80deg, rgba(6,6,12,.66), transparent 58%), linear-gradient(0deg, rgba(6,6,12,.6), transparent 50%); }
+  & .hero:not(.tall) .hero-pic, & .hero::after { -webkit-mask: linear-gradient(#000 58%, transparent 97%); mask: linear-gradient(#000 58%, transparent 97%); }
+  & .hero-bg { -webkit-mask: linear-gradient(#000 52%, transparent 88%); mask: linear-gradient(#000 52%, transparent 88%); }
+  & .hero:not(.tall) .hero-bg { display: none; }
+  & .hero.tall .hero-pic { top: 118px; right: 9vw; height: calc(100% - 270px); -webkit-mask: none; mask: none; }
+  & .hero-in { padding: 0 48px 172px; }
+  & .hero h1 { font-size: clamp(34px, 5.2vw, 76px); }
+  & main > :not(.hero) { position: relative; z-index: 1; }
+  & .rail { margin: -4px -48px; padding: 4px 48px; scroll-padding: 0 48px; -webkit-mask: linear-gradient(90deg, transparent, #000 48px calc(100% - 48px), transparent); mask: linear-gradient(90deg, transparent, #000 48px calc(100% - 48px), transparent); }
+  /* ganz oben auf der Startseite ist der Kopf durchsichtig */
+  &:not(.scrolled) .at-home:has(#hero:not([hidden])):has(#filters[hidden]) > header { background: none; backdrop-filter: none; color: #fff;
+    & .logo { border-color: #fff; color: #fff; }
+    & #topNav { background: rgba(14,14,20,.52); backdrop-filter: blur(16px); }
+    & :is(.scopes button:not(.active), #feedBtn) { color: rgba(255,255,255,.86); }
+    & :is(.scopes button:not(.active), #feedBtn):hover { background: rgba(255,255,255,.16); color: #fff; }
+    & #q { background: rgba(20,20,28,.55); border-color: transparent; color: #fff; }
+    & #q:focus { border-color: var(--accent); }
+    & .sico { color: #fff; }
+    & #filterBtn:not(.on) { color: rgba(255,255,255,.8); }
+    & #q:focus::placeholder { color: rgba(255,255,255,.7); } }
+  & .at-home:has(#filters:not([hidden])) .hero { margin-top: 0; }
+}
+@media (max-width: 1240px) { [data-layout=kino] { & body > header .brand { font-size: 23px; gap: 11px; } & :is(#side, body > header) .logo { width: 48px; height: 48px; } & :is(.scopes, #feedBtn) .i { display: none; } & :is(.scopes button, #feedBtn) { padding: 0 14px !important; } & .bar { padding-block: 25px; } } }
+/* Heller Hintergrund: weiße Schrift braucht das Bild bis unten, deshalb kein Ausblenden und keine Überlappung */
+[data-layout=kino][data-style=paper] { & .hero { margin-bottom: 0; } & .hero .hero-bg, & .hero:not(.tall) .hero-pic, & .hero::after { -webkit-mask: none; mask: none; } & .hero-in { padding-bottom: 54px; } }
+@media (prefers-color-scheme: light) { [data-layout=kino][data-style=classic] { & .hero { margin-bottom: 0; } & .hero .hero-bg, & .hero:not(.tall) .hero-pic, & .hero::after { -webkit-mask: none; mask: none; } & .hero-in { padding-bottom: 54px; } } }
+@media (prefers-reduced-motion: reduce) { [data-layout=kino] .search { transition: none; } }
 </style>
 </head>
 <body class="at-home">
@@ -657,11 +835,12 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   </div>
 </div>
 
+<aside id="side" aria-label="Navigation" hidden><h2 id="sideHead">Sammlungen</h2><div id="sideFoot"></div></aside>
 <header class="hold"><!-- hold: nur App, Logo wartet in der Mitte (auch schon im allerersten Bild) -->
   <div class="bar">
     <div class="brand"><span class="logo"><svg class="i"><use href="/static/icons.svg#logo"/></svg></span><span class="names"><span class="appname">Kinbox</span><span class="stats" id="stats"></span></span></div>
     <button class="btn primary" id="addBtn"><svg class="i"><use href="/static/icons.svg#plus"/></svg> Link</button>
-    <button class="who" id="whoBtn" title="Profil & Einstellungen"><span class="av" id="whoAv"></span><span id="whoName"></span></button>
+    <button class="who" id="whoBtn" title="Profil & Einstellungen"><span class="av" id="whoAv"></span><span id="whoName"></span><svg class="i wgo"><use href="/static/icons.svg#settings"/></svg></button>
   </div>
   <div class="usage" id="usage" hidden><span id="usageText"></span><div class="ub"><i id="usageBar"></i></div></div>
   <div class="tools">
@@ -671,7 +850,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
       <button data-s="family"><svg class="i"><use href="/static/icons.svg#users"/></svg> Familie <b id="famCount" hidden></b></button>
     </div>
     <button class="btn" id="feedBtn" hidden><svg class="i"><use href="/static/icons.svg#clips"/></svg> Clips</button>
-    <div class="search">
+    <div class="search"><svg class="i sico"><use href="/static/icons.svg#search"/></svg>
       <input type="search" id="q" placeholder="Suchen …" aria-label="Suchen" title="Suchen (Taste /)">
       <button type="button" id="filterBtn" title="Filter" aria-label="Filter" aria-expanded="false" aria-controls="filters"><svg class="i"><use href="/static/icons.svg#sliders"/></svg></button>
     </div>
@@ -694,6 +873,34 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   </div>
 </header>
 <script>
+// Aufbau der Webseite (Profil → Design & Farbe). Es gibt jedes Bedienteil nur einmal, kbPlace() setzt es je nach Aufbau an seinen Platz;
+// das Aussehen dazu steht im CSS unter [data-layout]. Am Handy und in der App gilt immer der Aufbau „legacy“.
+window.kbPlace = (() => {
+  const id = (x) => document.getElementById(x), root = document.documentElement, wide = matchMedia("(min-width: 901px)");
+  const head = document.querySelector("body > header"), h = (x) => head.querySelector(x);
+  const bar = h(".bar"), tools = h(".tools"), brand = h(".brand"), names = h(".names"), search = h(".search"), row = h(".collrow");
+  const [stats, usage, who, add, scopes, feed, filters, colls, sel, side, foot] = ["stats", "usage", "whoBtn", "addBtn", "scopes", "feedBtn", "filters", "colls", "selBtn", "side", "sideFoot"].map(id);
+  const nav = document.createElement("nav"); nav.id = "topNav";
+  const PLACES = {
+    legacy: [[names, stats], [bar, brand, add, who], [row, colls, sel], [tools, scopes, feed, search, filters, row], [head, bar, usage, tools]],
+    side: [[foot, stats, usage, who], [side, brand, scopes, feed, id("sideHead"), colls, foot], [bar, search, sel, add], [tools, filters], [head, bar, tools]],
+    kino: [[names, stats], [nav, scopes, feed], [bar, brand, nav, search, add, who], [row, colls, sel], [tools, filters, row], [head, bar, usage, tools]],
+  };
+  let now = "legacy";
+  const place = () => {
+    const to = wide.matches && !root.classList.contains("in-app") && PLACES[window.kbWant] ? window.kbWant : "legacy";
+    root.dataset.layout = to;
+    if (to === now) return;
+    now = to; nav.remove(); row.remove();
+    for (const [box, ...parts] of PLACES[to]) box.append(...parts);
+    side.hidden = to !== "side";
+    if (typeof drawColls === "function") { drawColls(); dispatchEvent(new Event("resize")); }   // beim allerersten Mal gibt es noch nichts zu zeichnen
+  };
+  wide.addEventListener("change", place);
+  addEventListener("scroll", () => root.classList.toggle("scrolled", scrollY > 24), { passive: true });
+  place();
+  return place;
+})();
 try { document.getElementById("feedBtn").hidden = localStorage.getItem("kinbox_clips") !== "1"; } catch {}   // wie beim letzten Mal, sonst springt die Zeile nach dem Laden
 if (document.documentElement.classList.contains("in-app")) {
   const head = document.querySelector("body > header"), stats = document.getElementById("stats");
@@ -729,6 +936,7 @@ if (document.documentElement.classList.contains("in-app")) {
   <div class="notice" id="cleanupNotice" hidden></div>
   <div class="jobs" id="jobs"></div>
   <div id="home"></div>
+  <div class="pagehead"><h1 id="pageT"></h1><span class="chips" id="pageEdit"></span></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden></div>
 </main>
@@ -951,6 +1159,13 @@ if (document.documentElement.classList.contains("in-app")) {
 
   <div class="form" data-p="design" hidden>
     <div class="hint">Gilt für dein Profil: in der App, in der Mediathek und in der Browser-Erweiterung.</div>
+    <h2>Aufbau</h2>
+    <div class="lays" id="profLays">
+      <button type="button" class="lay" data-l="side"><svg viewBox="0 0 96 60" aria-hidden="true"><rect class="a" x="6" y="7" width="8" height="8" rx="2"/><rect class="a" x="6" y="20" width="18" height="5" rx="2.5"/><path d="M6 29h18v4H6zM6 37h18v4H6zM6 49h18v5H6z"/><rect x="30" y="7" width="60" height="26" rx="5"/><path d="M30 38h18v14H30zM51 38h18v14H51zM72 38h18v14H72z"/></svg><b>Seitenleiste</b><small>Menü und Sammlungen links</small></button>
+      <button type="button" class="lay" data-l="kino"><svg viewBox="0 0 96 60" aria-hidden="true"><path d="M0 0h96v40H0z"/><rect class="a" x="6" y="5" width="8" height="8" rx="2"/><rect class="a" x="36" y="6" width="24" height="6" rx="3"/><rect class="a" x="6" y="29" width="16" height="6" rx="3"/><path d="M6 44h19v12H6zM28 44h19v12H28zM50 44h19v12H50zM72 44h19v12H72z"/></svg><b>Kino</b><small>Großes Bild bis zum Rand</small></button>
+      <button type="button" class="lay" data-l="legacy"><svg viewBox="0 0 96 60" aria-hidden="true"><rect class="a" x="10" y="4" width="5" height="5" rx="1.5"/><path d="M70 4h16v5H70z"/><rect class="a" x="10" y="12" width="12" height="5" rx="2.5"/><path d="M26 12h60v5H26zM0 21h96v17H0zM10 43h17v12H10zM30 43h17v12H30zM50 43h17v12H50zM70 43h16v12H70z"/></svg><b>Legacy</b><small>Wie bis Version 4.1</small></button>
+    </div>
+    <div class="hint">Gilt für die Webseite am Computer. Am Handy und in der App ändert sich nichts.</div>
     <h2>Stil</h2>
     <div class="looks" id="profLooks">
       <button type="button" class="look" data-style="classic"><i></i><i></i><i class="b"></i><b>Klassisch</b><small>Hell oder dunkel</small></button>
@@ -1190,7 +1405,7 @@ async function showPicker() {
   } catch { $("#profiles").innerHTML = `<div class="hint">Server nicht erreichbar.</div>`; }
   $("#profiles .profile")?.focus();
 }
-function setInert(on) { for (const el of $$("body > header, body > main, #selBar")) el.inert = on; }
+function setInert(on) { for (const el of $$("#side, body > header, body > main, #selBar")) el.inert = on; }
 async function choose(u) {
   pickUser = u;
   applyLook(u.look);
@@ -1326,6 +1541,9 @@ function render() {
   if (home) sel = null;                                              // Auswählen gibt es nur in den Rasteransichten
   $("#filterBtn").classList.toggle("on", !!(kind || site || (!home && $("#sort").value !== "new") || scope === "all"));
   document.body.classList.toggle("at-home", home);
+  const coll = colls.find((c) => "coll:" + c.id === scope);
+  $("#pageT").textContent = coll ? coll.name : t({ home: "Suche", mine: "Meine", family: "Familie", favs: "Favoriten", all: "Alle Profile" }[scope] || "");
+  $("#pageT").translate = !coll;
   $("#empty").hidden = home ? items.length > 0 : list.length > 0;
   $("#empty").innerHTML = items.length ? "Nichts gefunden."
     : scope === "favs" ? "Noch keine Favoriten.<br>Öffne eine Datei und tippe auf „Favorit“."
@@ -2836,13 +3054,16 @@ async function setFav(ids, on) {
   if (scope === "favs") load(); else ids.forEach(redrawCard);   // nur die betroffenen Karten (Stern am Titel)
 }
 function drawColls() {
-  const cur = colls.find((c) => "coll:" + c.id === scope);
-  $("#colls").innerHTML = `<button class="chip${scope === "favs" ? " active" : ""}" data-c="favs">${ic("star")} Favoriten <em>${favs.size || ""}</em></button>`
-    + colls.map((c) => `<button class="chip${c === cur ? " active" : ""}" data-c="coll:${esc(c.id)}">${ic(c.words?.length ? "wand" : "folder")} ${esc(c.name)} <em>${c.items.length || ""}</em></button>`).join("")
-    + `<button class="chip ghost" data-c="new">${ic("plus")} Sammlung</button>`
-    + (cur ? `<button class="chip ghost${cur.words?.length ? " on" : ""}" data-c="words" title="Automatisch füllen">${ic("wand")}</button><button class="chip ghost" data-c="ren" title="Sammlung umbenennen">${ic("pencil")}</button><button class="chip ghost" data-c="del" title="Sammlung löschen (Dateien bleiben)">${ic("trash")}</button>` : "");
+  const cur = colls.find((c) => "coll:" + c.id === scope), side = document.documentElement.dataset.layout === "side";
+  // Seitenleiste: kleines Bild statt Symbol, die Knöpfe zum Bearbeiten stehen neben dem Seitentitel
+  const cover = (c) => { const e = side && [...c.items].reverse().map((id) => known.get(id)).find((x) => x && thumbOf(x)); return e ? thumbImg(e) : ic(c.words?.length ? "wand" : "folder"); };
+  const edit = cur ? `<button class="chip ghost${cur.words?.length ? " on" : ""}" data-c="words" title="Automatisch füllen">${ic("wand")}</button><button class="chip ghost" data-c="ren" title="Sammlung umbenennen">${ic("pencil")}</button><button class="chip ghost" data-c="del" title="Sammlung löschen (Dateien bleiben)">${ic("trash")}</button>` : "";
+  $("#colls").innerHTML = `<button class="chip${scope === "favs" ? " active" : ""}" data-c="favs"><span class="cv">${ic("star")}</span> <span class="cn">Favoriten</span> <em>${favs.size || ""}</em></button>`
+    + colls.map((c) => `<button class="chip${c === cur ? " active" : ""}" data-c="coll:${esc(c.id)}"><span class="cv">${cover(c)}</span> <span class="cn" translate="no">${esc(c.name)}</span> <em>${c.items.length || ""}</em></button>`).join("")
+    + `<button class="chip ghost" data-c="new"><span class="cv">${ic("plus")}</span> <span class="cn">Sammlung</span></button>` + (side ? "" : edit);
+  $("#pageEdit").innerHTML = side ? edit : "";
 }
-$("#colls").addEventListener("click", async (e) => {
+for (const box of ["#colls", "#pageEdit"]) $(box).addEventListener("click", async (e) => {
   const b = e.target.closest("[data-c]"); if (!b) return;
   const c = b.dataset.c, cur = colls.find((x) => "coll:" + x.id === scope);
   try {
@@ -3218,10 +3439,11 @@ function drawHome(u = me) {
   $("#famTab").hidden = $("#srvTab").hidden = u.role !== "admin";
   if (u === me) store.set("kinbox_me", JSON.stringify({ id: u.id, name: u.name, avatar: u.avatar, color: u.color, pic: u.pic, role: u.role }));
 }
-const LOOK = { style: "classic", accent: "#3d6af2", accentB: "" };
+const LOOK = { style: "classic", accent: "#3d6af2", accentB: "", layout: "side" };
 function drawLook() {
   const l = { ...LOOK, ...(me.look || {}) };
   $$("#profLooks .look").forEach((b) => { b.classList.toggle("active", b.dataset.style === l.style); b.setAttribute("aria-pressed", b.dataset.style === l.style); });
+  $$("#profLays .lay").forEach((b) => b.setAttribute("aria-pressed", b.dataset.l === l.layout));
   colorUi ||= kbColors($("#profAccents"), { accents: ACCENTS, get: () => ({ ...LOOK, ...(me.look || {}) }), preview: applyLook, set: setLook });
   colorUi.draw();
   applyLook(me.look);
@@ -3234,6 +3456,7 @@ async function setLook(patch) {   // gilt sofort, ohne „Speichern“
   try { await api("/api/me", { method: "POST", body: JSON.stringify({ look: me.look }) }); }
   catch (e) { me.look = was; drawLook(); shareProfile(); toast(e.message, true); }
 }
+$("#profLays").onclick = (e) => { const b = e.target.closest(".lay"); if (b) setLook({ layout: b.dataset.l }); };
 $("#profLooks").onclick = (e) => { const b = e.target.closest(".look"); if (b) setLook({ style: b.dataset.style }); };
 $("#emoBtn").onclick = () => fold($("#emoBtn"), $("#profEmojis"), $("#profEmojis").hidden);
 

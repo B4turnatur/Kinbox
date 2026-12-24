@@ -93,6 +93,10 @@ with tempfile.TemporaryDirectory() as d:
     assert "accentB" not in look({"style": "gradient", "accent": "#3d6af2", "accentB": ""})
     assert "accentB" not in look({"style": "gradient", "accent": "#3d6af2", "accentB": "red;}"})
     assert look({"style": "gibtsnicht", "accent": "#e03131"})["accent"] == "#3d6af2"
+    assert "layout" not in look({"style": "clean", "accent": "#3d6af2", "layout": "x\"><script>"})
+    assert look({"style": "clean", "accent": "#3d6af2", "layout": "kino"})["layout"] == "kino"
+    assert look({"style": "paper", "accent": "#3d6af2"})["layout"] == "kino", "Erweiterung ohne layout darf ihn nicht löschen"
+    assert look({"style": "paper", "accent": "#3d6af2", "layout": "legacy"})["layout"] == "legacy"
 
     # ---- Token mit Umlaut: 401 statt 500
     assert c.get("/api/me", headers={"X-Token": "tök"}).status_code == 401

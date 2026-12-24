@@ -211,6 +211,7 @@ Jede Person hat ihren **eigenen Bereich**: eigener Ordner, eigene Mediathek, eig
 | **Auswahl** | Passende Pillen je Art (u. a. WhatsApp, Läuft überall, Video + MP3, Musik mit Cover, Podcast) + beliebig viele eigene über „＋ Merken“. Die Knöpfe auf YouTube & Co. nutzen dieselben Vorlagen. |
 | **Schnellzugriff** | „Kinbox"-Button unter YouTube-Videos, schwebender Button auf TikTok, Instagram, X und Reddit (Ecke wählbar, pro Seite abschaltbar: Menü ▾ am Knopf oder *Einstellungen → Verhalten*), Rechtsklick, Tastenkürzel |
 | **Benachrichtigung** | wenn fertig – mit Knopf „Auf diesen PC speichern" |
+| **Aufbau der Webseite** | am Computer drei zur Auswahl (Profil → Design): **Seitenleiste** (Standard: Menü und Sammlungen links), **Kino** (großes Bild bis zum Rand, Menü schwebt darüber) und **Legacy** (wie bis Version 4.1); am Handy und in der App bleibt der Aufbau gleich |
 | **Aussehen** | fünf Stile (Klassisch, Schlicht = Tiefschwarz für OLED, Papier, Terminal, Verlauf mit einer oder zwei Farben), acht fertige Farben und eine **eigene Farbe** aus dem Farbkreis oder per Hex-Code, schlichte Linien-Icons – Erweiterung: *Einstellungen → Aussehen*, Mediathek (pro Profil): *dein Profil → Design* |
 
 Tastenkürzel: **Alt+Shift+D** Popup · **Alt+Shift+Q** aktuelle Seite sofort laden · **Alt+Shift+M** als MP3. Unter `chrome://extensions/shortcuts` änderbar.

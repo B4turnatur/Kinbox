@@ -36,7 +36,7 @@ globalThis.kbIntro = ({ sound = false } = {}) => {
   addEventListener("keydown", cut, true);
 
   // das Logo, das am Ende zu sehen ist: Profil-Auswahl oder Kopfzeile
-  const brand = () => [...document.querySelectorAll("#picker .brand, .topbar .brand, header .brand")].find((b) => b.getClientRects().length);
+  const brand = () => [...document.querySelectorAll("#picker .brand, .topbar .brand, #side .brand, header .brand")].find((b) => b.getClientRects().length);
   const center = (r) => [r.left + r.width / 2, r.top + r.height / 2];
 
   async function play() {

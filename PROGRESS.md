@@ -28,6 +28,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Seit 4.0 eine Auswahl statt Kacheln + Qualität + Presets: `choicesFor()` in popup.js (`set`/`on`/`over`). Eingebaute Presets gibt es nur noch für die Knöpfe auf Webseiten.
 - Gewählte Farbe unverfälscht: `--accent` für Flächen, `--accent2` für Symbole (nur bei zu wenig Kontrast angepasst), `--on` für Schrift darauf, alles in `theme.css` berechnet. VERWORFEN: Farbton im Verlauf drehen und Symbole aufhellen – Rot wurde dadurch Orange bzw. Lachs.
 - Stil `clean` („Schlicht“) = Tiefschwarz für OLED, immer dunkel, Flächen ohne Rahmen, Gewähltes gefüllt.
+- Stil `gradient` („Verlauf“): zweite Farbe als `look.accentB` im Profil, leer = eine Farbe; im CSS `--accent-b`, `--on-b`. VERWORFEN: `oklch(from color-mix(…))` – kann die WebView von Android 15 nicht, die ganze Regel fällt dann weg.
 - Schalter und Auswahl gelten sofort, „Speichern“ nur bei Textfeldern. Strengeres Aufräumen fragt vorher nach.
 - Knöpfe sind Pillen (`border-radius: var(--round)`), nur die Stile Clean/Papier/Terminal begrenzen die Rundung; Kacheln und Formularfelder bleiben eckiger.
 - Flask + Waitress statt FastAPI – weniger Abhängigkeiten, läuft auf Windows ohne Build. yt-dlp als Unterprozess statt Python-API – Abbrechen per `taskkill`, Updates ohne Code-Neustart.
@@ -102,6 +103,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.0.0 (Zweig) fünftes Design „Verlauf“ mit einer oder zwei Farben, Farbauswahl für Mediathek und Erweiterung gemeinsam (`kbColors()`) – theme.css, colorpick.js, theme.js, library.html, options.*, common.js, server.py, NavBar.kt, MainActivity.kt, nav.js, content/*, tests/test_hardening.py
 - 2026-12-24 – 4.0.0 (Zweig) Statuspunkt am großen Profilbild, Leiste der App zeigt denselben Stand; Profil bleibt ohne Server offen („App & Verbindung“ geht weiter) – library.html (`setOnline()`), nav.js, MainActivity.kt
 - 2026-12-24 – 4.0.0 (Zweig) Farbe überall unverfälscht, eigene Farbe (Farbkreis, Hex), „Schlicht“ als OLED-Design, Vorschau der Stile zeigt die Unterschiede – theme.css, colorpick.js (doppelt wie intro.js), library.html, options.*, nav.js, content/*
 - 2026-12-24 – 4.0.0 (Zweig) Auswahl vereint, „Mehr Optionen“ als Liste, Player mit vier runden Knöpfen, Familie/Abos aufklappbar, Aufräumen mit Pillen, App-Einstellungen in vier Seiten, Felder/Schalter/Überschriften überall gleich – theme.css, ui.css, popup.*, options.*, library.html, app.js, i18n.js
@@ -110,8 +112,7 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 3.28.1 PIN: Doppelklick-Fehler gefunden, Eingabe abgesichert, beim Festlegen lesbar, Test – library.html, tests/test_hardening.py
 - 2026-12-24 – 3.28.0 Download-Seite mit Link-Vorschlag und gemerkter Auswahl, Warteschlange in Gruppen, Profil-Seite, Leiste mit vier Punkten, ein Design für alle Seiten, PIN über Handy-Tastatur, Startanimation – popup.*, ui.css, library.html, intro.js, common.js, app.js, nav.js, MainActivity.kt, NavBar.kt
 - 2026-12-24 – 3.27.1 Standardfarbe Blau statt Violett (auch Verläufe, YouTube-Knöpfe, Einrichtungsfenster), App-Name überall in Unbounded – theme.css, theme.js, library.html, server.py, content/*, NavBar.kt
-- 2026-12-24 – 3.27.0 Android-App: Logo mittig, Leiste unten mit Download/Warteschlange/Mediathek/Einstellungen/Profil – NavBar.kt, nav.js, MainActivity.kt, app.js, popup.js (`view=queue`)
-- 2026-12-24 – 3.26.0 Android-App aktualisiert sich über den Server – server.py (`android_check`, `_apk_get`), Update.kt, app.js, tests/test_android_update.py; wackeligen test_autocoll.py stabilisiert
+- 2026-12-24 – 3.27.0 Android-App: Logo mittig, Leiste unten; 3.26.0 App aktualisiert sich über den Server – NavBar.kt, nav.js, MainActivity.kt, app.js, server.py (`android_check`, `_apk_get`), Update.kt, tests/test_android_update.py
 - 2026-12-24 – 3.25.1 neues Logo überall, Android mit adaptivem Symbol – logo.svg, icons.svg, theme.css, ui.css, library.html, setup.html, Icon-PNGs, android/res
 - 2026-12-24 – Doku für Mitentwickler: CLAUDE.md, AGENTS.md, PROGRESS.md, CONTRIBUTING.md, branding/ ins Repo – README*.md, .gitignore
 - 2026-12-24 – 3.25.0 eigene Profilbilder mit Zuschneiden – server.py, library.html, i18n.js, extension/, tests/test_avatar.py

@@ -27,15 +27,15 @@ enum class Tab(val label: Int, val icon: Int) {
 /** Wer ist verbunden? pic = eigenes Profilbild, sonst Emoji auf Farbe */
 class Who(val id: String, val pic: String, val emoji: String, val color: Int, val image: Bitmap?)
 
-/** Farben der gerade gezeigten Seite (nav.js) – so passt die Leiste zu Stil, Akzentfarbe und Hell/Dunkel */
-class Look(val page: Int, val bar: Int, val line: Int, val accent: Int, val on: Int, val muted: Int, val ok: Int, val err: Int) {
-    override fun toString() = listOf(page, bar, line, accent, on, muted, ok, err).joinToString(",")
+/** Farben der gerade gezeigten Seite (nav.js); end = ganz unten, wenn die Seite einen Verlauf hat – so passt die Leiste zu Stil, Akzentfarbe und Hell/Dunkel */
+class Look(val page: Int, val bar: Int, val line: Int, val accent: Int, val on: Int, val muted: Int, val ok: Int, val err: Int, val end: Int) {
+    override fun toString() = listOf(page, bar, line, accent, on, muted, ok, err, end).joinToString(",")
 
     companion object {
-        fun parse(s: String) = s.split(",").mapNotNull { it.trim().toIntOrNull() }.takeIf { it.size == 8 }
-            ?.let { Look(it[0], it[1], it[2], it[3], it[4], it[5], it[6], it[7]) }
+        fun parse(s: String) = s.split(",").mapNotNull { it.trim().toIntOrNull() }.takeIf { it.size == 8 || it.size == 9 }
+            ?.let { Look(it[0], it[1], it[2], it[3], it[4], it[5], it[6], it[7], it.getOrElse(8) { _ -> it[0] }) }
         val DEFAULT = Look(0xff121216.toInt(), 0xff1b1b21.toInt(), 0xff2e2e38.toInt(), 0xff3d6af2.toInt(), 0xff8da4f9.toInt(),
-            0xff9a9aa8.toInt(), 0xff3ecf8e.toInt(), 0xffff4545.toInt())
+            0xff9a9aa8.toInt(), 0xff3ecf8e.toInt(), 0xffff4545.toInt(), 0xff121216.toInt())
     }
 }
 

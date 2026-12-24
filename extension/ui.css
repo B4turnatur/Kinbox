@@ -90,7 +90,7 @@ input.invalid { border-color: var(--err); }
 /* ---- Auswahl: was (Leiste) und wie (passende Pillen darunter) ---- */
 .kinds { margin: 14px 0 10px; }
 .kinds button { padding: 9px 2px; font-size: 13px; }
-[data-style] .kinds.seg button.active { background: var(--accent); color: var(--on); box-shadow: none; }
+[data-style] .kinds.seg button.active { background: var(--grad); color: var(--on); box-shadow: none; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .choices button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 50px; padding: 6px 16px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--round); text-align: left; transition: border-color .15s, background .15s; }
 @media (hover: hover) { .choices button:hover { border-color: var(--accent); } }

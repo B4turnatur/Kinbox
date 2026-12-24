@@ -1934,7 +1934,7 @@ def user_root(u: dict, create: bool = True) -> Path:
     return p
 
 
-LOOK_STYLES = ("classic", "clean", "paper", "mono")   # Aussehen der Mediathek (theme.css)
+LOOK_STYLES = ("classic", "clean", "paper", "mono", "gradient")   # Aussehen der Mediathek (theme.css)
 
 
 def user_public(u: dict, private=False) -> dict:
@@ -2998,7 +2998,11 @@ def _apply_profile(u: dict, body: dict, admin_fields: bool):
             u["color"] = str(body["color"])
         look = body.get("look")
         if isinstance(look, dict) and look.get("style") in LOOK_STYLES and re.fullmatch(r"#[0-9a-fA-F]{6}", str(look.get("accent"))):
+            # zweite Farbe für „Verlauf“; ältere Apps schicken sie nicht mit – dann bleibt sie, wie sie war
+            second = look.get("accentB", (u.get("look") or {}).get("accentB"))
             u["look"] = {"style": look["style"], "accent": look["accent"]}
+            if re.fullmatch(r"#[0-9a-fA-F]{6}", str(second)):
+                u["look"]["accentB"] = second
         if admin_fields:
             if "quota_gb" in body:
                 try:

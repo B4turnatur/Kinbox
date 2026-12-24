@@ -17,6 +17,8 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.LayerDrawable
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -259,6 +261,7 @@ class MainActivity : Activity() {
         val i = insets?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime()) ?: return
         nav.setPadding(0, 0, 0, i.bottom)   // Farbe der Leiste bis zum unteren Rand
         root.setPadding(i.left, i.top, i.right, if (visible) 0 else i.bottom)
+        look(Box.look)
     }
 
     private fun who() = Box.who(nav.who) { w, ok -> runOnUiThread { if (!isDestroyed) { if (w != null) nav.who = w; nav.online = ok } } }
@@ -307,8 +310,9 @@ class MainActivity : Activity() {
     // Hell/Dunkel folgt die Seite von selbst (prefers-color-scheme) und meldet die neuen Farben (nav.js).
     private fun look(l: Look) {
         nav.apply(l)
-        root.setBackgroundColor(l.page)
-        val bottom = if (nav.visibility == View.VISIBLE) l.bar else l.page
+        // oben die Farbe der Seite, unter ihr die, mit der ein Verlauf endet (Rand der Navigationsleiste)
+        root.background = LayerDrawable(arrayOf(ColorDrawable(l.page), ColorDrawable(l.end))).apply { setLayerInsetTop(1, maxOf(0, root.height - root.paddingBottom)) }
+        val bottom = if (nav.visibility == View.VISIBLE) l.bar else l.end
         @Suppress("DEPRECATION")
         if (Build.VERSION.SDK_INT < 35) { window.statusBarColor = l.page; window.navigationBarColor = bottom }
         if (Build.VERSION.SDK_INT < 30) return
@@ -515,8 +519,8 @@ object Box {
         val s = store()
         val token = p.optString("token").ifEmpty { return false }
         val other = token != s.optString("token")
-        if (other || p.optString("style") != s.optString("style") || p.optString("accent") != s.optString("accent"))
-            saveStore(s.put("token", token).put("style", p.optString("style")).put("accent", p.optString("accent")).toString())
+        if (other || p.optString("style") != s.optString("style") || p.optString("accent") != s.optString("accent") || p.optString("accentB") != s.optString("accentB"))
+            saveStore(s.put("token", token).put("style", p.optString("style")).put("accent", p.optString("accent")).put("accentB", p.optString("accentB")).toString())
         return other
     }
 

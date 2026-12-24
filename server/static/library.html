@@ -12,11 +12,20 @@
 <script src="/static/colorpick.js" defer></script>
 <script>
 // Aussehen sofort setzen (sonst blitzt kurz das Standard-Design auf); gespeichert wird es im Profil
+/** Schriftfarbe für einen Verlauf aus zwei Farben: weiß; ist eine davon zu hell dafür, die auf beiden besser lesbare */
+const onBoth = (a, b) => {
+  const L = [a, b].map((x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255).map((v) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4))
+    .map(([r, g, b]) => .2126 * r + .7152 * g + .0722 * b);
+  const white = 1.05 / (Math.max(...L) + .05), black = (Math.min(...L) + .05) / .05;
+  return white >= 2.6 || white >= black ? "#fff" : "#000";
+};
 function applyLook(l) {
   l = l || {};
   document.documentElement.dataset.style = l.style || "classic";
   const accent = l.accent || "#3d6af2";
   document.documentElement.style.setProperty("--accent", accent);
+  for (const [k, v] of [["--accent-b", l.accentB], ["--on-b", l.accentB && onBoth(accent, l.accentB)]])   // nur im Stil „Verlauf“
+    v ? document.documentElement.style.setProperty(k, v) : document.documentElement.style.removeProperty(k);
   try { localStorage.setItem("kinbox_look", JSON.stringify(l)); } catch {}
 }
 try { applyLook(JSON.parse(localStorage.getItem("kinbox_look") || "{}")); } catch {}
@@ -936,10 +945,10 @@ if (document.documentElement.classList.contains("in-app")) {
       <button type="button" class="look" data-style="clean"><i></i><i></i><i class="b"></i><b>Schlicht</b><small>Tiefschwarz für OLED</small></button>
       <button type="button" class="look" data-style="paper"><i></i><i></i><i class="b"></i><b>Papier</b><small>Warm und hell</small></button>
       <button type="button" class="look" data-style="mono"><i></i><i></i><i class="b"></i><b>Terminal</b><small>Eckig, Computer-Schrift</small></button>
+      <button type="button" class="look" data-style="gradient"><i></i><i></i><i class="b"></i><b>Verlauf</b><small>Eine oder zwei Farben</small></button>
     </div>
     <h2>Farbe</h2>
-    <div class="colors" id="profAccents"></div>
-    <div id="ownColor" hidden></div>
+    <div id="profAccents"></div>
   </div>
 
   <!-- Nur im Browser; in der App öffnet „App & Verbindung“ die Einstellungen der App -->
@@ -1088,7 +1097,7 @@ const AVATARS = ["😀","😎","🦊","🐼","🐯","🦄","🐸","🐙","🦁",
 const COLORS = ["#3d6af2","#7c5cff","#ff6b6b","#3ecf8e","#f5a524","#2fb7ff","#ff5cc8","#9aa0a6","#00c2a8"];
 const ic = (n) => `<svg class="i"><use href="/static/icons.svg#${n}"/></svg>`;
 // Violett bewusst #7d…: #7c5cff war bis 3.27.0 der Standard und wird beim Serverstart zu Blau (users_load)
-const ACCENTS = ["#3d6af2", "#7d5cff", "#11968a", "#2f9e44", "#e8590c", "#e03131", "#d6336c", "#5c5f66"];
+const ACCENTS = [["#3d6af2", "Blau"], ["#7d5cff", "Violett"], ["#11968a", "Petrol"], ["#2f9e44", "Grün"], ["#e8590c", "Orange"], ["#e03131", "Rot"], ["#d6336c", "Pink"], ["#5c5f66", "Graphit"]];
 // Eigenes Bild liegt über dem Emoji; lädt es nicht, bleibt das Emoji zu sehen. v = Marke, wechselt mit jedem neuen Bild
 const picImg = (id, v) => v ? `<img src="/api/avatar/${encodeURIComponent(id)}?v=${encodeURIComponent(v)}" alt="">` : "";
 const avatar = (u, cls = "", id = "") => `<span class="av ${cls}"${id ? ` id="${id}"` : ""} style="--c:${esc(u.color || "#3d6af2")}">${esc(u.avatar || "🙂")}${picImg(u.id, u.pic)}</span>`;
@@ -1142,7 +1151,7 @@ document.addEventListener("error", (ev) => {   // error-Ereignisse steigen nicht
 let pickUser = null;
 /** Für die App (nav.js): wer angemeldet ist und wie es aussieht – sie übernimmt beides für ihre eigenen Seiten */
 function shareProfile() {
-  window.kbProfile = token && me ? { token, style: me.look?.style || "classic", accent: me.look?.accent || "#3d6af2" } : null;
+  window.kbProfile = token && me ? { token, style: me.look?.style || "classic", accent: me.look?.accent || "#3d6af2", accentB: me.look?.accentB || "" } : null;
   document.dispatchEvent(new Event("kbprofile"));
 }
 async function showPicker() {
@@ -3164,26 +3173,15 @@ function drawHome(u = me) {
   $("#famTab").hidden = $("#srvTab").hidden = u.role !== "admin";
   if (u === me) store.set("kinbox_me", JSON.stringify({ id: u.id, name: u.name, avatar: u.avatar, color: u.color, pic: u.pic, role: u.role }));
 }
-const LOOK = { style: "classic", accent: "#3d6af2" };
+const LOOK = { style: "classic", accent: "#3d6af2", accentB: "" };
 function drawLook() {
   const l = { ...LOOK, ...(me.look || {}) };
   $$("#profLooks .look").forEach((b) => { b.classList.toggle("active", b.dataset.style === l.style); b.setAttribute("aria-pressed", b.dataset.style === l.style); });
-  $$("#profAccents button").forEach((b) => { b.classList.toggle("active", b.dataset.c === l.accent); b.setAttribute("aria-pressed", b.dataset.c === l.accent); });
-  const own = !ACCENTS.includes(l.accent), last = own ? l.accent : store.get("kinbox_own");
-  if (own) store.set("kinbox_own", l.accent);
-  const b = $("#ownBtn");
-  b.classList.toggle("active", own); b.setAttribute("aria-pressed", own); b.style.setProperty("--ownc", last || "var(--bg2)");
+  colorUi ||= kbColors($("#profAccents"), { accents: ACCENTS, get: () => ({ ...LOOK, ...(me.look || {}) }), preview: applyLook, set: setLook });
+  colorUi.draw();
   applyLook(me.look);
 }
-let ownPick = null;
-function toggleOwn(open) {
-  fold($("#ownBtn"), $("#ownColor"), open);
-  if (!open) return;
-  const start = { ...LOOK, ...(me.look || {}) }.accent;
-  ownPick ||= kbColor($("#ownColor"), { input: (c) => applyLook({ ...LOOK, ...(me.look || {}), accent: c }), change: (c) => setLook({ accent: c }) });
-  ownPick.set(start);
-  $("#ownColor").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
-}
+let colorUi = null;
 async function setLook(patch) {   // gilt sofort, ohne „Speichern“
   const was = me.look;
   me.look = { ...LOOK, ...(was || {}), ...patch };
@@ -3191,14 +3189,7 @@ async function setLook(patch) {   // gilt sofort, ohne „Speichern“
   try { await api("/api/me", { method: "POST", body: JSON.stringify({ look: me.look }) }); }
   catch (e) { me.look = was; drawLook(); shareProfile(); toast(e.message, true); }
 }
-$("#profAccents").innerHTML = ACCENTS.map((c, i) => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Akzentfarbe ${i + 1}"></button>`).join("")
-  + `<button type="button" class="ownc" id="ownBtn" title="Eigene Farbe" aria-label="Eigene Farbe" aria-expanded="false" aria-controls="ownColor"></button>`;
 $("#profLooks").onclick = (e) => { const b = e.target.closest(".look"); if (b) setLook({ style: b.dataset.style }); };
-$("#profAccents").onclick = (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.id === "ownBtn") return toggleOwn($("#ownColor").hidden);
-  toggleOwn(false); setLook({ accent: b.dataset.c });
-};
 $("#emoBtn").onclick = () => fold($("#emoBtn"), $("#profEmojis"), $("#profEmojis").hidden);
 
 /** Nach dem Speichern: zurück zur Übersicht mit frischem Namen und Bild */

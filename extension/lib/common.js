@@ -59,8 +59,9 @@ export const DEFAULT_SETTINGS = {
   socialPos: "tl",      // Ecke des schwebenden Knopfs: tl | tr | bl | br
   socialOff: [],        // Seiten ohne Knopf: tiktok | instagram | x | reddit
   notify: true,
-  style: "classic",     // classic | clean | paper | mono
+  style: "classic",     // classic | clean | paper | mono | gradient
   accent: "#3d6af2",    // Blau aus dem Logo
+  accentB: "",          // zweite Farbe im Stil „Verlauf“, leer = eine Farbe
   defaults: { ...DEFAULT_OPTIONS },
   presets: [],          // eigene Presets: {id, name, icon, options}
   hiddenBuiltins: [],   // ausgeblendete eingebaute Presets
@@ -106,9 +107,9 @@ export function splitError(msg) {
 // Aussehen (Stil + Farbe) gehört zum Profil auf dem Server und gilt überall. `user` kommt aus /api/ping.
 export async function syncLook(user) {
   if (!user || user.look === undefined) return null;      // älterer Server
-  const look = { style: user.look?.style || DEFAULT_SETTINGS.style, accent: user.look?.accent || DEFAULT_SETTINGS.accent };
+  const look = { style: user.look?.style || DEFAULT_SETTINGS.style, accent: user.look?.accent || DEFAULT_SETTINGS.accent, accentB: user.look?.accentB || "" };
   const s = await getSettings();
-  if (s.style !== look.style || s.accent !== look.accent) { await saveSettings(look); globalThis.kbLook?.(look); }
+  if (["style", "accent", "accentB"].some((k) => (s[k] || "") !== look[k])) { await saveSettings(look); globalThis.kbLook?.(look); }
   return look;
 }
 

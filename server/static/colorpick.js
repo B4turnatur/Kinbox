@@ -60,3 +60,50 @@ globalThis.kbColor = (box, { value, input, change }) => {
   set(value || cur);
   return { set };
 };
+
+// Ganze Farbauswahl im Bereich „Design“: fertige Farben und eigene Farbe; im Stil „Verlauf“ wahlweise eine zweite Farbe.
+// get() → { style, accent, accentB } · preview(look) beim Ziehen · set({ accent } oder { accentB }) speichert. accentB "" = eine Farbe.
+globalThis.kbColors = (box, { accents, get, preview, set }) => {
+  const t = globalThis.t || ((x) => x), names = { accent: "Farbe", accentB: "Zweite Farbe" };
+  const keep = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  box.classList.add("cc");
+  box.innerHTML = `<div class="cc-seg" role="group" aria-label="${t("Verlauf")}"><button type="button" data-n="1">${t("Eine Farbe")}</button><button type="button" data-n="2">${t("Zwei Farben")}</button></div>`
+    + ["accent", "accentB"].map((k) => `<div class="cc" data-k="${k}"><span class="cc-name"></span><div class="cc-row">`
+      + accents.map(([c, n]) => `<button type="button" data-c="${c}" style="background:${c}" title="${t(n)}" aria-label="${t(n)}"></button>`).join("")
+      + `<button type="button" class="ownc" title="${t("Eigene Farbe")}" aria-label="${t("Eigene Farbe")}" aria-expanded="false"></button></div><div class="cc-pick" hidden></div></div>`).join("");
+  const part = (k) => box.querySelector(`[data-k="${k}"]`), picks = {};
+  const open = (k, on) => { part(k).querySelector(".cc-pick").hidden = !on; part(k).querySelector(".ownc").setAttribute("aria-expanded", on); };
+  const draw = () => {
+    const l = get(), grad = l.style === "gradient", two = grad && !!l.accentB;
+    box.querySelector(".cc-seg").hidden = !grad;
+    for (const b of box.querySelectorAll(".cc-seg button")) b.setAttribute("aria-pressed", (b.dataset.n === "2") === two);
+    part("accentB").hidden = !two;
+    part("accent").querySelector(".cc-name").hidden = !two;
+    for (const k of ["accent", "accentB"]) {
+      const c = l[k], own = !!c && !accents.some(([x]) => x === c), o = part(k).querySelector(".ownc");
+      part(k).querySelector(".cc-name").textContent = t(k === "accent" ? "Erste Farbe" : names[k]);
+      if (own) keep.set("kinbox_own_" + k, c);
+      for (const b of part(k).querySelectorAll("[data-c]")) b.setAttribute("aria-pressed", b.dataset.c === c);
+      o.setAttribute("aria-pressed", own); o.style.setProperty("--ownc", own ? c : keep.get("kinbox_own_" + k) || "var(--solid, var(--bg2))");
+    }
+    if (l.accentB) keep.set("kinbox_b", l.accentB);
+  };
+  box.addEventListener("click", (e) => {
+    const n = e.target.closest(".cc-seg button")?.dataset.n;
+    if (n) {
+      open("accentB", false);
+      const a = get().accent;
+      return set({ accentB: n === "1" ? "" : get().accentB || keep.get("kinbox_b") || (a === "#7d5cff" ? "#d6336c" : "#7d5cff") });
+    }
+    const b = e.target.closest(".cc-row button"); if (!b) return;
+    const k = b.closest("[data-k]").dataset.k, el = part(k).querySelector(".cc-pick");
+    if (b.dataset.c) { open(k, false); return set({ [k]: b.dataset.c }); }
+    if (!el.hidden) return open(k, false);
+    open(k === "accent" ? "accentB" : "accent", false); open(k, true);
+    picks[k] ||= kbColor(el, { input: (c) => preview({ ...get(), [k]: c }), change: (c) => set({ [k]: c }) });
+    picks[k].set(get()[k]);
+    el.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  draw();
+  return { draw };
+};

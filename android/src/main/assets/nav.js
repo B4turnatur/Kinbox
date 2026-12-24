@@ -9,12 +9,14 @@
   document.body.append(probe);
   const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
   // Über den Canvas, weil der Browser color-mix() & Co. nicht als rgb() zurückgibt; Ergebnis als Android-Farbzahl
-  const num = (css) => {
-    ctx.fillStyle = "#000"; ctx.fillStyle = css; ctx.fillRect(0, 0, 1, 1);
+  // base: worauf eine durchscheinende Farbe liegt (Stil „Verlauf“)
+  const num = (css, base) => {
+    for (const c of [base || "#000", css]) { ctx.fillStyle = "#000"; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); }
     const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
     return (255 << 24) | (r << 16) | (g << 8) | b;
   };
-  const color = (name) => { probe.style.color = `var(${name})`; return num(getComputedStyle(probe).color); };
+  const read = (name) => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color; };
+  const color = (name) => { const bar = read("--bar, var(--bg2)"); return num(read(name), bar); };
   const page = () => num([document.body, root].map((e) => getComputedStyle(e).backgroundColor).find((c) => !/, 0\)$|^transparent$/.test(c)) || "#000");
 
   // Zurück aus „App & Verbindung“: die Mediathek öffnet das Profil selbst (bis dahin schon als „Profil“ anzeigen)
@@ -22,6 +24,7 @@
   let opening = false, last = "", typed = null;
   const isOpen = (id) => !!$(id)?.open;
   function report() {
+    const css = getComputedStyle(root);
     const count = $("queueCount");
     const s = JSON.stringify({
       tab: path === "/library" ? (opening || isOpen("setDlg") ? "PROFILE" : "LIBRARY")
@@ -32,7 +35,7 @@
       full: root.classList.contains("kb-intro") || $("picker")?.hidden === false || isOpen("feedDlg") || (isOpen("playerDlg") && !$("playerDlg").classList.contains("mini")),
       queue: count ? (count.hidden ? 0 : +count.textContent || 0) : null,
       url: typed,
-      look: [page(), ...["--bar, var(--bg2)", "--line", "--accent", "--accent2", "--muted", "--ok", "--err"].map(color)].join(","),
+      look: [page(), ...["--bar, var(--bg2)", "--line", "--accent", "--accent2", "--muted", "--ok", "--err"].map(color), css.getPropertyValue("--end").trim() ? color("--end") : page()].join(","),
     });
     if (s !== last) { last = s; KinboxApp.nav(K, s); }
   }

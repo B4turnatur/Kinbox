@@ -5,7 +5,7 @@
   margin-right: 8px;
   height: 36px;
   border-radius: 18px;
-  background: linear-gradient(135deg, var(--kb-accent, #3d6af2), oklch(from var(--kb-accent, #3d6af2) calc(l - .06) c h));
+  background: linear-gradient(135deg, var(--kb-accent, #3d6af2), var(--kb-b, color-mix(in oklab, var(--kb-accent, #3d6af2) 86%, #000)));
   color: oklch(from var(--kb-accent, #3d6af2) clamp(0, (.7 - l) * 1000, 1) 0 0);
   font-family: "Roboto", "Arial", sans-serif;
   flex: none;

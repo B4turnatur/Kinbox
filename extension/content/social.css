@@ -5,7 +5,7 @@
   align-items: center;
   height: 32px;
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--kb-accent, #3d6af2), oklch(from var(--kb-accent, #3d6af2) calc(l - .06) c h));
+  background: linear-gradient(135deg, var(--kb-accent, #3d6af2), var(--kb-b, color-mix(in oklab, var(--kb-accent, #3d6af2) 86%, #000)));
   color: oklch(from var(--kb-accent, #3d6af2) clamp(0, (.7 - l) * 1000, 1) 0 0);
   box-shadow: 0 4px 18px rgba(0, 0, 0, .45);
   font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

@@ -86,6 +86,14 @@ with tempfile.TemporaryDirectory() as d:
         assert c.delete(f"/api/users/{u['id']}", headers=adm).status_code == 200
         server._pin_fails.clear()
 
+    # ---- Aussehen: zweite Farbe (Stil „Verlauf“) speichern, behalten, löschen; Unsinn ablehnen
+    look = lambda l: (c.post("/api/me", json={"look": l}, headers=kid), c.get("/api/me", headers=kid).get_json()["user"]["look"])[1]
+    assert look({"style": "gradient", "accent": "#e03131", "accentB": "#7d5cff"}) == {"style": "gradient", "accent": "#e03131", "accentB": "#7d5cff"}
+    assert look({"style": "clean", "accent": "#3d6af2"})["accentB"] == "#7d5cff", "ältere App ohne accentB darf sie nicht löschen"
+    assert "accentB" not in look({"style": "gradient", "accent": "#3d6af2", "accentB": ""})
+    assert "accentB" not in look({"style": "gradient", "accent": "#3d6af2", "accentB": "red;}"})
+    assert look({"style": "gibtsnicht", "accent": "#e03131"})["accent"] == "#3d6af2"
+
     # ---- Token mit Umlaut: 401 statt 500
     assert c.get("/api/me", headers={"X-Token": "tök"}).status_code == 401
 

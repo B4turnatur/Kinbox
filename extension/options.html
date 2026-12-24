@@ -41,9 +41,6 @@
   .look i:nth-child(2) { width: 60%; }
   .look i.b { height: 16px; background: var(--grad); }
   .look b { font-weight: 600; margin-top: 2px; }
-  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
-  .swatches button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--bg2); outline: 2px solid transparent; }
-  .swatches button.active { outline-color: var(--text); }
   @media (max-width: 560px) { .looks { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
@@ -139,10 +136,10 @@
     <button class="look" data-style="clean"><i></i><i></i><i class="b"></i><b>Schlicht</b><small>Tiefschwarz für OLED</small></button>
     <button class="look" data-style="paper"><i></i><i></i><i class="b"></i><b>Papier</b><small>Warm und hell</small></button>
     <button class="look" data-style="mono"><i></i><i></i><i class="b"></i><b>Terminal</b><small>Eckig, Computer-Schrift</small></button>
+    <button class="look" data-style="gradient"><i></i><i></i><i class="b"></i><b>Verlauf</b><small>Eine oder zwei Farben</small></button>
   </div>
   <label class="lbl">Farbe</label>
-  <div class="swatches" id="accents"></div>
-  <div id="ownColor" style="margin-top:14px" hidden></div>
+  <div id="accents"></div>
 </section>
 
 <section class="panel" id="presetPanel">

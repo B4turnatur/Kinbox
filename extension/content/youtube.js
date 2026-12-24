@@ -11,10 +11,10 @@
   let enabled = true;
 
   // Gewählte Akzentfarbe/Stil (Einstellungen → Aussehen) an die Kinbox-Knöpfe weitergeben.
-  const look = (s) => { const d = document.documentElement; d.style.setProperty("--kb-accent", s.accent); d.dataset.kbStyle = s.style; };
-  chrome.storage.sync.get({ style: "classic", accent: "#3d6af2" }, look);
+  const look = (s) => { const d = document.documentElement; d.style.setProperty("--kb-accent", s.accent); s.style === "gradient" && s.accentB ? d.style.setProperty("--kb-b", s.accentB) : d.style.removeProperty("--kb-b"); d.dataset.kbStyle = s.style; };
+  chrome.storage.sync.get({ style: "classic", accent: "#3d6af2", accentB: "" }, look);
   chrome.storage.onChanged.addListener((c, area) => {
-    if (area === "sync" && (c.style || c.accent)) chrome.storage.sync.get({ style: "classic", accent: "#3d6af2" }, look);
+    if (area === "sync" && (c.style || c.accent || c.accentB)) chrome.storage.sync.get({ style: "classic", accent: "#3d6af2", accentB: "" }, look);
   });
   chrome.storage.sync.get({ showYoutubeButton: true }, (s) => {
     enabled = s.showYoutubeButton;

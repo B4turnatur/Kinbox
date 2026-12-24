@@ -262,6 +262,8 @@ No build step. `server/server.py` is a single-file Flask app. `server/static/lib
 `android/` is the Android app (Kotlin, `./gradlew assembleDebug`): a WebView that shows the extension's popup and settings (`android/src/main/assets/app.js` replaces the `chrome.*` APIs), so both always have the same features.
 Translations live in `extension/lib/i18n.js`. `server/static/i18n.js` must be an identical copy. Run `node tests/test_i18n.mjs` to check both.
 
+Contributing guide (German): [CONTRIBUTING.md](CONTRIBUTING.md) · current state and next steps: [PROGRESS.md](PROGRESS.md)
+
 ## License
 
 [MIT](LICENSE). Kinbox uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://github.com/mikf/gallery-dl), [ffmpeg](https://ffmpeg.org) and [deno](https://deno.com). They are installed separately and come with their own licenses.

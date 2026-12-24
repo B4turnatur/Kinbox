@@ -292,6 +292,10 @@ Kinbox hieß früher NAS-Downloader. `server.py`, `static/` und die `.bat`-Datei
 Der Server ist für dein Heimnetz gedacht. Gib Port 8765 **nicht** im Router frei – für unterwegs besser ein VPN wie Tailscale oder WireGuard.
 Lade nur Inhalte herunter, die du herunterladen darfst; beachte die Nutzungsbedingungen der jeweiligen Seiten und das Urheberrecht.
 
+## Mitentwickeln
+
+Einrichten, Testen und Release: [CONTRIBUTING.md](CONTRIBUTING.md). Stand und nächste Schritte: [PROGRESS.md](PROGRESS.md).
+
 ## Lizenz
 
 [MIT](LICENSE). Kinbox nutzt [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://github.com/mikf/gallery-dl), [ffmpeg](https://ffmpeg.org) und [deno](https://deno.com) – diese werden getrennt installiert und haben eigene Lizenzen.

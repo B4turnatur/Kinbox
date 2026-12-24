@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 256" width="640" height="256"><title>Kinbox – Herz-Play Farbprobe</title>
+<defs><linearGradient id="g" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff5c8a"/></linearGradient></defs>
+<rect width="256" height="256" rx="58" fill="url(#g)"/>
+<g transform="translate(128 128) scale(.64) translate(-128 -128)"><path fill="#fff" d="M71.82 128 A44 44 0 1 1 119.72 54.3 L215.24 123.13 A6 6 0 0 1 215.24 132.87 L119.72 201.7 A44 44 0 1 1 71.82 128 Z"/></g>
+<rect x="300" width="256" height="256" rx="58" fill="#15131c" transform="translate(0 0) scale(1)"/>
+<g transform="translate(428 128) scale(.64) translate(-128 -128)"><path fill="url(#g)" d="M71.82 128 A44 44 0 1 1 119.72 54.3 L215.24 123.13 A6 6 0 0 1 215.24 132.87 L119.72 201.7 A44 44 0 1 1 71.82 128 Z"/></g>
+</svg>

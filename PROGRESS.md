@@ -1,0 +1,91 @@
+# Projekt: Kinbox (früher NAS-Downloader)
+
+> Diese Datei ist **öffentlich** auf GitHub. Nichts Persönliches eintragen (Namen, Adressen, Token, eigene Geräte und Pfade).
+> Private Notizen gehören in `PROGRESS.privat.md` (bleibt lokal, steht in .gitignore).
+
+## Ziel
+yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
+
+## Aktueller Stand
+- Version **3.25.0** (Erweiterung 3.11.6) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku.
+- Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
+- Alle Tests in `tests/` sind grün.
+- Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
+
+## Nächste Schritte
+1. **Logo-Redesign:** Konzept aus `branding/concepts/kinbox-konzepte.png` wählen (A Herz-Play empfohlen, B Familienbox, C Kino-Ticket) – das entscheidet der Projektinhaber. Danach Logo-Kit bauen und überall einbauen: `server/static/icon.png`, `icons.svg#logo` (beide Kopien), `extension/icons/*.png`, `docs/images/logo.png`, Android `mipmap-*/ic_launcher.png` (exe-Icon nutzt `icon.png`).
+2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0.
+3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
+4. **Mit echten Seiten prüfen:** liefert yt-dlp bei YouTube/TikTok Hashtags (`tags`/`desc`)? Online-Untertitel bei YouTube? Knöpfe der Erweiterung auf echtem YouTube/TikTok/Instagram?
+5. Ideen, noch nicht begonnen: Benachrichtigungen (ntfy/Telegram, braucht erst ein Konzept, s. u.), Kinderprofil, stilles Teilen in der Android-App, `.bat`-Texte und Server-Konsole zweisprachig, Jellyfin-Anbindung, Pflicht-PIN fürs Admin-Profil.
+
+## Entscheidungen & Gründe
+**Allgemein**
+- Flask + Waitress statt FastAPI – weniger Abhängigkeiten, läuft auf Windows ohne Build. yt-dlp als Unterprozess statt Python-API – Abbrechen per `taskkill`, Updates ohne Code-Neustart.
+- Kein Build-Schritt für Mediathek und Erweiterung (reines HTML/CSS/JS).
+- Übersetzung per Wörterbuch DE→EN + MutationObserver (`i18n.js`) statt Schlüsseln überall – kleiner Umbau, Server-Fehlertexte werden mit übersetzt.
+- Icons als SVG-Sprite, Design per CSS-Variablen + `data-style`; Aussehen liegt pro Profil auf dem Server.
+- VERWORFEN: Erweiterungs-Auto-Update (nicht gewünscht; Off-Store geht auf privaten Windows-PCs nicht). PWA mit Share-Target (braucht HTTPS).
+
+**Profile & Sicherheit**
+- Token pro Person statt Benutzername/Passwort; PIN nur für die Profil-Auswahl. Admin behält den Hauptordner, andere bekommen `download_dir/<Name>`.
+- Token der Erweiterung bleibt in `storage.sync`. VERWORFEN: nur `storage.local` – das Löschen aus sync wird auf alle PCs übertragen, dort fehlte dann der Token.
+- Profilbild wird im Browser zugeschnitten (Canvas), Server kodiert nur neu – keine neue Abhängigkeit. HEIC wird mit klarer Meldung abgelehnt. Emoji bleibt als Rückfall gespeichert.
+- VERWORFEN (vorerst): ntfy/Telegram – Server müsste an frei eingebbare Adressen senden (SSRF); höchstens mit Adresse nur vom Admin.
+- Übersprungen: `host_permissions <all_urls>` einschränken (zu riskant). Offen: Token steht in Mediathek-/Datei-URLs (bräuchte kurzlebige Links oder Cookie).
+
+**Download**
+- `-S`: Auflösung vor Codec vor fps – eigene Felder stehen bei yt-dlp vor dem Standard; Codec vorn hätte H.264-360p über VP9-1080p gestellt.
+- Einzelvideos mit `--force-overwrites` – sonst überspringt yt-dlp still und die alte (schlechte) Datei bleibt.
+- TikTok: Standard = Originalton; reine Musikspur (`audio`) ausgefiltert, nur per `musicOnly`. Sounds über die öffentliche Einbettungsseite `/embed/music/<Nr>`.
+- Fotos über gallery-dl, Server fällt automatisch darauf zurück (yt-dlp kann keine Bild-Posts). Profil-Link lädt nicht von selbst das Profilbild.
+- Cookies werden pro Auftrag kopiert – yt-dlp schreibt sie zurück (sonst Errno 13).
+- Auto-Wiederholen im selben Auftrag; endgültige Fehler (privat, gelöscht …) nicht. Teil-Erfolg = „finished“ mit Hinweis in `error`.
+- Tempolimit = Obergrenze pro Download, dann nur eine Verbindung. Speicherplatz-Wächter lehnt neue Aufträge ab, bricht keine laufenden ab.
+- Handy-Download: Fortsetzen nur mit `If-Match`, kein `Accept-Ranges` – Samsungs DownloadManager hing sonst endlos. App lädt selbst. VERWORFEN: Android-DownloadManager (2 Versuche gescheitert).
+
+**Mediathek & Player**
+- Mini-Player = dasselbe `<dialog>` nicht-modal; Video in ein anderes Element verschieben unterbricht die Wiedergabe.
+- Eigene Steuerleiste außerhalb von `#media`, Vollbild auf `#stage` (sonst kommt die Browser-Leiste).
+- Spul-Vorschau als fertiges Bildraster per ffmpeg; Untertitel beim Abruf nach WebVTT; Position pro Person auf dem Server.
+- Sammlungen/Favoriten pro Person in users.json; Dateien werden nie verschoben. Bearbeiten = normaler Auftrag, Ergebnis immer neue Datei.
+- VERWORFEN: KI-Bildersuche mit CLIP (606 MB–2 GB Modell); nicht erneut vorschlagen. Sprach-KI zum Einordnen. Overlay über anderen Apps.
+- VERWORFEN (Logo): K mit Play im Arm, Box mit Klappen + Play, Popcorn mit Streifen.
+
+**Windows/exe/Android/Docker**
+- VERWORFEN: PowerShell für Verknüpfungen/Update-Helfer – Defender stuft es als Trojaner ein; stattdessen winreg + `os.replace`.
+- exe startet sich selbst nur mit `PYINSTALLER_RESET_ENVIRONMENT=1` (sonst wird der Entpack-Ordner gelöscht); lädt ffmpeg/deno/yt-dlp beim ersten Start; certifi für Downloads.
+- waitress kann einen Port unter Windows doppelt binden – nach Update warten, bis der alte Prozess weg ist.
+- `.bat` haben CRLF: nur per Python/Editor ändern, nicht per msys-`sed -i`.
+- `APP_VERSION` muss dem Tag entsprechen – sonst bietet das Selbstupdate endlos dieselbe Version an.
+- Android-App = WebView mit der Erweiterungs-Oberfläche (eine Codebasis). Docker: Prozess beendet sich nach Update, `restart: unless-stopped` startet neu.
+
+## Wichtige Dateien
+- `CLAUDE.md` (Claude) / `AGENTS.md` (Codex) – Arbeitsregeln, inhaltlich gleich halten · `CONTRIBUTING.md` – Einrichten, Testen, Release
+- `server/server.py` – alles Serverseitige: `build_args()` (Optionen → yt-dlp), `_run_job()`, `run_photos()`, `run_edit()`, `lib_add()`/`lib_delete()`, `users_load()`/`check_pin()`, `avatar_save()`, `auth()`
+- `server/static/library.html` – Mediathek, Player, Profil-Auswahl, Einstellungen
+- `extension/popup.js`, `background.js`, `options.js`, `content/social.js`, `content/youtube.js`, `lib/common.js`
+- Doppelte Dateien, müssen gleich sein (Test prüft es): `i18n.js`, `theme.css`, `icons.svg` in `extension/` und `server/static/`
+- `android/src/main/kotlin/…/MainActivity.kt` – Android-Hülle; `android/src/main/assets/app.js` – Ersatz für chrome.*
+- `docs/superpowers/` – Entwurf und Plan der automatischen Sammlungen · `branding/concepts/` – Logo-Entwürfe
+- Nicht im Repo (nur beim Inhaber): Signaturschlüssel der App (`android/signing/`), Quellen der Werbevideos (`launch-video/`)
+
+## Testen
+Siehe `CONTRIBUTING.md`.
+
+## Offene Probleme / Bugs
+- Player: Untertitel-Stil pro Gerät statt auf dem Server; Standbild in der Android-App evtl. ohne Download (blob-Link); iPhone-Vollbild zeigt Untertitel ohne Stil.
+- Auto-Sammlungen: Bearbeiten-Ergebnis verliert `tags`/`desc` (`run_edit`); TikTok-Sound erbt Tags des Quellvideos; users.json wird bei großen Playlists pro Datei geschrieben (`coll_auto`); Umbenennen prüft Auto-Sammlungen nicht neu; `.chip.on` ohne CSS; Automatik aus + an holt entfernte Videos zurück.
+- Knöpfe auf TikTok/Instagram/X/Reddit hängen vom Seitenaufbau ab und können brechen (Rechtsklick/Popup bleibt als Ersatz).
+- Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
+
+## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – Doku für Mitentwickler: CLAUDE.md, AGENTS.md, PROGRESS.md, CONTRIBUTING.md, branding/ ins Repo – README*.md, .gitignore
+- 2026-12-24 – 3.25.0 eigene Profilbilder mit Zuschneiden – server.py, library.html, i18n.js, extension/, tests/test_avatar.py
+- 2026-12-22 – 3.24.0 Startseite, Clips, Mini-Player, Karten-Vorschau – server.py, library.html, tests/test_home.py
+- 2026-12-02 – 3.23.0 Player: eigene Untertitel, Zahnrad-Menü, Online-Untertitel
+- 2026-11-23 – 3.22.0 automatische Sammlungen nach Hashtags
+- 2026-11-17/19 – 3.20.0–3.21.5 eigener Player, Zoom, Spul-Vorschau, Tempolimit, Formatwahl, zuverlässige Handy-Downloads
+- 2026-11-09/17 – 3.16.0–3.19.0 Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, Selbstheilung
+- 2026-10-10 bis 11-01 – 3.1.0–3.15.0 Umbenennung zu Kinbox, exe, Docker, Android-App, Bearbeiten, Fotos, Sammlungen, Abos
+- 2026-09-27 – 1.0–3.0 Server, Erweiterung, Mediathek, Profile

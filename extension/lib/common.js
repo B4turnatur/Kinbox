@@ -342,6 +342,9 @@ export function playlistId(url) {
 // Für url('…') in style-Attributen: Zeichen, die aus dem CSS-String ausbrechen könnten, kodieren.
 export const cssUrl = (u) => String(u ?? "").replace(/['"()\\\s]/g, (c) => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"));
 
+/** Eigenes Profilbild über dem Emoji (Elternelement: position relative, overflow hidden). */
+export const userPic = (u, base) => u.pic ? `<img src="${escapeHtml(`${base}/api/avatar/${encodeURIComponent(u.id)}?v=${encodeURIComponent(u.pic)}`)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : "";
+
 export function escapeHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }

@@ -107,7 +107,7 @@ Runs on your PC, no cloud, no account. Just this PC or your whole home network.
   - **Speed** 0.25–3× (keys S, < >), **picture** brightness/contrast/saturation, **sound** boost up to 300 % and **night mode** (quiet parts louder, loud parts quieter), **loop**, **A–B repeat** (key B, marked on the timeline), **sleep timer** (15–90 min or end of video, fades out gently), **save still image** as PNG, **keyboard shortcuts** (key ?)
   - Also: click the time to show the remaining time, double-tap left/right on a phone to skip 10 s (tap more often for more), mouse wheel over the volume slider
 - Keys: Space/K pause · ←/→ 5 s · J/L 10 s · , . frame by frame · 0–9 jump · ↑/↓ volume · **M** mute · **S** speed · **C** subtitles · **G**/**H** subtitle delay · **R** loop · **B** A–B · **I** picture-in-picture · **F** fullscreen · **Z** reset zoom · **N**/**P** next/previous · **?** help
-- **Family profiles:** "Who's watching?" with optional PIN, a folder, library, queue and clean-up rules for each person, sharing with the family, storage quotas, invite links, multiple admins
+- **Family profiles:** "Who's watching?" with your own profile pictures and optional PIN, a folder, library, queue and clean-up rules for each person, sharing with the family, storage quotas, invite links, multiple admins
 - **Automatic clean-up** per person: after downloading to a device, after X days, or above a size limit
 - **Photo posts:** Instagram pictures and carousels, TikTok photo slideshows (with their music), X, Reddit & co. – just press Download, Kinbox switches to [gallery-dl](https://github.com/mikf/gallery-dl) by itself. A post with several pictures gets its own folder and shows up in the library as one album – "All to this device" saves every picture at once. Instagram usually needs cookies (see below). The preview already says "Photo post · 5 images" instead of an error, TikTok slideshows are recognised even behind a `/video/` link, and in Audio mode you get just the music
 - **Its own player:** the library no longer shows the browser's bare controls but its own bar in your chosen design – play/pause, timeline with buffer display, volume slider, fullscreen; it fades out while a video plays. Volume and mute are remembered per device (keys: Space, M, ↑/↓, F). Hovering or dragging on the timeline shows a preview frame of that moment, like on YouTube – Kinbox creates the preview strip once per video when you first open it (a few seconds, then cached)
@@ -204,6 +204,8 @@ Only works on the home Wi-Fi. You can switch straight back to YouTube & Co.: whi
 <p align="center"><img src="docs/images/profiles-en.png" width="720" alt="Who's watching? profile picker"></p>
 
 **Add a person (admin):** library → your profile (top right) → **Family** → name, picture, optional PIN and quota → **＋ Add** → **✉ Invite**. The invitation contains a link that signs the person in directly, plus the address and token for the extension.
+
+**Your own profile picture:** library → your profile (top right) → **Upload your own picture**. Kinbox crops and shrinks it automatically; drag, zoom or rotate it if you want a different part, then **Apply** → **Save**. JPG, PNG, WebP and everything else the browser can show. Admins can also set pictures for others under **Family → Image**.
 
 - *Mine* = your own files · *Family* = files others shared · *All* = admins only
 - Each person gets their own subfolder (`Downloads/Kinbox/<name>`); the admin keeps the main folder

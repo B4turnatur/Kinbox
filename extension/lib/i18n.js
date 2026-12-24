@@ -123,6 +123,12 @@
     "App „HTTP Shortcuts\" → ＋ → Create from scratch → Methode GET, obige Adresse, [LINK] durch eine globale „Static Variable\" mit „Allow Receiving Value from Share Dialog\" ersetzen.": "App \"HTTP Shortcuts\" → ＋ → Create from scratch → method GET, the address above, replace [LINK] with a global \"Static Variable\" with \"Allow Receiving Value from Share Dialog\".",
     "App „Kurzbefehle\" → neuer Kurzbefehl → „Im Share-Sheet anzeigen\" (URLs) → Aktion „URL\" mit obiger Adresse, [LINK] durch „Kurzbefehleingabe\" ersetzen → „Inhalte von URL abrufen\".": "App \"Shortcuts\" → new shortcut → \"Show in Share Sheet\" (URLs) → action \"URL\" with the address above, replace [LINK] with \"Shortcut Input\" → \"Get Contents of URL\".",
     "Mein Profil": "My profile", "Aufräumen": "Clean-up", "PIN (4–8 Ziffern, leer = ohne PIN)": "PIN (4–8 digits, empty = no PIN)", "unverändert": "unchanged",
+    "Eigenes Bild hochladen": "Upload your own picture", "Ausschnitt ändern": "Adjust crop", "Bild entfernen": "Remove picture", "Bild zuschneiden": "Crop picture",
+    "Schon automatisch zugeschnitten. Zum Anpassen das Bild ziehen und zoomen – im Kreis liegt, was in der kleinen Ansicht zu sehen ist.": "Already cropped automatically. Drag and zoom the picture to adjust it – the circle shows what is visible in the small view.",
+    "Bildausschnitt – mit den Pfeiltasten verschieben, + und − zoomen": "Crop area – move with the arrow keys, zoom with + and −",
+    "Dieses Bild kann der Browser nicht öffnen – bitte als JPG oder PNG speichern (iPhone-Fotos sind oft HEIC).": "The browser can't open this picture – please save it as JPG or PNG (iPhone photos are often HEIC).",
+    "Das ist kein Bild (JPG, PNG oder WebP)": "That is not a picture (JPG, PNG or WebP)", "Das Bild konnte nicht gelesen werden": "The picture could not be read",
+    "Auf dem Server fehlt ffmpeg": "ffmpeg is missing on the server",
     "PIN entfernen": "Remove PIN", "Browser-Erweiterung einrichten": "Set up the browser extension",
     "In den Einstellungen der Erweiterung diese beiden Werte eintragen:": "Enter these two values in the extension's settings:", "Profil wechseln": "Switch profile",
     "Dateien. Jederzeit umschaltbar und kombinierbar. Dateien mit „Behalten“ werden nie automatisch gelöscht.": "files. Can be switched any time and combined. Files marked \"Keep\" are never deleted automatically.",
@@ -347,7 +353,7 @@
     ["Aktuell: yt-dlp {0}", "Up to date: yt-dlp {0}"], ["Update fehlgeschlagen: yt-dlp {0}", "Update failed: yt-dlp {0}"],
     ["Weiter bei {0}", "Resuming at {0}"],
     ["alle {0} Std.", "every {0} h"], ["Geprüft {0}", "Checked {0}"], ["{0} neu", "{0} new"],
-    ["Farbe {0}", "Color {0}"], ["Akzentfarbe {0}", "Accent color {0}"],
+    ["Farbe {0}", "Color {0}"], ["Das Bild ist zu groß (höchstens {0} MB)", "The picture is too large (max. {0} MB)"], ["Akzentfarbe {0}", "Accent color {0}"],
   ];
   const lang = /^de\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "de" : "en";
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

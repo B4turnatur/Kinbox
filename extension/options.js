@@ -1,4 +1,4 @@
-import { api, serverBase, getSettings, saveSettings, normalizeUrl, BUILTIN_PRESETS, DEFAULT_OPTIONS, DEFAULT_SETTINGS, escapeHtml, libraryUrl, fmtBytes, presetOptions, sanitizeImport } from "./lib/common.js";
+import { api, serverBase, getSettings, saveSettings, normalizeUrl, BUILTIN_PRESETS, DEFAULT_OPTIONS, DEFAULT_SETTINGS, escapeHtml, userPic, libraryUrl, fmtBytes, presetOptions, sanitizeImport } from "./lib/common.js";
 
 const $ = (s) => document.querySelector(s);
 let settings;
@@ -71,7 +71,7 @@ async function test(save) {
     const via = url2 && (await serverBase({ serverUrl: url, serverUrl2: url2 }, true)) === url2;
     const p = await api("/api/ping", { settings: { serverUrl: url, serverUrl2: url2, token }, timeout: 8000 });
     const y = (v) => (v ? `<span class="yes">✓ ${v === true ? "vorhanden" : escapeHtml(v)}</span>` : `<span class="no">✗ fehlt</span>`);
-    const who = p.user ? `<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:${escapeHtml(p.user.color)}">${escapeHtml(p.user.avatar)}</span><span>Angemeldet als <b>${escapeHtml(p.user.name)}</b>${p.is_admin ? " (Admin)" : ""}</span></div>` : "";
+    const who = p.user ? `<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="position:relative;overflow:hidden;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:${escapeHtml(p.user.color)}">${escapeHtml(p.user.avatar)}${userPic(p.user, via ? url2 : url)}</span><span>Angemeldet als <b>${escapeHtml(p.user.name)}</b>${p.is_admin ? " (Admin)" : ""}</span></div>` : "";
     result($("#testResult"), true, `<b>Verbunden!</b>${via ? " (über die Unterwegs-Adresse)" : ""}${who}
 <div class="check" style="margin-top:8px">
   <b>yt-dlp</b><span>${escapeHtml(p.ytdlp)}</span>

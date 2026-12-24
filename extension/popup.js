@@ -1,6 +1,6 @@
 import {
   api, getSettings, saveSettings, allPresets, presetOptions, diffOptions, fileUrl, libraryUrl, isSocial, mediaUrlForTab,
-  fmtBytes, fmtTime, parseTime, qualityLabel, youtubeId, playlistId, escapeHtml, cssUrl, icon, presetIcon,
+  fmtBytes, fmtTime, parseTime, qualityLabel, youtubeId, playlistId, escapeHtml, userPic, serverBase, cssUrl, icon, presetIcon,
 } from "./lib/common.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -649,7 +649,7 @@ async function checkServer() {
     if (p.user) {
       const w = $("#whoami");
       w.style.display = "inline-flex";
-      w.innerHTML = `<span style="width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:${escapeHtml(p.user.color)}">${escapeHtml(p.user.avatar)}</span>${escapeHtml(p.user.name)}`;
+      w.innerHTML = `<span style="position:relative;overflow:hidden;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:${escapeHtml(p.user.color)}">${escapeHtml(p.user.avatar)}${userPic(p.user, await serverBase(settings))}</span>${escapeHtml(p.user.name)}`;
       st.title = `${p.user.name} · ` + st.title;
     }
     if (!p.ffmpeg) toast("Auf dem Server fehlt ffmpeg – MP3, Zuschneiden und Zusammenführen funktionieren nicht.", true);

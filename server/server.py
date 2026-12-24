@@ -28,7 +28,7 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "3.24.0"
+APP_VERSION = "3.25.0"
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno
@@ -100,6 +100,10 @@ def write_atomic(path: Path, text: str) -> None:
     """Erst eigene tmp-Datei, dann umbenennen – ein Absturz hinterlässt nie eine halbe JSON-Datei."""
     tmp = path.with_name(f"{path.name}.{uuid.uuid4().hex[:8]}.tmp")
     tmp.write_text(text, encoding="utf-8")
+    replace_file(tmp, path)
+
+
+def replace_file(tmp: Path, path: Path) -> None:
     for i in range(10):   # Windows: Virenscanner/Leser hält die Zieldatei kurz offen
         try:
             os.replace(tmp, path)
@@ -1581,6 +1585,7 @@ def lib_public(e: dict, roots: dict | None = None) -> dict:
     d["desc"] = (e.get("desc") or "")[:DESC_PUBLIC]
     d["owner_name"] = owner["name"] if owner else "?"
     d["owner_avatar"] = owner["avatar"] if owner else "❔"
+    d["owner_pic"] = (owner.get("pic") or "") if owner else ""
     if roots is None:
         roots = {}
     oid = owner["id"] if owner else ""
@@ -1864,10 +1869,61 @@ LOOK_STYLES = ("classic", "clean", "paper", "mono")   # Aussehen der Mediathek (
 
 def user_public(u: dict, private=False) -> dict:
     d = {k: u.get(k) for k in ("id", "name", "avatar", "color", "role", "look")}
+    d["pic"] = u.get("pic") or ""             # eigenes Profilbild: Marke für /api/avatar/<id>?v=…, leer = Emoji
     d["has_pin"] = bool(u.get("pin_hash"))
     if private:
         d.update(folder=u.get("folder"), quota_gb=u.get("quota_gb", 0), cleanup=u.get("cleanup"), created=u.get("created"))
     return d
+
+
+AVATAR_DIR = DATA_DIR / "avatars"
+AVATAR_PX, AVATAR_MAX = 512, 15 * 1024 ** 2
+
+
+def avatar_file(uid: str) -> Path:
+    return AVATAR_DIR / f"{uid}.jpg"
+
+
+def avatar_save(u: dict, data: bytes):
+    """Hochgeladenes Bild → quadratisches JPEG (Überstehendes fällt weg, bei Hochkant mehr unten als oben – da ist der Kopf).
+    Immer neu kodiert: ausgeliefert werden nie fremde Bytes, Ortsangaben aus Handyfotos fallen weg. Das Format wird
+    am Dateianfang erkannt und ffmpeg vorgegeben – sonst könnte eine getarnte Playlist fremde Dateien einlesen."""
+    kind = "jpeg_pipe" if data[:3] == b"\xff\xd8\xff" else "png_pipe" if data[:8] == b"\x89PNG\r\n\x1a\n" else \
+        "webp_pipe" if data[:4] == b"RIFF" and data[8:12] == b"WEBP" else ""
+    if not kind:
+        raise OptionError("Das ist kein Bild (JPG, PNG oder WebP)")
+    AVATAR_DIR.mkdir(parents=True, exist_ok=True)
+    ver = uuid.uuid4().hex[:8]
+    src, tmp = AVATAR_DIR / f"{ver}.in", AVATAR_DIR / f"{ver}.part"
+    try:
+        src.write_bytes(data)
+        try:
+            run_tool([ffmpeg_bin("ffmpeg"), "-v", "error", "-y", "-protocol_whitelist", "file", "-max_pixels", "80000000",
+                      "-f", kind, "-i", str(src), "-frames:v", "1", "-map_metadata", "-1", "-vf",
+                      f"scale={AVATAR_PX}:{AVATAR_PX}:force_original_aspect_ratio=increase,"
+                      f"crop={AVATAR_PX}:{AVATAR_PX}:(iw-ow)/2:(ih-oh)/3",
+                      "-pix_fmt", "yuvj420p", "-q:v", "3", "-f", "mjpeg", str(tmp)], timeout=30)
+        except FileNotFoundError:
+            raise OptionError("Auf dem Server fehlt ffmpeg")
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        if not tmp.exists() or not tmp.stat().st_size:
+            raise OptionError("Das Bild konnte nicht gelesen werden")
+        replace_file(tmp, avatar_file(u["id"]))
+    finally:
+        src.unlink(missing_ok=True)
+        tmp.unlink(missing_ok=True)
+    with USERS_LOCK:
+        u["pic"] = ver
+    users_save()
+
+
+def avatar_drop(u: dict):
+    u.pop("pic", None)
+    try:
+        avatar_file(u["id"]).unlink(missing_ok=True)
+    except OSError:      # Windows: wird gerade ausgeliefert – ohne Marke zeigt es trotzdem niemand mehr an
+        pass
 
 
 def user_usage(uid: str) -> int:
@@ -2641,10 +2697,11 @@ def cors(resp: Response):
 def auth():
     if request.method == "OPTIONS":
         return Response(status=204)
-    if request.path in NO_CORS and not host_ok(request.host):
+    pic = request.path.startswith("/api/avatar/")    # Profil-Auswahl zeigt die Bilder schon vor der Anmeldung
+    if (pic or request.path in NO_CORS) and not host_ok(request.host):
         return jsonify(error="Unbekannte Adresse – Kinbox einmal mit Token (Erweiterung/App) über diese Adresse "
                              "öffnen oder sie in settings.json unter allowed_hosts eintragen"), 403
-    if request.path in PUBLIC_PATHS or request.path.startswith("/static/"):
+    if pic or request.path in PUBLIC_PATHS or request.path.startswith("/static/"):
         return None
     u = user_by_token(request.headers.get("X-Token") or request.args.get("token") or "")
     if not u:
@@ -2830,6 +2887,30 @@ def update_me():
     return jsonify(user=user_public(u, private=True))
 
 
+@app.get("/api/avatar/<uid>")
+def get_avatar(uid):
+    u = USERS.get(uid)
+    if not u or not u.get("pic") or not avatar_file(uid).is_file():
+        abort(404)
+    return send_file(avatar_file(uid), mimetype="image/jpeg", max_age=365 * 86400)   # neue Marke = neue Adresse
+
+
+@app.post("/api/me/avatar")
+@app.post("/api/users/<uid>/avatar")
+def upload_avatar(uid=None):
+    if uid is not None:
+        need_admin()
+    u = me() if uid is None else USERS.get(uid) or abort(404)
+    data = b"" if (request.content_length or 0) > AVATAR_MAX else request.stream.read(AVATAR_MAX + 1)
+    if (request.content_length or 0) > AVATAR_MAX or len(data) > AVATAR_MAX:
+        return err(f"Das Bild ist zu groß (höchstens {AVATAR_MAX // 1024 ** 2} MB)", 413)
+    try:
+        avatar_save(u, data)
+    except OptionError as e:
+        return err(str(e))
+    return jsonify(user=user_public(u, private=True))
+
+
 def _apply_profile(u: dict, body: dict, admin_fields: bool):
     with USERS_LOCK:
         if "name" in body:
@@ -2841,6 +2922,8 @@ def _apply_profile(u: dict, body: dict, admin_fields: bool):
             u["name"] = name
         if "avatar" in body and 0 < len(str(body["avatar"])) <= 8:
             u["avatar"] = str(body["avatar"])
+        if body.get("pic") == "":            # zurück zum Emoji (neues Bild: /api/me/avatar)
+            avatar_drop(u)
         if "color" in body and re.fullmatch(r"#[0-9a-fA-F]{6}", str(body["color"])):
             u["color"] = str(body["color"])
         look = body.get("look")
@@ -2981,6 +3064,7 @@ def delete_user(uid):
             JOBS.pop(jid, None)
     with USERS_LOCK:
         USERS.pop(uid, None)
+        avatar_drop(u)
     users_save()
     save_jobs_soon()
     return jsonify(ok=True, removed_files=removed)

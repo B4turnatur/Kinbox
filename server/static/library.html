@@ -214,6 +214,8 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .who { display: inline-flex; align-items: center; gap: 8px; background: var(--bg2); border: 1px solid var(--line); border-radius: min(22px, var(--round)); padding: 4px 12px 4px 4px; font-weight: 600; }
 .who:hover { border-color: var(--accent); }
 .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; flex: none; background: var(--c, var(--accent)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); }
+.av { position: relative; overflow: hidden; }
+.av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* eigenes Bild über dem Emoji */
 .av.lg { width: 96px; height: 96px; font-size: 48px; border-radius: min(22px, var(--round)); }
 .av.md { width: 44px; height: 44px; font-size: 24px; border-radius: min(12px, var(--round)); }
 .usage { max-width: 1280px; margin: 0 auto; padding: 0 16px 10px; display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 12px; }
@@ -253,6 +255,16 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .emojis { display: flex; flex-wrap: wrap; gap: 6px; }
 .emojis button { width: 40px; height: 40px; border-radius: min(10px, var(--round)); border: 1px solid var(--line); background: var(--bg3); font-size: 20px; }
 .emojis button.active { border-color: var(--accent); background: var(--accent-bg); }
+.picrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+/* Profilbild zuschneiden: was im Quadrat zu sehen ist, wird gespeichert; der Kreis zeigt die kleine runde Ansicht */
+.crop { position: relative; width: min(100%, 340px, 52vh); aspect-ratio: 1; margin: 0 auto; border-radius: min(16px, var(--round)); overflow: hidden; background: var(--bg3); cursor: grab; touch-action: none; }
+.crop:active { cursor: grabbing; }
+.crop:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.crop canvas { display: block; width: 100%; height: 100%; }
+.crop::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 400px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.75); pointer-events: none; }
+.cropbar { display: flex; align-items: center; gap: 12px; }
+.cropbar .rng { flex: 1; min-width: 60px; }
+.cropbar .rng::-webkit-slider-thumb { transform: scale(1); }
 .colors { display: flex; gap: 8px; flex-wrap: wrap; }
 .colors button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; }
 .colors button.active { border-color: var(--text); }
@@ -794,7 +806,8 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   <form class="form" data-p="profile" id="profForm">
     <div class="row" style="align-items:center;flex-wrap:nowrap"><div class="av lg" id="profAv" style="flex:none"></div>
       <label style="flex:1">Name <input id="profName" maxlength="30"></label></div>
-    <div><div class="hint" style="margin-bottom:6px">Bild</div><div class="emojis" id="profEmojis"></div></div>
+    <div><div class="hint" style="margin-bottom:6px">Bild</div><div class="emojis" id="profEmojis"></div>
+      <div class="picrow"><button type="button" class="btn" id="picBtn"><svg class="i"><use href="/static/icons.svg#image"/></svg> Eigenes Bild hochladen</button><button type="button" class="btn" id="picEdit" hidden><svg class="i"><use href="/static/icons.svg#scissors"/></svg> Ausschnitt ändern</button><button type="button" class="btn" id="picDel" hidden>Bild entfernen</button></div></div>
     <div><div class="hint" style="margin-bottom:6px">Farbe</div><div class="colors" id="profColors"></div></div>
     <div><div class="hint" style="margin-bottom:6px">Aussehen</div>
       <div class="looks" id="profLooks">
@@ -895,6 +908,17 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   </form>
 </dialog>
 
+<input type="file" id="picFile" accept="image/*" hidden>
+<dialog id="cropDlg" style="width:min(420px,96vw)" aria-labelledby="cropTitle">
+  <form class="form" method="dialog">
+    <h2 id="cropTitle">Bild zuschneiden</h2>
+    <div class="crop" id="cropBox" tabindex="0" role="group" aria-label="Bildausschnitt – mit den Pfeiltasten verschieben, + und − zoomen"><canvas width="512" height="512"></canvas></div>
+    <div class="cropbar"><input type="range" class="rng" id="cropZoom" min="1" max="6" step="0.01" aria-label="Zoomen"><button type="button" class="btn" id="cropRot"><svg class="i"><use href="/static/icons.svg#refresh"/></svg> Drehen</button><button type="button" class="btn" id="cropAuto">Automatisch</button></div>
+    <div class="hint">Schon automatisch zugeschnitten. Zum Anpassen das Bild ziehen und zoomen – im Kreis liegt, was in der kleinen Ansicht zu sehen ist.</div>
+    <div class="row"><button type="button" class="btn" id="cropCancel">Abbrechen</button><button class="btn primary" value="ok">Übernehmen</button></div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="/static/i18n.js" data-auto></script>
@@ -910,7 +934,10 @@ const AVATARS = ["😀","😎","🦊","🐼","🐯","🦄","🐸","🐙","🦁",
 const COLORS = ["#7c5cff","#ff6b6b","#3ecf8e","#f5a524","#2fb7ff","#ff5cc8","#9aa0a6","#00c2a8"];
 const ic = (n) => `<svg class="i"><use href="/static/icons.svg#${n}"/></svg>`;
 const ACCENTS = ["#7c5cff", "#3d6af2", "#11968a", "#2f9e44", "#e8590c", "#e03131", "#d6336c", "#5c5f66"];
-const avatar = (u, cls = "") => `<span class="av ${cls}" style="--c:${esc(u.color || "#7c5cff")}">${esc(u.avatar || "🙂")}</span>`;
+// Eigenes Bild liegt über dem Emoji; lädt es nicht, bleibt das Emoji zu sehen. v = Marke, wechselt mit jedem neuen Bild
+const picImg = (id, v) => v ? `<img src="/api/avatar/${encodeURIComponent(id)}?v=${encodeURIComponent(v)}" alt="">` : "";
+const avatar = (u, cls = "", id = "") => `<span class="av ${cls}"${id ? ` id="${id}"` : ""} style="--c:${esc(u.color || "#7c5cff")}">${esc(u.avatar || "🙂")}${picImg(u.id, u.pic)}</span>`;
+const ownerAv = (e) => `<span class="av owner" title="${esc(e.owner_name)}">${esc(e.owner_avatar)}${picImg(e.owner, e.owner_pic)}</span>`;
 
 // ---- Anmeldung ----------------------------------------------------------
 const qs = new URLSearchParams(location.search);
@@ -938,7 +965,9 @@ const thumbImg = (e) => {
   return `<img class="ti" src="${esc(u)}"${fb} loading="lazy" decoding="async" alt="">`;
 };
 document.addEventListener("error", (ev) => {   // error-Ereignisse steigen nicht auf → Capture
-  const im = ev.target; if (!im.matches?.("img.ti")) return;
+  const im = ev.target;
+  if (im.matches?.(".av img")) return im.remove();
+  if (!im.matches?.("img.ti")) return;
   if (im.dataset.fb) { im.src = im.dataset.fb; delete im.dataset.fb; } else im.hidden = true;
 }, true);
 
@@ -968,7 +997,7 @@ async function choose(u) {
   applyLook(u.look);
   if (!u.has_pin) return login("");
   $("#pickList").hidden = true; $("#pickPin").hidden = false;
-  $("#pinAv").outerHTML = `<div class="av lg" id="pinAv" style="--c:${esc(u.color)}">${esc(u.avatar)}</div>`;
+  $("#pinAv").outerHTML = avatar(u, "lg", "pinAv");
   $("#pinName").textContent = u.name;
   drawDots();
   document.activeElement?.blur();   // Ziffern/Enter gehen an den PIN-Handler, nicht an einen Knopf
@@ -1035,7 +1064,7 @@ async function load() {
   $("#site").innerHTML = `<option value="">Alle Seiten</option>` + sites.map((s) => `<option${s === site ? " selected" : ""}>${esc(s)}</option>`).join("");
   $("#site").hidden = sites.length < 2;
   drawColls();
-  $("#whoAv").outerHTML = `<span class="av" id="whoAv" style="--c:${esc(me.color)}">${esc(me.avatar)}</span>`;
+  $("#whoAv").outerHTML = avatar(me, "", "whoAv");
   $("#whoName").textContent = me.name;
   $("#scopeAll").hidden = !isAdmin;
   $("#famCount").hidden = !data.family_count; $("#famCount").textContent = data.family_count;
@@ -1109,7 +1138,7 @@ function cardHtml(e) {
       <div class="thumb">${img}${icon}${sel ? tick : ""}${p ? `<span class="prog" title="Angefangen"><i style="width:${p}%"></i></span>` : ""}
         ${e.kind === "video" ? (px(e) >= 2160 && !sel ? `<span class="kind">4K</span>` : "") : `<span class="kind"${sel ? " hidden" : ""}>${KIND[e.kind] || "Datei"}</span>`}${e.pinned ? `<span class="pin" title="Wird nie automatisch gelöscht">${ic("pin")}</span>` : ""}
         ${e.shared && mine ? `<span class="shr" title="Mit der Familie geteilt">${ic("users")}</span>` : ""}
-        ${!mine ? `<span class="av owner" title="${esc(e.owner_name)}">${esc(e.owner_avatar)}</span>` : ""}
+        ${!mine ? ownerAv(e) : ""}
         ${e.duration ? `<span class="badge">${p ? t(`noch ${fmtDur(Math.max(1, e.duration - pos[e.id]))}`) : fmtDur(e.duration)}</span>` : ""}</div>
       <div class="info"><div class="title" title="${esc(e.title)}">${favs.has(e.id) ? favMark : ""}${esc(shortTitle(e))}</div>
         <div class="meta">${esc([!mine ? e.owner_name : e.uploader, fmtBytes(e.size), ago(e.added)].filter(Boolean).join(" · "))}</div>${warn}</div></div>`;
@@ -1487,7 +1516,7 @@ function albumCard(e) {
     <div class="thumb">${thumbImg(cover)}${sel ? tick : ""}
       <span class="kind"${sel ? " hidden" : ""}>Album</span>${all.some((x) => x.pinned) ? `<span class="pin" title="Wird nie automatisch gelöscht">${ic("pin")}</span>` : ""}
       ${e.shared && mine ? `<span class="shr" title="Mit der Familie geteilt">${ic("users")}</span>` : ""}
-      ${!mine ? `<span class="av owner" title="${esc(e.owner_name)}">${esc(e.owner_avatar)}</span>` : ""}
+      ${!mine ? ownerAv(e) : ""}
       <span class="badge">${ic("image")} ${imgs}${all.length > imgs ? ` + ${ic("music")}` : ""}</span></div>
     <div class="info"><div class="title">${esc(albumTitle(cover))}</div>
       <div class="meta">${esc([!mine ? e.owner_name : e.uploader, fmtBytes(size), ago(e.added)].filter(Boolean).join(" · "))}</div></div></div>`;
@@ -2810,15 +2839,112 @@ function emojiPicker(el, selected, onPick) {
   el.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $$("button", el).forEach((x) => x.classList.toggle("active", x === b)); onPick(b.textContent); };
 }
 
+// ---- Profilbild: auswählen und zuschneiden -------------------------------
+const CROP_PX = 512;   // Kantenlänge des fertigen Bildes (= AVATAR_PX auf dem Server)
+let onPicture = null;
+function choosePicture(cb) { onPicture = cb; $("#picFile").click(); }
+$("#picFile").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try { const c = await cropPicture({ src: await readPicture(f) }); if (c) await onPicture(c); }
+  catch (err) { toast(err.message, true); }
+});
+async function readPicture(file) {   // → Canvas, höchstens 2048 px (Handyfotos sind riesig); Drehung aus der Kamera beachtet der Browser
+  const url = URL.createObjectURL(file), im = new Image();
+  try {
+    im.src = url; await im.decode();
+    const w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 2048 / Math.max(w, h));
+    if (!w || !h) throw 0;
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    return c;
+  } catch { throw new Error(t("Dieses Bild kann der Browser nicht öffnen – bitte als JPG oder PNG speichern (iPhone-Fotos sind oft HEIC).")); }
+  finally { URL.revokeObjectURL(url); }
+}
+// crop: src = Bild, rot = Vierteldrehungen, zoom ≥ 1 (1 = füllt das Quadrat), x/y = Bildpunkt in der Mitte
+let crop = null;
+const cropSize = () => crop.rot % 2 ? [crop.src.height, crop.src.width] : [crop.src.width, crop.src.height];
+const cropScale = () => CROP_PX / Math.min(...cropSize()) * crop.zoom;
+function cropAuto() {   // mittig; bei Hochkant etwas höher – da ist meist das Gesicht
+  crop.zoom = 1;
+  const [w, h] = cropSize(); crop.x = w / 2; crop.y = h > w ? h * 0.4 : h / 2;
+}
+function drawCrop() {
+  const [w, h] = cropSize(), s = cropScale(), half = CROP_PX / 2 / s;
+  crop.x = Math.min(w - half, Math.max(half, crop.x)); crop.y = Math.min(h - half, Math.max(half, crop.y));
+  const g = $("#cropBox canvas").getContext("2d");
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, CROP_PX, CROP_PX);   // durchsichtige Stellen
+  g.imageSmoothingQuality = "high";
+  g.setTransform(s, 0, 0, s, CROP_PX / 2 + (w / 2 - crop.x) * s, CROP_PX / 2 + (h / 2 - crop.y) * s);
+  g.rotate(crop.rot * Math.PI / 2);
+  g.drawImage(crop.src, -crop.src.width / 2, -crop.src.height / 2);
+  const z = $("#cropZoom"); z.value = crop.zoom; fillRange(z);
+}
+function zoomCrop(zoom, px = CROP_PX / 2, py = CROP_PX / 2) {   // der Punkt unter Maus/Fingern bleibt stehen
+  const a = cropScale(); crop.zoom = Math.min(6, Math.max(1, zoom)); const b = cropScale();
+  crop.x += (px - CROP_PX / 2) * (1 / a - 1 / b); crop.y += (py - CROP_PX / 2) * (1 / a - 1 / b);
+  drawCrop();
+}
+// Öffnet das Zuschneiden; Ergebnis: Stand + fertiges JPEG (blob) oder null bei Abbruch
+function cropPicture(from) {
+  const d = $("#cropDlg");
+  crop = { rot: 0, ...from };
+  if (crop.x == null) cropAuto();
+  d.returnValue = ""; d.showModal(); drawCrop(); $("#cropBox").focus();
+  return new Promise((ok) => d.addEventListener("close", () => {
+    const c = crop; cropPts.clear();
+    if (d.returnValue !== "ok") return ok(null);
+    $("#cropBox canvas").toBlob((blob) => ok(blob && { ...c, blob }), "image/jpeg", 0.92);
+  }, { once: true }));
+}
+const cropPts = new Map();   // Finger/Maus auf dem Bild
+const cropPos = (ev) => { const r = $("#cropBox").getBoundingClientRect(), k = CROP_PX / r.width; return [(ev.clientX - r.left) * k, (ev.clientY - r.top) * k]; };
+$("#cropBox").addEventListener("pointerdown", (ev) => { if (ev.button) return; ev.currentTarget.setPointerCapture(ev.pointerId); cropPts.set(ev.pointerId, cropPos(ev)); });
+$("#cropBox").addEventListener("pointermove", (ev) => {
+  if (!cropPts.has(ev.pointerId) || cropPts.size > 2) return;
+  const mid = (p) => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
+  const gap = (p) => p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0;
+  const was = [...cropPts.values()]; cropPts.set(ev.pointerId, cropPos(ev)); const now = [...cropPts.values()];
+  const a = mid(was), b = mid(now), s = cropScale();
+  crop.x -= (b[0] - a[0]) / s; crop.y -= (b[1] - a[1]) / s;
+  if (gap(was) > 0) zoomCrop(crop.zoom * gap(now) / gap(was), ...b); else drawCrop();
+});
+for (const n of ["pointerup", "pointercancel"]) $("#cropBox").addEventListener(n, (ev) => cropPts.delete(ev.pointerId));
+$("#cropBox").addEventListener("wheel", (ev) => { ev.preventDefault(); zoomCrop(crop.zoom * Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0015)), ...cropPos(ev)); }, { passive: false });
+$("#cropBox").addEventListener("keydown", (ev) => {
+  const step = 16 / cropScale(), mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+  if (mv) { crop.x += mv[0] * step; crop.y += mv[1] * step; drawCrop(); }
+  else if (ev.key === "+" || ev.key === "=") zoomCrop(crop.zoom * 1.1);
+  else if (ev.key === "-") zoomCrop(crop.zoom / 1.1);
+  else return;
+  ev.preventDefault();
+});
+$("#cropZoom").addEventListener("input", (ev) => zoomCrop(+ev.target.value));
+$("#cropRot").addEventListener("click", () => { const h = cropSize()[1]; [crop.x, crop.y] = [h - crop.y, crop.x]; crop.rot = (crop.rot + 1) % 4; drawCrop(); });
+$("#cropAuto").addEventListener("click", () => { cropAuto(); drawCrop(); });
+$("#cropCancel").addEventListener("click", () => $("#cropDlg").close());
+const sendPicture = (path, blob) => api(path, { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg" } });
+
 async function openSettings(tab = "profile") {
   try {
     const [p, m] = await Promise.all([api("/api/ping"), api("/api/me")]);
     me = p.user; isAdmin = p.is_admin;
-    prof = { name: me.name, avatar: me.avatar, color: me.color };
+    if (prof.url) URL.revokeObjectURL(prof.url);
+    prof = { name: me.name, avatar: me.avatar, color: me.color, pic: me.pic || "" };   // crop/url: neues, noch nicht gespeichertes Bild
     $("#profName").value = me.name;
-    const drawAv = () => { $("#profAv").style.setProperty("--c", prof.color); $("#profAv").textContent = prof.avatar; };
+    const drawAv = () => { $("#profAv").style.setProperty("--c", prof.color); 
+      $("#profAv").innerHTML = esc(prof.avatar) + (prof.url ? `<img src="${prof.url}" alt="">` : picImg(me.id, prof.pic));
+      const own = !!(prof.url || prof.pic);
+      $("#picEdit").hidden = !prof.crop; $("#picDel").hidden = !own;
+      $$("#profEmojis button").forEach((b) => b.classList.toggle("active", !own && b.textContent === prof.avatar)); };
+    const setPic = (c) => { if (prof.url) URL.revokeObjectURL(prof.url); prof.crop = c; prof.url = c ? URL.createObjectURL(c.blob) : ""; if (!c) prof.pic = ""; drawAv(); };
+    emojiPicker($("#profEmojis"), me.avatar, (a) => { prof.avatar = a; setPic(null); });
     drawAv();
-    emojiPicker($("#profEmojis"), me.avatar, (a) => { prof.avatar = a; drawAv(); });
+    $("#picBtn").onclick = () => choosePicture(setPic);
+    $("#picEdit").onclick = async () => { const c = await cropPicture(prof.crop); if (c) setPic(c); };
+    $("#picDel").onclick = () => setPic(null);
     $("#profColors").innerHTML = COLORS.map((c, i) => `<button type="button" style="background:${c}" data-c="${c}" class="${c === me.color ? "active" : ""}" aria-label="Farbe ${i + 1}" aria-pressed="${c === me.color}"></button>`).join("");
     $("#profColors").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; prof.color = b.dataset.c; $$("#profColors button").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); }); drawAv(); };
     prof.look = { style: "classic", accent: "#7c5cff", ...(me.look || {}) };
@@ -2865,7 +2991,10 @@ $("#profForm").addEventListener("submit", async (e) => {
   const body = { name: $("#profName").value.trim(), avatar: prof.avatar, color: prof.color, look: prof.look };
   if ($("#profPinOff").checked) body.pin = "";
   else if ($("#profPin").value.trim()) body.pin = $("#profPin").value.trim();
-  try { await api("/api/me", { method: "POST", body: JSON.stringify(body) }); toast("Gespeichert");
+  if (me.pic && !prof.pic && !prof.crop) body.pic = "";   // zurück zum Emoji
+  try { await api("/api/me", { method: "POST", body: JSON.stringify(body) });
+    if (prof.crop) await sendPicture("/api/me/avatar", prof.crop.blob);
+    toast("Gespeichert");
     me.look = prof.look;   // sonst setzt der close-Handler das alte Aussehen zurück, bis load() antwortet
     $("#setDlg").close(); load(); }
   catch (err) { toast(err.message, true); }
@@ -2965,6 +3094,8 @@ async function loadPeople() {
       <div class="acts">
         <button class="btn" data-a="invite">${ic("mail")} Einladen</button>
         <button class="btn" data-a="edit">${ic("pencil")} Bearbeiten</button>
+        ${!self ? `<button class="btn" data-a="pic">${ic("image")} Bild</button>` : ""}
+        ${!self && u.pic ? `<button class="btn" data-a="nopic">Bild entfernen</button>` : ""}
         <button class="btn" data-a="token" title="Alter Link & Erweiterung hören auf zu funktionieren">${ic("key")} Neuer Schlüssel</button>
         ${!self ? `<button class="btn danger" data-a="del">${confirmDel === u.id ? "Wirklich? Dateien behalten" : "Löschen"}</button>` : ""}
         ${!self && confirmDel === u.id ? `<button class="btn danger" data-a="delfiles">…und Dateien löschen</button>` : ""}
@@ -2992,6 +3123,8 @@ $("#people").addEventListener("click", async (e) => {
       if (navigator.share) { try { await navigator.share({ title: "Kinbox", text }); return; } catch {} }
       try { await navigator.clipboard.writeText(text); toast("Einladung kopiert – per WhatsApp o. ä. schicken"); } catch { prompt(t("Einladung kopieren:"), text); }
     }
+    if (a === "pic") return choosePicture(async (c) => { await sendPicture(`/api/users/${id}/avatar`, c.blob); toast("Gespeichert"); loadPeople(); load(); });
+    if (a === "nopic") await api(`/api/users/${id}`, { method: "PATCH", body: JSON.stringify({ pic: "" }) });
     if (a === "edit") { openEdit = openEdit === id ? null : id; return loadPeople(); }
     if (a === "cancel") { openEdit = null; return loadPeople(); }
     if (a === "token") { await api(`/api/users/${id}/token`, { method: "POST" }); toast("Neuer Schlüssel – bitte neu einladen"); if (id === me.id) { location.reload(); return; } }

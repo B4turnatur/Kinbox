@@ -7,14 +7,14 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.25.0** (Erweiterung 3.11.6) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku.
+- Version **3.25.0** (Erweiterung 3.11.6) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus Doku und neues Logo (3.25.1, noch nicht veröffentlicht).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-1. **Logo-Redesign:** Konzept aus `branding/concepts/kinbox-konzepte.png` wählen (A Herz-Play empfohlen, B Familienbox, C Kino-Ticket) – das entscheidet der Projektinhaber. Danach Logo-Kit bauen und überall einbauen: `server/static/icon.png`, `icons.svg#logo` (beide Kopien), `extension/icons/*.png`, `docs/images/logo.png`, Android `mipmap-*/ic_launcher.png` (exe-Icon nutzt `icon.png`).
-2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0.
+1. **3.25.1 veröffentlichen** (neues Logo, Erweiterung 3.11.7) – Tag nur auf Wunsch des Projektinhabers. Vorher Android-App einmal bauen und das Symbol auf einem echten Handy ansehen (bisher nur Ressourcen mit aapt2 geprüft).
+2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo.
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
 4. **Mit echten Seiten prüfen:** liefert yt-dlp bei YouTube/TikTok Hashtags (`tags`/`desc`)? Online-Untertitel bei YouTube? Knöpfe der Erweiterung auf echtem YouTube/TikTok/Instagram?
 5. Ideen, noch nicht begonnen: Benachrichtigungen (ntfy/Telegram, braucht erst ein Konzept, s. u.), Kinderprofil, stilles Teilen in der Android-App, `.bat`-Texte und Server-Konsole zweisprachig, Jellyfin-Anbindung, Pflicht-PIN fürs Admin-Profil.
@@ -50,6 +50,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Spul-Vorschau als fertiges Bildraster per ffmpeg; Untertitel beim Abruf nach WebVTT; Position pro Person auf dem Server.
 - Sammlungen/Favoriten pro Person in users.json; Dateien werden nie verschoben. Bearbeiten = normaler Auftrag, Ergebnis immer neue Datei.
 - VERWORFEN: KI-Bildersuche mit CLIP (606 MB–2 GB Modell); nicht erneut vorschlagen. Sprach-KI zum Einordnen. Overlay über anderen Apps.
+- Logo = K mit Download-Pfeil („Electric“), Quelle `branding/concepts/concept-e-electric.svg`; `logo.svg` in `extension/` und `server/static/` ist eine Kopie. 16/32 px ohne Leuchten und mit größerem K. Stile Papier/Terminal zeigen das K einfarbig (`icons.svg#logo`). Konzepte A–D nicht genommen.
 - VERWORFEN (Logo): K mit Play im Arm, Box mit Klappen + Play, Popcorn mit Streifen.
 
 **Windows/exe/Android/Docker**
@@ -65,7 +66,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - `server/server.py` – alles Serverseitige: `build_args()` (Optionen → yt-dlp), `_run_job()`, `run_photos()`, `run_edit()`, `lib_add()`/`lib_delete()`, `users_load()`/`check_pin()`, `avatar_save()`, `auth()`
 - `server/static/library.html` – Mediathek, Player, Profil-Auswahl, Einstellungen
 - `extension/popup.js`, `background.js`, `options.js`, `content/social.js`, `content/youtube.js`, `lib/common.js`
-- Doppelte Dateien, müssen gleich sein (Test prüft es): `i18n.js`, `theme.css`, `icons.svg` in `extension/` und `server/static/`
+- Doppelte Dateien, müssen gleich sein (Test prüft es): `i18n.js`, `theme.css`, `icons.svg`, `logo.svg` in `extension/` und `server/static/`
 - `android/src/main/kotlin/…/MainActivity.kt` – Android-Hülle; `android/src/main/assets/app.js` – Ersatz für chrome.*
 - `docs/superpowers/` – Entwurf und Plan der automatischen Sammlungen · `branding/concepts/` – Logo-Entwürfe
 - Nicht im Repo (nur beim Inhaber): Signaturschlüssel der App (`android/signing/`), Quellen der Werbevideos (`launch-video/`)
@@ -80,6 +81,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 3.25.1 (unveröffentlicht) neues Logo überall, Android mit adaptivem Symbol – logo.svg, icons.svg, theme.css, ui.css, library.html, setup.html, Icon-PNGs, android/res
 - 2026-12-24 – Doku für Mitentwickler: CLAUDE.md, AGENTS.md, PROGRESS.md, CONTRIBUTING.md, branding/ ins Repo – README*.md, .gitignore
 - 2026-12-24 – 3.25.0 eigene Profilbilder mit Zuschneiden – server.py, library.html, i18n.js, extension/, tests/test_avatar.py
 - 2026-12-22 – 3.24.0 Startseite, Clips, Mini-Player, Karten-Vorschau – server.py, library.html, tests/test_home.py

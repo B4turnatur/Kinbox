@@ -19,8 +19,8 @@ input.invalid { border-color: var(--err); }
 .topbar { padding: 10px 12px 0; background: var(--bg2); border-bottom: 1px solid var(--line); flex: none; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
 .logo {
-  width: 24px; height: 24px; border-radius: min(7px, var(--round)); display: grid; place-items: center; color: #fff;
-  background: var(--grad); font-size: 13px;
+  width: 24px; height: 24px; border-radius: 20%; display: grid; place-items: center; flex: none;
+  background: url(logo.svg) center / cover; font-size: 13px;
 }
 .status { margin-left: auto; display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 11px; color: var(--muted); }
 .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }

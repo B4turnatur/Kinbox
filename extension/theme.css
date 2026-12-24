@@ -64,7 +64,8 @@
 .i { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
 
 /* Gemeinsame Stil-Details */
-.logo .i { width: 62%; height: 62%; stroke-width: 2.5; }
+.logo .i { display: none; width: 62%; height: 62%; }   /* Logo = logo.svg als Hintergrund; Papier/Terminal: einfarbiges K */
+[data-style=paper] .logo .i, [data-style=mono] .logo .i { display: block; }
 [data-style=clean] .logo { border-radius: 6px; }
 [data-style=paper] .brand, [data-style=paper] h1, [data-style=paper] h2 { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
 [data-style=paper] .logo { background: none; color: var(--text); border: 1.5px solid var(--text); }

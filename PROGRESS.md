@@ -7,7 +7,7 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.28.0** (Erweiterung 3.12.0) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku.
+- Version **3.28.0** (Erweiterung 3.12.0) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus PIN-Eingabe abgesichert (3.28.1, Erweiterung 3.12.1, noch nicht veröffentlicht).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -65,6 +65,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Warteschlange in Gruppen, Fehler kurz (`splitError()` trennt den Text von `explain()`), Rest unter „⋯“.
 - Design gehört zum Profil (`user.look` auf dem Server): Popup/Einstellungen übernehmen es per `syncLook()` aus `/api/ping`, die App zusätzlich sofort über `window.kbProfile` → `nav.js` → `Box.adopt()`. Darüber läuft auch „Profil wechseln“/neuer Token für die ganze App.
 - Alle Einstellungen liegen unter Profil (`#setDlg`, Übersicht + Unterseiten, Zurück über `history.state.set`); in der App führt „App & Verbindung“ zu `options.html`. Server weg → „Profil“ öffnet direkt `options.html`.
+- PIN: „Falsche PIN“ trotz richtiger PIN (bis 3.27.1) kam vom Doppelklick aufs Profil – der zweite Klick traf eine Zifferntaste. Seit 3.28 Eingabefeld statt Ziffernfeld, Klicks direkt nach dem Öffnen werden verschluckt (`pinShown`). Beim Festlegen ist die PIN lesbar (`.pinset`).
 - Startanimation `intro.js` (identisch in `extension/lib/` und `server/static/`), pro Gerät abschaltbar, in der App nur beim normalen Öffnen (`&intro=1`).
 - Standardfarbe = Blau aus dem Logo (`#3d6af2`), bei Blau dreht der Verlauf Richtung Türkis (`--shift` −28, sonst +28). Altes Standard-Violett in Profilen wird beim Serverstart zu Blau (`users_load`), weil die Mediathek es bei jedem Speichern mitschrieb; wählbares Violett der Mediathek ist deshalb `#7d5cff`.
 - App-Name = `class="appname"` in Unbounded 600, in allen Stilen gleich; Schrift als Data-URI in `theme.css`, nur die Buchstaben „Kinbox“ (1 KB, offline). Bei anderem Namen neu erzeugen (fonttools `instancer` wght=600 → `subset --text=…`).
@@ -91,6 +92,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 3.28.1 (unveröffentlicht) PIN: Doppelklick-Fehler gefunden, Eingabe abgesichert, beim Festlegen lesbar, Test – library.html, tests/test_hardening.py
 - 2026-12-24 – 3.28.0 Download-Seite mit drei Kacheln, Link-Vorschlag, gemerkte Auswahl, Warteschlange in Gruppen, Mediathek-Filter hinter einem Knopf, Server-Einstellungen in fünf Seiten – popup.*, ui.css, common.js, library.html, MainActivity.kt
 - 2026-12-24 – 3.28.0 Profil-Seite nach Skizze, Leiste mit vier Punkten, ein Design für alle Seiten, „Neuer Token“ mit Rückfrage, Emoji-Knopf, PIN über Handy-Tastatur, Startanimation, Hinweise auch über offenen Fenstern sichtbar, „NaNp“ behoben – library.html, intro.js, common.js, options/popup, app.js, nav.js, MainActivity.kt, NavBar.kt
 - 2026-12-24 – 3.27.1 Standardfarbe Blau statt Violett, auch Verläufe, Knöpfe auf YouTube & Co., Einrichtungsfenster – theme.css, theme.js, library.html, server.py, content/*, NavBar.kt
@@ -103,6 +105,5 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-22 – 3.24.0 Startseite, Clips, Mini-Player, Karten-Vorschau – server.py, library.html, tests/test_home.py
 - 2026-12-02 – 3.23.0 Player: eigene Untertitel, Zahnrad-Menü, Online-Untertitel
 - 2026-11-23 – 3.22.0 automatische Sammlungen nach Hashtags
-- 2026-11-17/19 – 3.20.0–3.21.5 eigener Player, Zoom, Spul-Vorschau, Tempolimit, Formatwahl, zuverlässige Handy-Downloads
-- 2026-11-09/17 – 3.16.0–3.19.0 Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, Selbstheilung
+- 2026-11-09 bis 11-19 – 3.16.0–3.21.5 Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, Selbstheilung, eigener Player, Zoom, Spul-Vorschau, Tempolimit, Formatwahl, zuverlässige Handy-Downloads
 - 2026-09-27 bis 11-01 – 1.0–3.15.0 Server, Erweiterung, Mediathek, Profile, Umbenennung zu Kinbox, exe, Docker, Android-App, Bearbeiten, Fotos, Sammlungen, Abos

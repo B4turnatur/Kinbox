@@ -71,6 +71,21 @@ with tempfile.TemporaryDirectory() as d:
     c = server.app.test_client()
     adm, kid = {"X-Token": "tok-a"}, {"X-Token": k["token"]}
 
+    # ---- PIN: anlegen, anmelden, ändern, entfernen – auch mit führender Null und 8 Stellen
+    login = lambda uid, pin: c.post("/api/login", json={"id": uid, "pin": pin}).status_code
+    for n, pin in enumerate(("0427", "1122", "00000000")):
+        u = c.post("/api/users", json={"name": f"Pin {n}", "pin": pin}, headers=adm).get_json()
+        assert u["has_pin"] and login(u["id"], pin) == 200 and login(u["id"], "6" + pin) == 403, pin
+        assert c.post("/api/me", json={"name": f"Pin {n}b"}, headers={"X-Token": u["token"]}).status_code == 200
+        assert login(u["id"], pin) == 200, "Name geändert, PIN muss bleiben"
+        assert c.post("/api/me", json={"pin": "12"}, headers={"X-Token": u["token"]}).status_code == 400
+        assert login(u["id"], pin) == 200, "abgelehnte PIN darf die alte nicht ändern"
+        assert c.patch(f"/api/users/{u['id']}", json={"pin": "9876"}, headers=adm).status_code == 200
+        assert login(u["id"], "9876") == 200
+        assert c.patch(f"/api/users/{u['id']}", json={"pin": ""}, headers=adm).status_code == 200 and login(u["id"], "") == 200
+        assert c.delete(f"/api/users/{u['id']}", headers=adm).status_code == 200
+        server._pin_fails.clear()
+
     # ---- Token mit Umlaut: 401 statt 500
     assert c.get("/api/me", headers={"X-Token": "tök"}).status_code == 401
 

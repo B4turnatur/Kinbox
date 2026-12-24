@@ -614,7 +614,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
     <div style="font-weight:700;font-size:18px" id="pinName"></div>
     <form id="pinForm" class="pinform">
       <label for="pinInput" class="hint">PIN eingeben</label>
-      <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" enterkeyhint="go">
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="one-time-code" enterkeyhint="go">
       <button class="btn primary">Anmelden</button>
     </form>
     <button class="btn" id="pinBack"><svg class="i"><use href="/static/icons.svg#back"/></svg> Anderes Profil</button>
@@ -868,7 +868,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
       <div class="picrow"><button type="button" class="btn" id="emoBtn" aria-expanded="false"><svg class="i"><use href="/static/icons.svg#smile"/></svg> Emoji wählen</button><button type="button" class="btn" id="picBtn"><svg class="i"><use href="/static/icons.svg#image"/></svg> Eigenes Bild</button><button type="button" class="btn" id="picEdit" hidden><svg class="i"><use href="/static/icons.svg#scissors"/></svg> Ausschnitt ändern</button><button type="button" class="btn" id="picDel" hidden>Bild entfernen</button></div>
       <div class="emojis" id="profEmojis" hidden></div></div>
     <div id="profColorBox"><div class="hint" style="margin-bottom:6px">Hintergrund</div><div class="colors" id="profColors"></div></div>
-    <label>PIN (4–8 Ziffern, leer = ohne PIN) <input id="profPin" inputmode="numeric" type="password" autocomplete="new-password" placeholder="unverändert"></label>
+    <label>PIN (4–8 Ziffern, leer = ohne PIN) <input id="profPin" type="text" class="pinset" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" title="4–8 Ziffern" autocomplete="off" placeholder="unverändert"></label>
     <label class="switch" id="profPinOffBox" hidden><input type="checkbox" id="profPinOff"><span></span>PIN entfernen</label>
     <div class="hint" id="profInfo"></div>
     <div class="row"><button class="btn primary">Speichern</button></div>
@@ -939,7 +939,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
     <form id="newForm" class="form" style="padding:0">
       <div class="row">
         <label>Name <input id="newName" maxlength="30" required></label>
-        <label>PIN (optional) <input id="newPin" inputmode="numeric" type="password" autocomplete="new-password"></label>
+        <label>PIN (optional, 4–8 Ziffern) <input id="newPin" type="text" class="pinset" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" title="4–8 Ziffern" autocomplete="off"></label>
         <label>Speicher-Kontingent in GB (0 = unbegrenzt) <input id="newQuota" type="number" min="0" step="1" value="0"></label>
       </div>
       <div class="picrow" style="margin:0"><button type="button" class="btn" id="newEmoBtn" aria-expanded="false"><b id="newEmo"></b> Emoji wählen</button></div>
@@ -1103,10 +1103,19 @@ async function choose(u) {
   $("#pickList").hidden = true; $("#pickPin").hidden = false;
   $("#pinAv").outerHTML = avatar(u, "lg", "pinAv");
   $("#pinName").textContent = u.name;
-  $("#pinInput").value = "";
+  $("#pinInput").value = ""; pinShown = performance.now();
   $("#pinInput").focus();   // noch im Antippen – sonst öffnet das Handy die Tastatur nicht
 }
-$("#pinInput").addEventListener("input", (e) => { const v = e.target.value.replace(/\D/g, ""); if (v !== e.target.value) e.target.value = v; });
+// PIN-Felder: nur Ziffern. Beim Festlegen (.pinset) bleibt die PIN lesbar – ein Tippfehler fiele sonst erst beim Anmelden auf
+document.addEventListener("input", (e) => {
+  if (!e.target.matches("#pinInput, .pinset")) return;
+  const v = e.target.value.replace(/\D/g, ""); if (v !== e.target.value) e.target.value = v;
+});
+// Doppelklick aufs Profil: Der zweite Klick träfe hier schon einen Knopf (bis 3.27 sogar eine Zifferntaste → „Falsche PIN“)
+let pinShown = 0;
+for (const ev of ["mousedown", "click"]) $("#picker").addEventListener(ev, (e) => {   // mousedown: nähme dem Feld den Cursor
+  if (performance.now() - pinShown < 450) { e.preventDefault(); e.stopPropagation(); }
+}, true);
 $("#pinInput").addEventListener("keydown", (e) => { if (e.key === "Escape") showPicker(); });
 $("#pinForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#pinInput").value; if (v.length >= 4) login(v); else $("#pinInput").focus(); });
 $("#pinBack").addEventListener("click", showPicker);
@@ -3293,7 +3302,7 @@ async function loadPeople() {
       ${openEdit === u.id ? `<form class="edit" data-edit>
         <div class="row"><label>Name <input name="name" value="${esc(u.name)}" maxlength="30"></label>
           <label>Kontingent GB (0 = unbegrenzt) <input name="quota_gb" type="number" min="0" step="1" value="${esc(u.quota_gb || 0)}"></label>
-          <label>Neue PIN (leer = unverändert) <input name="pin" inputmode="numeric" type="password" autocomplete="new-password"></label></div>
+          <label>Neue PIN (leer = unverändert) <input name="pin" type="text" class="pinset" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" title="4–8 Ziffern" autocomplete="off"></label></div>
         ${u.has_pin ? `<label class="switch"><input type="checkbox" name="nopin"><span></span>PIN entfernen</label>` : ""}
         ${!self ? `<label class="switch"><input type="checkbox" name="admin" ${u.role === "admin" ? "checked" : ""}><span></span>Admin</label>` : ""}
         <div class="row"><button type="button" class="btn" data-a="cancel">Abbrechen</button><button class="btn primary">Speichern</button></div>

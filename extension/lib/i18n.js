@@ -171,6 +171,7 @@
     "Was möchtest du laden?": "What do you want to download?", "Füge oben einen Link ein oder teile ein Video aus einer anderen App mit Kinbox.": "Paste a link above or share a video from another app with Kinbox.", "Kein Link in der Zwischenablage.": "No link in the clipboard.",
     "Läuft gerade": "In progress", "Hat nicht geklappt": "Didn't work", "Liste leeren": "Clear list", "Details": "Details", "Details ausblenden": "Hide details", "Weitere Aktionen": "More actions", "Aus der Liste entfernen": "Remove from list", "Das hat leider nicht geklappt": "Unfortunately that didn't work",
     "Filter": "Filter", "Updates": "Updates",
+    "PIN (optional, 4–8 Ziffern)": "PIN (optional, 4–8 digits)", "4–8 Ziffern": "4–8 digits",
     "Profil bearbeiten": "Edit profile", "Design": "Design", "Server-Einstellungen": "Server settings", "App & Verbindung": "App & connection", "Emoji wählen": "Choose emoji", "Eigenes Bild": "Own picture", "Hintergrund": "Background",
     "Gilt für dein Profil: in der App, in der Mediathek und in der Browser-Erweiterung.": "Applies to your profile: in the app, the library and the browser extension.",
     "Gilt für dein Profil – auch in der Mediathek und in der App.": "Applies to your profile – also in the library and the app.",

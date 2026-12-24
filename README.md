@@ -190,7 +190,7 @@ python3 server/server.py
 
 1. Open `chrome://extensions` (Edge: `edge://extensions`).
 2. Turn on **Developer mode** (top right).
-3. **"Load unpacked"** → select the `extension` folder (or the unzipped `Kinbox-Extension.zip`). When there is a new version the extension shows a hint: download the zip, replace the files in its folder, done.
+3. **"Load unpacked"** → select the `extension` folder (or the unzipped `Kinbox-Extension.zip`). Then choose this folder once in the extension's settings under **Update**: from then on a new version takes one click on “Update”, and the extension fetches the files from GitHub itself. If Chrome offers to allow access on every visit, it will happen entirely by itself. This also works when Kinbox runs on a NAS.
 4. The settings page opens. Enter the address (`http://192.168.178.20:8765`) and the token, then click **Save & test**.
 5. Tip: pin the extension via the puzzle icon.
 

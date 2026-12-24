@@ -1,4 +1,4 @@
-import { icon, syncLook, api, serverBase, getSettings, saveSettings, normalizeUrl, BUILTIN_PRESETS, DEFAULT_OPTIONS, DEFAULT_SETTINGS, escapeHtml, userPic, libraryUrl, fmtBytes, presetOptions, sanitizeImport, presetIcon } from "./lib/common.js";
+import { folderVersion, newer, icon, syncLook, api, serverBase, getSettings, saveSettings, normalizeUrl, BUILTIN_PRESETS, DEFAULT_OPTIONS, DEFAULT_SETTINGS, escapeHtml, userPic, libraryUrl, fmtBytes, presetOptions, sanitizeImport, presetIcon } from "./lib/common.js";
 
 const $ = (s) => document.querySelector(s);
 let settings;
@@ -28,6 +28,7 @@ async function init() {
   renderPresets();
   await renderLook();
   pages();
+  if (!globalThis.KinboxApp) selfPanel();
   if (settings.serverUrl) test(false);
 
   $("#test").addEventListener("click", () => test(true));
@@ -227,9 +228,54 @@ async function renderLook() {
   design = designUi($("#design"), () => settings);
 }
 
+// ---- Erweiterung aktualisieren (lib/selfup.js): einmal den Ordner zeigen, danach ein Klick
+async function selfPanel() {
+  const { savedDir, saveDir, mayWrite, isOwnDir, install } = await import("./lib/selfup.js");
+  const have = chrome.runtime.getManifest().version, go = $("#selfGo"), res = $("#selfResult");
+  let dir = await savedDir(), ping = null, disk = "";
+  const say = (ok, text) => { result(res, ok, ""); res.textContent = text; };
+  async function draw() {
+    disk = await folderVersion();
+    const there = newer(disk, have) === 1, news = there || newer(ping?.extension, have) === 1;
+    $("#selfState").textContent = `${t("Installiert")}: ${have}` + (news ? ` · ${t("Neu")}: ${there ? disk : ping.extension}` : ping ? ` · ${t("Du hast die neueste Version.")}` : "");
+    $("#selfSetup").hidden = !!dir || there;
+    $("#selfDir").hidden = !dir || there;
+    $("#selfTip").hidden = !dir || there || await mayWrite(dir);
+    go.hidden = !!dir && !news;
+    go.textContent = there ? "Jetzt neu starten" : dir ? "Jetzt aktualisieren" : "Ordner auswählen";
+  }
+  async function choose() {
+    const d = await showDirectoryPicker({ id: "kinbox-erweiterung", mode: "readwrite" });
+    if (!await isOwnDir(d)) return say(false, "Das ist nicht der Ordner, aus dem diese Erweiterung geladen ist."), false;
+    await saveDir(d); dir = d;
+    say(true, "Ordner gemerkt.");
+    return true;
+  }
+  async function update() {
+    if (!await mayWrite(dir, true)) return say(false, "Ohne die Erlaubnis von Chrome kann sie ihre Dateien nicht austauschen.");
+    if (!await isOwnDir(dir)) { dir = null; await draw(); return say(false, "Der gemerkte Ordner passt nicht mehr – bitte noch einmal auswählen."); }
+    await install(dir, ping.version, (s) => say(true, s));
+    say(true, "Fertig – startet neu …");
+    restart();
+  }
+  async function restart() { await chrome.storage.local.set({ selfShow: true }); chrome.runtime.reload(); }
+  const guard = (fn) => async () => {
+    go.disabled = $("#selfDir").disabled = true;
+    try { await fn(); } catch (e) { if (e.name !== "AbortError") say(false, t(e.message)); } finally { go.disabled = $("#selfDir").disabled = false; draw(); }   // AbortError = Auswahl abgebrochen
+  };
+  go.onclick = guard(async () => {
+    if (newer(disk, have) === 1) return restart();
+    if (!dir) { if (await choose() && newer(ping?.extension, have) === 1) await update(); return; }
+    await update();
+  });
+  $("#selfDir").onclick = guard(choose);
+  try { ping = await api("/api/ping", { timeout: 8000 }); } catch {}
+  draw();
+}
+
 // Am PC: Menü links (Kino: oben), jeder Bereich eine eigene Seite. In der App macht das app.js.
 const PAGES = [["connPanel", "plug", "Verbindung"], ["lookPanel", "palette", "Design"], ["behaviorPanel", "video", "Knöpfe und Hinweise"],
-  ["presetPanel", "star", "Gemerkte Auswahl"], ["cleanupPanel", "eraser", "Aufräumen"], ["serverPanel", "server", "Server"]];
+  ["presetPanel", "star", "Gemerkte Auswahl"], ["selfPanel", "update", "Aktualisierung"], ["cleanupPanel", "eraser", "Aufräumen"], ["serverPanel", "server", "Server"]];
 function pages() {
   if (globalThis.KinboxApp) return;
   const nav = document.createElement("nav");

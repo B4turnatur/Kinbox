@@ -9,12 +9,13 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Aktueller Stand
 - Version **4.4.1** (Erweiterung 4.4.1) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.0: Zuschneiden repariert und direkt sichtbar, Ausschnitte mit eigenem Dateinamen und richtiger Länge.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
+- Auf `main`, noch nicht veröffentlicht: **4.4.2** (Erweiterung 4.4.2) – Erweiterung holt ihre Updates selbst, auch bei Server auf NAS/anderem PC.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-0. **Hinweis „Neue Version der Erweiterung“ verbessern (Vorschlag, Antwort offen):** Läuft Kinbox auf demselben PC, die Erweiterung ist aber aus einem anderen Ordner geladen (z. B. altes Zip), statt nur „Herunterladen“ den einmaligen Umzug in den Ordner `Erweiterung` anbieten (`updateHint()` in shell.js, `/api/extension`).
+0. **4.4.2 veröffentlichen**, nur wenn der Nutzer es ausdrücklich sagt. Danach mit Server auf einem NAS prüfen: Ordner einmal auswählen, beim nächsten Update „Aktualisieren“ klicken; fragt Chrome bei der Erweiterung wirklich nach „bei jedem Besuch“? (Dialoge ließen sich nicht automatisch testen, Erlaubnis war im Testprofil vorgemerkt.)
 0. **An der echten Kinbox.exe prüfen:** Ordner `Erweiterung` erscheint (seit 4.4.0), Erweiterung einmal daraus laden, beim nächsten Update kommt sie von selbst mit (bisher in Chrome mit nachgestelltem Ordner geprüft; Inhalt der veröffentlichten exe geprüft, nicht gestartet). Außerdem „Nur ein Stück laden …“ auf echtem YouTube anklicken.
 0. **Neue Erweiterung im Alltag prüfen** (Nutzer wollte vor dem Release nicht testen): Knöpfe auf echtem TikTok/Instagram/X/Reddit, Abo und Sammlung mit der echten Mediathek. YouTube-Seite wurde in Chrome angesehen.
 0. **Rückmeldung zur neuen Webseite** mit der echten Mediathek am PC abwarten (bisher nur Testdaten).
@@ -48,6 +49,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Übersetzung per Wörterbuch DE→EN + MutationObserver (`i18n.js`) statt Schlüsseln überall – kleiner Umbau, Server-Fehlertexte werden mit übersetzt.
 - Icons als SVG-Sprite, Design per CSS-Variablen + `data-style`; Aussehen liegt pro Profil auf dem Server.
 - Erweiterung aktualisiert sich seit 4.4 selbst (vom Nutzer gewünscht): exe bringt sie mit, `ext_sync()` hält `Erweiterung/` neben der exe aktuell (`manifest.json` zuletzt), `selfUpdate()` in background.js startet neu, wenn kein Kinbox-Fenster offen ist. `kinbox-server.json` im Ordner nennt nur die Adresse, nie den Token. Erstes Laden bleibt Handarbeit (Chrome erlaubt es nicht anders); Entwicklermodus muss an bleiben. VERWORFEN: Chrome Web Store (YouTube-Downloader werden abgelehnt), Registry-/Richtlinien-Tricks, `key` im Manifest (neue ID, Einstellungen weg).
+- Server auf NAS/anderem PC: Erweiterung schreibt ihre Dateien selbst (File System Access, `lib/selfup.js`): Ordner einmal wählen, Probe-Datei beweist, dass es der eigene ist, Zip kommt immer vom GitHub-Release (nie vom Server, der nennt nur die Versionsnummer). Chrome prüft jede geschriebene .js einzeln (0,7–11 s) → nur Geändertes, gleichzeitig, `manifest.json` zuletzt. Mit dauerhafter Erlaubnis macht es `fetchUpdate()` in background.js ohne Klick. Eigener Tab nötig: das Fenster schließt sich beim Ordner-Dialog. Ordner unter AppData sperrt Chrome.
 - VERWORFEN: PWA mit Share-Target (braucht HTTPS).
 
 **Profile & Sicherheit**
@@ -117,6 +119,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.4.2 Erweiterung aktualisiert sich per Klick (oder von selbst), auch wenn Kinbox auf dem NAS läuft – lib/selfup.js, options.* (Seite „Aktualisierung“), background.js (`fetchUpdate()`), shell.js, tests/test_selfup.mjs
 - 2026-12-24 – 4.4.1 Zuschneiden: Absagen von YouTube werden wiederholt, eigener Dateiname und richtige Länge, Zeile direkt sichtbar, „Nur ein Stück laden …“ im YouTube-Menü – server.py (`ffmpeg_http()`, `cut_of()`), popup.js (`startCut()`), shell.js, content/youtube.js, tests/test_retry.py, test_name.py, test_autocoll.py
 - 2026-12-24 – 4.4.0 Erweiterung aktualisiert sich selbst, Einrichten in drei Schritten, Hinweis auf anderen PCs – server.py (`ext_sync()`, `/api/extension`), background.js (`selfUpdate()`), shell.js (`updateHint()`), library.html, release.yml, tests/test_extension_update.py
 - 2026-12-24 – 4.3.0 Erweiterungs-Fenster neu: Leiste/Kino/Legacy passend zum Profil, kleine Mediathek mit Player, Profilseite, Anmelden mit PIN statt Token, Einstellungen mit Menü – extension/lib/shell.js, shell.css, popup.*, options.*, common.js (`ACCENTS`, `syncLook()`), theme.js, i18n.js; beim Herunterladen „In Sammlung“ wählen (Option `collection`, `coll_put()`, `GET /api/collections`) – server.py, tests/test_autocoll.py; Kanal/Playlist abonnieren; Knöpfe auf Webseiten im neuen Aussehen – content/ui.js, content/kb.css, tests/test_subs.py
@@ -130,5 +133,4 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 4.0.0 Farbe überall unverfälscht, eigene Farbe (Farbkreis, Hex), „Schlicht“ als OLED-Design, Vorschau der Stile zeigt die Unterschiede – theme.css, colorpick.js (doppelt wie intro.js), library.html, options.*, nav.js, content/*
 - 2026-12-24 – 4.0.0 Auswahl vereint, „Mehr Optionen“ als Liste, Player mit vier runden Knöpfen, Familie/Abos aufklappbar, Aufräumen mit Pillen, App-Einstellungen in vier Seiten, Felder/Schalter/Überschriften überall gleich – theme.css, ui.css, popup.*, options.*, library.html, app.js, i18n.js
 - 2026-12-24 – 3.29.0 vor dem Herunterladen umbenennen (Option `name`): Stift auf der Download-Seite, Feld im Link-Fenster, `/api/add?name=` – server.py (`custom_name()`, `place_named()`), popup.*, library.html, tests/test_name.py
-- 2026-12-24 – 3.28.2 (nie einzeln veröffentlicht) Knöpfe als Pillen, Suchleiste mit Filter-Symbol, Filter-Pille, Logo gleitet beim Wechsel zur Mediathek hin und zurück, kein blauer Antipp-Schleier – library.html, ui.css, theme.css (`.kbfrom`), app.js, nav.js, NavBar.kt
-- 2026-09-27 bis 12-24 – 1.0–3.28.1 PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player
+- 2026-09-27 bis 12-24 – 1.0–3.28.2 Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

@@ -144,7 +144,7 @@ python3 server/server.py
 
 1. `chrome://extensions` öffnen (Edge: `edge://extensions`).
 2. Oben rechts **Entwicklermodus** einschalten.
-3. **„Entpackte Erweiterung laden"** → den Ordner `extension` auswählen (oder die entpackte `Kinbox-Extension.zip` aus dem [neuesten Release](https://github.com/B4turnatur/Kinbox/releases/latest)). Bei einer neuen Version zeigt die Erweiterung einen Hinweis: Zip laden, Dateien im Ordner ersetzen, fertig.
+3. **„Entpackte Erweiterung laden"** → den Ordner `extension` auswählen (oder die entpackte `Kinbox-Extension.zip` aus dem [neuesten Release](https://github.com/B4turnatur/Kinbox/releases/latest)). Danach in den Einstellungen der Erweiterung unter **Aktualisierung** einmal diesen Ordner auswählen: Ab dann genügt bei einer neuen Version ein Klick auf „Aktualisieren“, sie holt die Dateien selbst von GitHub. Bietet Chrome dabei an, den Zugriff bei jedem Besuch zu erlauben, geht es künftig ganz von selbst. Das klappt auch, wenn Kinbox auf einem NAS läuft.
 4. Die Einstellungsseite öffnet sich: Adresse `http://192.168.178.20:8765` und Token eintragen → **Speichern & testen**.
 5. Tipp: Erweiterung über das Puzzle-Symbol anheften.
 

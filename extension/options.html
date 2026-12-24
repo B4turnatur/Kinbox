@@ -57,6 +57,18 @@
   <div class="row" style="margin-top:12px" id="libRow" hidden><button class="btn accent" id="openLibrary"><svg class="i"><use href="icons.svg#library"/></svg> Mediathek öffnen</button></div>
 </section>
 
+<section class="panel" id="selfPanel">
+  <h2>Aktualisierung</h2>
+  <p id="selfState">Sucht nach einer neuen Version …</p>
+  <div id="selfSetup" hidden>
+    <p>Zeig der Erweiterung einmal ihren eigenen Ordner auf diesem PC. Danach holt sie neue Versionen selbst.</p>
+    <p>Du weißt nicht, wo er liegt? Öffne „chrome://extensions“, klick bei Kinbox auf „Details“ und sieh unter „Quelle“ nach.</p>
+  </div>
+  <div class="row"><button class="btn accent" id="selfGo" hidden></button><button class="btn" id="selfDir" hidden>Anderen Ordner wählen</button></div>
+  <p id="selfTip" style="margin-top:12px" hidden>Fragt Chrome nach der Erlaubnis und bietet „bei jedem Besuch“ an, nimm das. Dann passiert es beim nächsten Mal ganz ohne Klick.</p>
+  <div class="result" id="selfResult"></div>
+</section>
+
 <section class="panel" id="serverPanel" hidden>
   <h2>Server <small class="muted" style="font-weight:500">(nur Admin)</small></h2>
   <p>Profile für die Familie verwaltest du in der <a href="#" id="famLink">Mediathek → Profil → Familie</a>.</p>

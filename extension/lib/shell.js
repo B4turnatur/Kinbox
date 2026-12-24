@@ -98,10 +98,10 @@ export async function updateHint(ping) {
   if (box.hidden) return;
   box.innerHTML = `<b></b><span></span><button class="act"></button>`;
   $("b", box).textContent = "Neue Version der Erweiterung";
-  $("span", box).textContent = ready ? "Sie liegt schon bereit." : "Herunterladen, entpacken und die Dateien im Ordner der Erweiterung ersetzen. Den Rest macht sie selbst.";
-  $("button", box).textContent = ready ? "Jetzt neu starten" : "Herunterladen";
-  $("button", box).onclick = () => ready ? chrome.runtime.sendMessage({ type: "selfUpdate" })
-    : chrome.tabs.create({ url: `https://github.com/B4turnatur/Kinbox/releases/download/v${encodeURIComponent(ping.version)}/Kinbox-Extension.zip` });
+  $("span", box).textContent = ready ? "Sie liegt schon bereit." : "Kinbox holt sie für dich, ganz ohne Zip-Datei.";
+  $("button", box).textContent = ready ? "Jetzt neu starten" : "Aktualisieren";
+  // eigener Tab: dieses Fenster schließt sich, sobald Chrome nach dem Ordner fragt
+  $("button", box).onclick = () => ready ? chrome.runtime.sendMessage({ type: "selfUpdate" }) : chrome.tabs.create({ url: chrome.runtime.getURL("options.html#selfPanel") });
 }
 /** Einstellungen anderswo geändert (Einstellungs-Tab, Webseite): Aussehen und Profilseite nachziehen */
 export function refresh() { globalThis.kbLook(ctx.settings()); drawProfile(); }

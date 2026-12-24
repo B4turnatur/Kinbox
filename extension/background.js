@@ -1,4 +1,5 @@
 import "./lib/i18n.js";
+import { savedDir, mayWrite, install } from "./lib/selfup.js";
 import { api, getSettings, allPresets, presetOptions, fileUrl, libraryUrl, youtubeId, isSocial, mediaUrlForTab, injectContent, newer, folderVersion, normalizeUrl, saveSettings } from "./lib/common.js";
 
 // ------------------------------------------------------------------------
@@ -46,10 +47,37 @@ async function knownServer() {
   } catch { return false; }                                // von Hand geladene Erweiterung: Datei gibt es nicht
 }
 
+/** Kinbox läuft woanders (NAS), der Ordner ist bekannt und Chrome erlaubt das Schreiben dauerhaft: neue Version selbst holen.
+    Höchstens alle 30 Minuten nachsehen. Ohne dauerhafte Erlaubnis zeigt das Fenster einen Hinweis (updateHint in shell.js). */
+let fetching = false;
+async function fetchUpdate(have) {
+  const { updAt = 0 } = await chrome.storage.local.get("updAt");
+  if (fetching || Date.now() - updAt < 1800000) return false;
+  fetching = true;
+  const awake = setInterval(() => chrome.runtime.getPlatformInfo(), 20000);   // sonst beendet Chrome das Hintergrundskript mittendrin
+  try {
+    const dir = await savedDir();
+    if (!await mayWrite(dir)) return false;
+    await chrome.storage.local.set({ updAt: Date.now() });
+    const ping = await api("/api/ping", { timeout: 8000 });
+    if (newer(ping.extension, have) !== 1) return false;
+    await install(dir, ping.version);
+    return true;
+  } catch (e) { console.warn("Erweiterung nicht aktualisiert:", e.message); return false; } finally { clearInterval(awake); fetching = false; }
+}
+// Nach „Jetzt aktualisieren“ in den Einstellungen: der Neustart schließt die Seite, also wieder zeigen
+chrome.storage.local.get("selfShow").then(async ({ selfShow }) => {
+  if (!selfShow) return;
+  await chrome.storage.local.remove("selfShow");
+  chrome.tabs.create({ url: chrome.runtime.getURL("options.html#selfPanel") });
+});
+
 /** Liegt im Ordner eine neuere Version, neu starten – aber nicht, während ein Kinbox-Fenster offen ist.
     Klappt der Neustart nicht, erst nach einer Stunde wieder versuchen (sonst Endlosschleife). */
 async function selfUpdate(now = false) {
-  const have = chrome.runtime.getManifest().version, disk = await folderVersion();
+  const have = chrome.runtime.getManifest().version;
+  let disk = await folderVersion();
+  if (newer(disk, have) !== 1 && await fetchUpdate(have)) disk = await folderVersion();
   if (newer(disk, have) !== 1) return false;
   const { selfUpd } = await chrome.storage.local.get("selfUpd");
   if (!now) {

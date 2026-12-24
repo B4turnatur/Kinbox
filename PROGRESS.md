@@ -15,7 +15,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-0. **4.2.1 veröffentlichen**, wenn der Nutzer es ausdrücklich sagt (er probiert die Animationen gerade in der Testversion aus). **Rückmeldung zur neuen Webseite (4.2.0)** abwarten: Seitenleiste und Kino mit der echten Mediathek am PC (bisher nur Testdaten).
+0. **4.2.1 veröffentlichen**, wenn der Nutzer es ausdrücklich sagt (Animationen und Kino in der Testversion von ihm abgenommen). **Rückmeldung zur neuen Webseite (4.2.0)** abwarten: Seitenleiste und Kino mit der echten Mediathek am PC (bisher nur Testdaten).
 1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.2.0 selbst anbieten, sobald der Server auf 4.2.0 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo und das alte Violett.
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Leiste unten, Profil-Seite, Download-Seite mit Link-Vorschlag, PIN-Tastatur und Startanimation (auch älteres Android), Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.

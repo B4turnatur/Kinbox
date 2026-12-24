@@ -64,6 +64,10 @@
     <p>Zeig der Erweiterung einmal ihren eigenen Ordner auf diesem PC. Danach holt sie neue Versionen selbst.</p>
     <p>Du weißt nicht, wo er liegt? Öffne „chrome://extensions“, klick bei Kinbox auf „Details“ und sieh unter „Quelle“ nach.</p>
   </div>
+  <div id="selfOff" hidden>
+    <p>Dein Browser hat die Ordnerauswahl abgeschaltet – bei Brave ist das ab Werk so. Ohne sie kann die Erweiterung sich nicht selbst erneuern.</p>
+    <p>So geht es: Klick auf „Schalter öffnen“, stell „File System Access API“ auf „Enabled“ und starte den Browser neu. Danach kannst du hier den Ordner auswählen.</p>
+  </div>
   <div class="row"><button class="btn accent" id="selfGo" hidden></button><button class="btn" id="selfDir" hidden>Anderen Ordner wählen</button></div>
   <p id="selfTip" style="margin-top:12px" hidden>Fragt Chrome nach der Erlaubnis und bietet „bei jedem Besuch“ an, nimm das. Dann passiert es beim nächsten Mal ganz ohne Klick.</p>
   <div class="result" id="selfResult"></div>

@@ -9,11 +9,13 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Aktueller Stand
 - Version **4.4.2** (Erweiterung 4.4.2) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.1: Erweiterung holt ihre Updates selbst, auch bei Server auf NAS/anderem PC.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
+- Auf `main`, noch nicht veröffentlicht: **4.4.3** (Erweiterung 4.4.3) – Hinweis für Brave auf der Seite „Aktualisierung“.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
+0. **4.4.3 veröffentlichen**, nur wenn der Nutzer es ausdrücklich sagt.
 0. **Erweiterungs-Update mit Server auf einem NAS prüfen:** 4.4.2 ein letztes Mal von Hand einspielen, unter „Aktualisierung“ den Ordner einmal auswählen; beim nächsten Update „Aktualisieren“ klicken. Fragt Chrome bei der Erweiterung wirklich nach „bei jedem Besuch“? (Dialoge ließen sich nicht automatisch testen, Erlaubnis war im Testprofil vorgemerkt.)
 0. **An der echten Kinbox.exe prüfen:** Ordner `Erweiterung` erscheint (seit 4.4.0), Erweiterung einmal daraus laden, beim nächsten Update kommt sie von selbst mit (bisher in Chrome mit nachgestelltem Ordner geprüft; Inhalt der veröffentlichten exe geprüft, nicht gestartet). Außerdem „Nur ein Stück laden …“ auf echtem YouTube anklicken.
 0. **Neue Erweiterung im Alltag prüfen** (Nutzer wollte vor dem Release nicht testen): Knöpfe auf echtem TikTok/Instagram/X/Reddit, Abo und Sammlung mit der echten Mediathek. YouTube-Seite wurde in Chrome angesehen.
@@ -35,7 +37,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Abonnieren im Fenster: `/api/info` nennt den Kanal (`channel_link()`, nur YouTube/TikTok), Vorlage folgt der gewählten Art (`subPreset()`), immer nur neue Videos.
 - Drei Entwürfe gezeigt; „Kacheln“ (Mosaik) nicht genommen.
 - WebView vergrößert bei geänderter Android-Schriftgröße kleine und große Schrift verschieden stark: Größen nachmessen (`getBoundingClientRect`), nie `getComputedStyle().fontSize` weiterrechnen.
-- Startton wird im Browser erzeugt (Web Audio) statt als Datei mitgeliefert – klein, keine fremden Rechte. Auf der Webseite bleibt er meist still, weil Browser Ton ohne Antippen sperren.
+- Startton wird im Browser erzeugt (Web Audio) statt als Datei mitgeliefert – klein, keine fremden Rechte. Auf der Webseite bleibt er meist still, weil Browser Ton ohne Antippen sperren. In Brave geprüft: Steht „Ton“ in den Website-Einstellungen auf „Zulassen“, spielt er ohne Klick.
 - Seit 4.0 gemeinsame Bausteine in `theme.css`: `.switch` (Zeile mit Schalter rechts), `.prow` (Zeile mit Wert und Pfeil), `.plist`/`.pbox`, Felder als Pillen. Neue Seiten damit bauen, nicht eigene Varianten.
 - Seit 4.0 eine Auswahl statt Kacheln + Qualität + Presets: `choicesFor()` in popup.js (`set`/`on`/`over`). Eingebaute Presets gibt es nur noch für die Knöpfe auf Webseiten.
 - Gewählte Farbe unverfälscht: `--accent` für Flächen, `--accent2` für Symbole (nur bei zu wenig Kontrast angepasst), `--on` für Schrift darauf, alles in `theme.css` berechnet. VERWORFEN: Farbton im Verlauf drehen und Symbole aufhellen – Rot wurde dadurch Orange bzw. Lachs.
@@ -112,12 +114,14 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 Siehe `CONTRIBUTING.md`.
 
 ## Offene Probleme / Bugs
+- **Brave** hat die Ordnerauswahl (`showDirectoryPicker`) ab Werk abgeschaltet; seit 4.4.3 erklärt die Seite „Aktualisierung“ den Schalter (`brave://flags/#file-system-access-api`) und öffnet ihn. In leerem Brave-Testprofil geprüft, mit und ohne Schalter.
 - Player: Untertitel-Stil pro Gerät statt auf dem Server; Standbild in der Android-App evtl. ohne Download (blob-Link); iPhone-Vollbild zeigt Untertitel ohne Stil.
 - Auto-Sammlungen: Bearbeiten-Ergebnis verliert `tags`/`desc` (`run_edit`); TikTok-Sound erbt Tags des Quellvideos; users.json wird bei großen Playlists pro Datei geschrieben (`coll_auto`); Umbenennen prüft Auto-Sammlungen nicht neu; `.chip.on` ohne CSS; Automatik aus + an holt entfernte Videos zurück.
 - Knöpfe auf TikTok/Instagram/X/Reddit hängen vom Seitenaufbau ab und können brechen (Rechtsklick/Popup bleibt als Ersatz).
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.4.3 Brave: Seite „Aktualisierung“ erklärt die abgeschaltete Ordnerauswahl und öffnet den Schalter – options.html, options.js (`selfPanel()`), i18n.js, READMEs
 - 2026-12-24 – 4.4.2 Erweiterung aktualisiert sich per Klick (oder von selbst), auch wenn Kinbox auf dem NAS läuft – lib/selfup.js, options.* (Seite „Aktualisierung“), background.js (`fetchUpdate()`), shell.js, tests/test_selfup.mjs
 - 2026-12-24 – 4.4.1 Zuschneiden: Absagen von YouTube werden wiederholt, eigener Dateiname und richtige Länge, Zeile direkt sichtbar, „Nur ein Stück laden …“ im YouTube-Menü – server.py (`ffmpeg_http()`, `cut_of()`), popup.js (`startCut()`), shell.js, content/youtube.js, tests/test_retry.py, test_name.py, test_autocoll.py
 - 2026-12-24 – 4.4.0 Erweiterung aktualisiert sich selbst, Einrichten in drei Schritten, Hinweis auf anderen PCs – server.py (`ext_sync()`, `/api/extension`), background.js (`selfUpdate()`), shell.js (`updateHint()`), library.html, release.yml, tests/test_extension_update.py
@@ -131,5 +135,4 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 4.0.0 Statuspunkt am großen Profilbild, Leiste der App zeigt denselben Stand; Profil bleibt ohne Server offen („App & Verbindung“ geht weiter) – library.html (`setOnline()`), nav.js, MainActivity.kt
 - 2026-12-24 – 4.0.0 Farbe überall unverfälscht, eigene Farbe (Farbkreis, Hex), „Schlicht“ als OLED-Design, Vorschau der Stile zeigt die Unterschiede – theme.css, colorpick.js (doppelt wie intro.js), library.html, options.*, nav.js, content/*
 - 2026-12-24 – 4.0.0 Auswahl vereint, „Mehr Optionen“ als Liste, Player mit vier runden Knöpfen, Familie/Abos aufklappbar, Aufräumen mit Pillen, App-Einstellungen in vier Seiten, Felder/Schalter/Überschriften überall gleich – theme.css, ui.css, popup.*, options.*, library.html, app.js, i18n.js
-- 2026-12-24 – 3.29.0 vor dem Herunterladen umbenennen (Option `name`): Stift auf der Download-Seite, Feld im Link-Fenster, `/api/add?name=` – server.py (`custom_name()`, `place_named()`), popup.*, library.html, tests/test_name.py
-- 2026-09-27 bis 12-24 – 1.0–3.28.2 Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player
+- 2026-09-27 bis 12-24 – 1.0–3.29.0 Umbenennen vor dem Herunterladen (Option `name`), Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

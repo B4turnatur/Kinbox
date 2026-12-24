@@ -232,17 +232,19 @@ async function renderLook() {
 async function selfPanel() {
   const { savedDir, saveDir, mayWrite, isOwnDir, install } = await import("./lib/selfup.js");
   const have = chrome.runtime.getManifest().version, go = $("#selfGo"), res = $("#selfResult");
+  const canPick = typeof showDirectoryPicker === "function";   // Brave schaltet die Ordnerauswahl ab Werk ab
   let dir = await savedDir(), ping = null, disk = "";
   const say = (ok, text) => { result(res, ok, ""); res.textContent = text; };
   async function draw() {
     disk = await folderVersion();
     const there = newer(disk, have) === 1, news = there || newer(ping?.extension, have) === 1;
     $("#selfState").textContent = `${t("Installiert")}: ${have}` + (news ? ` · ${t("Neu")}: ${there ? disk : ping.extension}` : ping ? ` · ${t("Du hast die neueste Version.")}` : "");
-    $("#selfSetup").hidden = !!dir || there;
-    $("#selfDir").hidden = !dir || there;
-    $("#selfTip").hidden = !dir || there || await mayWrite(dir);
-    go.hidden = !!dir && !news;
-    go.textContent = there ? "Jetzt neu starten" : dir ? "Jetzt aktualisieren" : "Ordner auswählen";
+    $("#selfOff").hidden = canPick || there;
+    $("#selfSetup").hidden = !!dir || there || !canPick;
+    $("#selfDir").hidden = !dir || there || !canPick;
+    $("#selfTip").hidden = !dir || there || !canPick || await mayWrite(dir);
+    go.hidden = !!dir && !news && canPick;
+    go.textContent = there ? "Jetzt neu starten" : !canPick ? "Schalter öffnen" : dir ? "Jetzt aktualisieren" : "Ordner auswählen";
   }
   async function choose() {
     const d = await showDirectoryPicker({ id: "kinbox-erweiterung", mode: "readwrite" });
@@ -265,6 +267,7 @@ async function selfPanel() {
   };
   go.onclick = guard(async () => {
     if (newer(disk, have) === 1) return restart();
+    if (!canPick) return chrome.tabs.create({ url: "chrome://flags/#file-system-access-api" });
     if (!dir) { if (await choose() && newer(ping?.extension, have) === 1) await update(); return; }
     await update();
   });

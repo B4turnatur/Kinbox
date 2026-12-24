@@ -74,6 +74,7 @@
     /* steht in der App auf der Profil-Seite der Mediathek */
     .kb-app #serverPanel, .kb-app #cleanupPanel, .kb-app #lookPanel, .kb-app #libRow { display: none !important; }
     .kb-app .view::-webkit-scrollbar { display: none; }
+    .kb-app body.popup:not(.kbready) :is(.view, .actionbar) { animation: kbwait 1.5s step-end backwards; }   /* erst zeigen, wenn alles drinsteht */
     .kb-app .apphead { display: flex; align-items: center; justify-content: center; position: relative; height: 54px; margin: 0 0 16px; border-bottom: 1px solid var(--line); }
     .kb-app .apphead h1 { margin: 0; font-size: 16px; font-weight: 600; }
     .kb-app .panel { background: none; border: none; padding: 0; margin: 0; }
@@ -148,6 +149,7 @@
       $("body > p.muted").hidden = p?.[0] !== "conn";
       for (const s of document.querySelectorAll("section.panel")) s.classList.toggle("off", "#" + s.id !== p?.[3]);
       scrollTo(0, 0);
+      kbUp(p ? $(p[3]) : menu, p?.[0] === "conn" && $("body > p.muted"));
     };
     menu.onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) location.hash = b.dataset.p; };
     addEventListener("hashchange", show);

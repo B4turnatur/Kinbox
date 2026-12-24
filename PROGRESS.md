@@ -7,7 +7,7 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **4.0.0** (Erweiterung 4.0.0) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = **4.1.0** (Erweiterung 4.1.0, noch nicht veröffentlicht): Startton, Symbole im Kreis nicht mehr abgeschnitten. Neu gegenüber 3.28.1: einheitliche Oberfläche auf allen Seiten, eine Auswahl statt Kacheln/Qualität/Presets, Umbenennen vor dem Laden, neuer Mediathek-Kopf, eigene Farbe, Designs „Schlicht“ (OLED) und „Verlauf“, Statuspunkt am Profilbild.
+- Version **4.0.0** (Erweiterung 4.0.0) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = **4.1.0** (Erweiterung 4.1.0, noch nicht veröffentlicht): Startton, Inhalt gleitet beim Seitenwechsel von unten herein, Symbole im Kreis nicht mehr abgeschnitten. Neu gegenüber 3.28.1: einheitliche Oberfläche auf allen Seiten, eine Auswahl statt Kacheln/Qualität/Presets, Umbenennen vor dem Laden, neuer Mediathek-Kopf, eigene Farbe, Designs „Schlicht“ (OLED) und „Verlauf“, Statuspunkt am Profilbild.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -102,6 +102,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.1.0 Inhalt gleitet beim Seitenwechsel weich von unten herein, Kopf und Leiste bleiben stehen (`kbUp()`; nicht bei „weniger Bewegung“) – intro.js, theme.css, popup.js, app.js, library.html
 - 2026-12-24 – 4.1.0 Startton zur Startanimation, einzeln abschaltbar, still bei Stumm/Vibration oder laufender Musik (`kbIntroSound()`, `Bridge.quiet`); Symbole in runden Flächen vollständig – intro.js, theme.css, app.js, library.html, MainActivity.kt
 - 2026-12-24 – 4.0.0 fünftes Design „Verlauf“ mit einer oder zwei Farben, Farbauswahl für Mediathek und Erweiterung gemeinsam (`kbColors()`) – theme.css, colorpick.js, theme.js, library.html, options.*, common.js, server.py, NavBar.kt, MainActivity.kt, nav.js, content/*, tests/test_hardening.py
 - 2026-12-24 – 4.0.0 Statuspunkt am großen Profilbild, Leiste der App zeigt denselben Stand; Profil bleibt ohne Server offen („App & Verbindung“ geht weiter) – library.html (`setOnline()`), nav.js, MainActivity.kt

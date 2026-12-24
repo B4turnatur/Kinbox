@@ -67,7 +67,8 @@ async function init() {
   else showEmpty();
   if (params.get("url") && !inApp) toggleMore(true);          // „Mit Optionen …“ auf YouTube & Co.
   bindClipboard();
-  if (params.get("view") === "queue") showView("queue"); else pollJobs();
+  if (params.get("view") === "queue") showView("queue"); else { globalThis.kbUp?.($("#view-download"), $("#actionbar")); pollJobs(); }
+  document.body.classList.add("kbready");
 }
 
 // ------------------------------------------------------------------------
@@ -867,16 +868,21 @@ const openMenus = new Set();
 const confirmDelete = new Set();
 
 function showView(v) {
+  const other = currentView !== v;
   currentView = v;
   for (const tb of $$(".tab")) tb.classList.toggle("active", tb.dataset.view === v);
   $("#view-download").hidden = v !== "download";
   $("#actionbar").hidden = v !== "download";
   $("#view-queue").hidden = v !== "queue";
+  if (other && globalThis.kbUp) {                        // App: Inhalt gleitet herein – die Liste erst, wenn sie da ist
+    if (v === "queue") $("#view-queue").classList.add("kbwait"); else kbUp($("#view-download"), $("#actionbar"));
+  }
   pollJobs();
 }
 
 // Jeder Aufruf startet eine neue „Generation“; eine ältere, noch wartende Abfrage plant danach nichts mehr ein –
 // sonst liefen nach Tab-Wechsel/Klicks mehrere Timer-Ketten parallel.
+const queueUp = () => { if ($("#view-queue").classList.contains("kbwait")) kbUp($("#view-queue")); };
 let pollGen = 0;
 async function pollJobs() {
   const gen = ++pollGen;
@@ -888,10 +894,10 @@ async function pollJobs() {
       const active = jobs.filter((j) => ["running", "queued", "scheduled"].includes(j.status)).length;
       $("#queueCount").hidden = !active;
       $("#queueCount").textContent = active;
-      if (currentView === "queue") renderJobs(jobs);
+      if (currentView === "queue") { await renderJobs(jobs); queueUp(); }
     } catch (e) {
       if (gen !== pollGen) return;
-      if (currentView === "queue") $("#jobs").innerHTML = `<div class="notice warn">${escapeHtml(e.message)}</div>`, lastJobsJson = "";
+      if (currentView === "queue") $("#jobs").innerHTML = `<div class="notice warn">${escapeHtml(e.message)}</div>`, lastJobsJson = "", queueUp();
     }
   }
   if (gen === pollGen) pollTimer = setTimeout(pollJobs, currentView === "queue" ? 1000 : 4000);

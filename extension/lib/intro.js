@@ -128,3 +128,13 @@ globalThis.kbIntroSound = (ctx, at = ctx.currentTime + .03) => {
     for (const [m, v] of [[1, .24], [2, .06], [3.01, .022]]) tone("sine", f * m, v, t, .006, 3 / Math.sqrt(m));
   return { stop() { out.gain.setTargetAtTime(0, ctx.currentTime, .05); } };
 };
+
+// Seitenwechsel: Elemente von unten hereingleiten lassen (theme.css .kbup). Ein neuer Aufruf beginnt von vorn.
+globalThis.kbUp = (...els) => {
+  for (const el of els) {
+    if (!el) continue;
+    clearTimeout(el.kbUpT);
+    el.classList.remove("kbup", "kbwait"); void el.offsetWidth; el.classList.add("kbup");
+    el.kbUpT = setTimeout(() => el.classList.remove("kbup"), 800);
+  }
+};

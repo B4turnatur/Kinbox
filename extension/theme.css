@@ -98,6 +98,15 @@
 [data-style=clean] :is(.choices button.active small, .choices button.active .i, .chip.active .i, .chip.active em) { color: inherit; }
 [data-style=clean] :is(header, .topbar, .actionbar) { background: var(--bg); }
 
+/* Seitenwechsel: der Inhalt gleitet weich von unten herein, Kopf und Leiste bleiben stehen. Ausgelöst von kbUp() in intro.js.
+   .kbwait = Inhalt fehlt noch, erst danach hereingleiten (zeigt sich zur Sicherheit nach 1,5 s von selbst) */
+.kbup { animation: kbup .6s cubic-bezier(.25, .75, .25, 1) backwards, kbfade .3s ease-out backwards; }
+.kbwait { animation: kbwait 1.5s step-end backwards; }
+@keyframes kbup { from { transform: translateY(110px); } }
+@keyframes kbfade { from { opacity: 0; } }
+@keyframes kbwait { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kbup, .kbwait { animation: none; } }
+
 /* ==== Gemeinsame Bausteine für alle Seiten (seit 4.0) ====
    Zeile = Pille über die ganze Breite: .switch (mit Schalter rechts) und .prow (Knopf, rechts Wert und Pfeil).
    Felder und Auswahlfelder sind Pillen, Überschriften überall gleich (.lbl / h2). Hier ändern, nicht in den einzelnen Seiten. */

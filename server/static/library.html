@@ -706,6 +706,7 @@ if (document.documentElement.classList.contains("in-app")) {
       setTimeout(() => prof.classList.remove("kbfrom"), 1000);
     }
     head.classList.remove("slide", "hold"); void head.offsetWidth; head.classList.add(hold ? "hold" : "slide");
+    if (!hold) kbUp(head.querySelector(".tools"), document.querySelector("body > main"));   // der Inhalt kommt von unten
     kbPill();
   };
   kbSlide(location.hash === "#profil" || !!history.state?.set);
@@ -1207,7 +1208,7 @@ async function login(p) {
   const d = await res.json().catch(() => ({}));
   if (!res.ok) { const i = $("#pinInput"); i.value = ""; i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); i.focus(); return toast(d.error || "Fehler", true); }
   token = d.token; store.set("kinbox_token", token);
-  $("#picker").hidden = true; setInert(false); window.kbSlide?.();
+  $("#picker").hidden = true; setInert(false); window.kbSlide?.(); upNext = true;
   // Zustand des vorherigen Profils verwerfen
   sel = null; $("#q").value = ""; $("#site").value = ""; $("#jobs").innerHTML = ""; lastActive = 0; items = []; albums = new Map();
   known = new Map(); queue = null; heroId = ""; stopHero(); $("#hero").innerHTML = $("#home").innerHTML = "";
@@ -1221,6 +1222,7 @@ let favs = new Set(), colls = [], sel = null;   // sel: Set der ausgewählten Ka
 // known: alles schon Geladene (Mini-Player und „Nächstes“ laufen weiter, auch wenn man den Bereich wechselt)
 let known = new Map(), queue = null, recent = [];   // queue: Reihenfolge für Vor/Zurück · recent: zuletzt Angefangenes zuerst
 let albums = new Map(), loadGen = 0, loadSoonT;   // albums: Album-ID → Dateien (nach Name sortiert), einmal pro load()
+let upNext = true;                                       // nach einem Wechsel: Inhalt hereingleiten lassen, sobald er da ist
 async function load() {
   if (!token) return showPicker();
   const gen = ++loadGen;   // schneller Bereichswechsel: nur die Antwort der letzten Anfrage zählt
@@ -1263,6 +1265,7 @@ async function load() {
   $("#feedBtn").hidden = ![...known.values()].some(isClip); store.set("kinbox_clips", $("#feedBtn").hidden ? "" : "1");
   renderCleanupNotice();
   render();
+  if (upNext) { upNext = false; if ($("#picker").hidden) kbUp($("body > main")); }
   if ($("#albumDlg").open) openAlbum(albumId);
 }
 
@@ -1358,7 +1361,7 @@ $("#scopes").addEventListener("click", async (e) => {
 });
 $("#scopeAll").addEventListener("click", () => goScope(scope === "all" ? "mine" : "all"));   // nur Admin
 async function goScope(to, k = "") {
-  scope = to; kind = k; $("#q").value = ""; sorted = false;
+  scope = to; kind = k; $("#q").value = ""; sorted = false; upNext = true;
   if (to === "home") { $("#site").value = ""; $("#filters").hidden = true; $("#filterBtn").setAttribute("aria-expanded", false); }
   $$("#kinds .chip").forEach((c) => c.classList.toggle("active", c.dataset.k === kind));
   if (scope === "all" && $("#ownerFilter").options.length < 2) {
@@ -3026,13 +3029,14 @@ const PARENT = { night: "server", dl: "server", cookies: "server", tags: "server
 let prof = {}, tabNow = "home";
 const inApp = navigator.userAgent.includes("KinboxApp");
 function showTab(tab) {
-  const home = tab === "home", pane = $(`#setDlg > [data-p="${tab}"]`);
+  const home = tab === "home", pane = $(`#setDlg > [data-p="${tab}"]`), stays = !$("#setDlg").open || !pane.hidden;
   tabNow = tab;
   $("#setBack").hidden = $("#setTitle").hidden = home;
   $("#setBrand").hidden = !home;
   $("#setTitle").textContent = home ? "" : $(`#setDlg .setmenu [data-t="${tab}"] span`).textContent;
   $$("#setDlg > [data-p]").forEach((p) => p.hidden = p !== pane);
   pane.scrollTop = 0;
+  if (!stays) kbUp(pane);
   if (tab === "family") loadPeople();
   if (tab === "subs") loadSubs();
   if (tab === "update") checkAppUpdate();   // fragt GitHub – nur, wenn die Seite auch angesehen wird
@@ -3214,6 +3218,7 @@ async function openSettings(tab = "home", restore = false) {
     lockMenu(true);
     showTab("home");
     d.showModal();
+    kbUp($('#setDlg > [data-p="home"]'));      // erst jetzt: beim Öffnen würde das Fenster sonst dem verschobenen Inhalt hinterherscrollen
     window.kbSlide?.(true);
   }
   try {

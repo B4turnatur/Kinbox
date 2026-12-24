@@ -7,13 +7,13 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.25.1** (Erweiterung 3.11.7) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus App-Updates über den Server (3.26.0, noch nicht veröffentlicht).
+- Version **3.26.0** (Erweiterung 3.11.8) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-1. **3.26.0 veröffentlichen** (App-Updates über den Server, Erweiterung 3.11.8) – Tag nur auf ausdrücklichen Wunsch. Danach auf einem echten Handy prüfen: 3.26.0 von Hand installieren, das nächste Release muss die App selbst anbieten (bisher nur im Emulator, Android 15, mit Debug-Schlüssel).
+1. **App-Update auf echtem Handy prüfen:** 3.26.0 von Hand installieren; das nächste Release muss die App selbst anbieten (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
 2. **README-Bilder erneuern:** `docs/images/hero-*.png` zeigen noch die Oberfläche vor 3.24.0; alle Bildschirmfotos zeigen noch das alte Logo.
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
 4. **Mit echten Seiten prüfen:** liefert yt-dlp bei YouTube/TikTok Hashtags (`tags`/`desc`)? Online-Untertitel bei YouTube? Knöpfe der Erweiterung auf echtem YouTube/TikTok/Instagram?
@@ -82,7 +82,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
-- 2026-12-24 – 3.26.0 (unveröffentlicht) Android-App aktualisiert sich über den Server – server.py (`android_check`, `_apk_get`), Update.kt, app.js, tests/test_android_update.py; wackeligen test_autocoll.py stabilisiert
+- 2026-12-24 – 3.26.0 Android-App aktualisiert sich über den Server – server.py (`android_check`, `_apk_get`), Update.kt, app.js, tests/test_android_update.py; wackeligen test_autocoll.py stabilisiert
 - 2026-12-24 – 3.25.1 neues Logo überall, Android mit adaptivem Symbol – logo.svg, icons.svg, theme.css, ui.css, library.html, setup.html, Icon-PNGs, android/res
 - 2026-12-24 – Doku für Mitentwickler: CLAUDE.md, AGENTS.md, PROGRESS.md, CONTRIBUTING.md, branding/ ins Repo – README*.md, .gitignore
 - 2026-12-24 – 3.25.0 eigene Profilbilder mit Zuschneiden – server.py, library.html, i18n.js, extension/, tests/test_avatar.py

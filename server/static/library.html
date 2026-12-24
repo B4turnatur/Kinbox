@@ -638,7 +638,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
 @media (prefers-reduced-motion: reduce) { .hero-pic video, .fb, .row-h h2 .i, #playerDlg { transition: none; } .burst { animation: none; opacity: 1; } }
 /* ==== Aufbau der Webseite am PC: Seitenleiste (side, Standard) und Kino (kino). „legacy“ = Aussehen bis 4.1, hat keine eigenen Regeln.
    Am Handy und in der App ist data-layout immer legacy (kbPlace). Beide Aufbauten müssen mit allen Stilen aus theme.css funktionieren. ==== */
-#side h2, .sico, .wgo, .pagehead { display: none; }
+#side h2, .sico, .wgo, .pagehead, #pageBack, html:not([data-layout=kino]) #scopes [data-s=colls] { display: none; }
 .lays { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .lay { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 8px 8px 11px; text-align: left; font-size: 13px; background: var(--bg2); border: 1px solid var(--line); border-radius: min(20px, var(--round)); outline: 2px solid transparent; outline-offset: 2px; }
 .lay[aria-pressed=true] { outline-color: var(--accent); }
@@ -661,7 +661,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   & .search { flex: 1 1 200px; }
   & .search input { min-height: 46px; padding-left: 46px; background: var(--bg2); }
   & .sico { display: block; position: absolute; left: 17px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--muted); pointer-events: none; z-index: 1; }
-  & .at-home #selBtn { display: none; }
+  & :is(.at-home, .at-colls) #selBtn { display: none; }
   & #selBtn { font-size: inherit; margin: 0; }
   & .pagehead { display: flex; align-items: center; gap: 14px; min-height: 40px; margin: 8px 0 18px; }
   & .at-home .pagehead { display: none; }
@@ -784,7 +784,8 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
 
 /* ---- Kino: Bild bis zum Rand, Kopf schwebt darüber, die erste Reihe ragt ins Bild */
 [data-layout=kino] {
-  & .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; padding: 20px 48px; }   /* Menü genau in der Mitte der Seite */
+  --pad: 48px;                                            /* Rand links und rechts */
+  & .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; padding: 20px var(--pad); }   /* Menü genau in der Mitte der Seite */
   & #topEnd { display: flex; justify-content: flex-end; align-items: center; gap: 10px; min-width: 0; }
   & #topEnd > :is(.btn, .who) { flex: none; min-height: 46px; padding-inline: 20px; }
   & .bar .stats { display: none; }
@@ -798,19 +799,26 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   & .who { padding: 0 !important; border: none; background: none; }
   & .who .av { width: 46px; height: 46px; font-size: 25px; }
   & #whoName { display: none; }
-  & :is(.tools, .usage) { max-width: none; padding-inline: 48px; }
-  & .at-home .usage, & .at-home .tools:has(#filters[hidden]) { display: none; }
-  & main { padding-inline: 48px; }
-  & .hero { height: clamp(520px, 84vh, 900px); width: calc(100% + 96px); margin: -98px -48px -130px; background: none; }
+  & :is(.tools, .usage) { max-width: none; padding-inline: var(--pad); }
+  & .at-home .usage, & .collrow, & .tools:has(#filters[hidden]) { display: none; }
+  & .at-colls #grid { display: none; }
+  & #pageSel { margin-left: auto; }
+  & #pageSel .btn { min-height: 42px; padding-inline: 18px; }
+  & body:has(#pageEdit > *) #pageBack, & .in-favs #pageBack { display: grid; place-items: center; flex: none; width: 42px; height: 42px; padding: 0; }
+  & #pageBack:hover { border-color: var(--accent); }
+  & #collPage { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px 20px; }
+  & #collPage:empty { display: none; }
+  & main { padding-inline: var(--pad); }
+  & .hero { height: clamp(520px, 84vh, 900px); width: calc(100% + 2 * var(--pad)); margin: -98px calc(-1 * var(--pad)) -130px; background: none; }
   & .hero::after { background: linear-gradient(180deg, rgba(6,6,12,.62), transparent 26%), linear-gradient(80deg, rgba(6,6,12,.66), transparent 58%), linear-gradient(0deg, rgba(6,6,12,.6), transparent 50%); }
   & .hero:not(.tall) .hero-pic, & .hero::after { -webkit-mask: linear-gradient(#000 58%, transparent 97%); mask: linear-gradient(#000 58%, transparent 97%); }
   & .hero-bg { -webkit-mask: linear-gradient(#000 52%, transparent 88%); mask: linear-gradient(#000 52%, transparent 88%); }
   & .hero:not(.tall) .hero-bg { display: none; }
   & .hero.tall .hero-pic { top: 118px; right: 9vw; height: calc(100% - 270px); -webkit-mask: none; mask: none; }
-  & .hero-in { padding: 0 48px 172px; }
+  & .hero-in { padding: 0 var(--pad) 172px; }
   & .hero h1 { font-size: clamp(34px, 5.2vw, 76px); }
   & main > :not(.hero) { position: relative; z-index: 1; }
-  & .rail { margin: -4px -48px; padding: 4px 48px; scroll-padding: 0 48px; -webkit-mask: linear-gradient(90deg, transparent, #000 48px calc(100% - 48px), transparent); mask: linear-gradient(90deg, transparent, #000 48px calc(100% - 48px), transparent); }
+  & .rail { margin: -4px calc(-1 * var(--pad)); padding: 4px var(--pad); scroll-padding: 0 var(--pad); -webkit-mask: linear-gradient(90deg, transparent, #000 var(--pad) calc(100% - var(--pad)), transparent); mask: linear-gradient(90deg, transparent, #000 var(--pad) calc(100% - var(--pad)), transparent); }
   /* ganz oben auf der Startseite ist der Kopf durchsichtig */
   &:not(.scrolled) .at-home:has(#hero:not([hidden])):has(#filters[hidden]) > header { background: none; backdrop-filter: none; color: #fff;
     & .logo { border-color: #fff; color: #fff; }
@@ -825,6 +833,19 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   & .at-home:has(#filters:not([hidden])) .hero { margin-top: 0; }
 }
 @media (max-width: 1240px) { [data-layout=kino] { & body > header .brand { font-size: 23px; gap: 11px; } & :is(#side, body > header) .logo { width: 48px; height: 48px; } & :is(.scopes, #feedBtn) .i { display: none; } & :is(.scopes button, #feedBtn) { padding: 0 14px !important; } & .bar { padding-block: 25px; } } }
+@media (max-width: 1000px) { [data-layout=kino] { --pad: 28px; & :is(.scopes button, #feedBtn) { padding: 0 10px !important; } } }
+/* Kino: Kacheln der Sammlungen */
+.ctile { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 0; border: none; background: none; text-align: left; border-radius: min(28px, var(--round)); }
+.cpic { position: relative; display: grid; gap: 6px; margin-bottom: 9px; aspect-ratio: 16/10; overflow: hidden; border-radius: min(28px, var(--round)); background: var(--bg3); color: var(--accent2); }
+.cpic.four { grid-template: 1fr 1fr / 1fr 1fr; background: none; }
+.cpic img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.cpic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transition: box-shadow .15s; }
+.ctile:hover .cpic::after { box-shadow: inset 0 0 0 2px var(--accent); }
+.cpic > .i { width: 38px; height: 38px; place-self: center; stroke-width: 1.5; }
+.ctile b { padding: 0 6px; font-size: 17px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctile small { padding: 0 6px; color: var(--muted); font-size: 13px; }
+.ctile.new .cpic { background: none; border: 2px dashed var(--line); color: var(--muted); }
+.ctile.new b { color: var(--muted); }
 /* Heller Hintergrund: weiße Schrift braucht das Bild bis unten, deshalb kein Ausblenden und keine Überlappung */
 [data-layout=kino][data-style=paper] { & .hero { margin-bottom: 0; } & .hero .hero-bg, & .hero:not(.tall) .hero-pic, & .hero::after { -webkit-mask: none; mask: none; } & .hero-in { padding-bottom: 54px; } }
 @media (prefers-color-scheme: light) { [data-layout=kino][data-style=classic] { & .hero { margin-bottom: 0; } & .hero .hero-bg, & .hero:not(.tall) .hero-pic, & .hero::after { -webkit-mask: none; mask: none; } & .hero-in { padding-bottom: 54px; } } }
@@ -865,6 +886,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
       <button data-s="home" class="active"><svg class="i"><use href="/static/icons.svg#home"/></svg> Start</button>
       <button data-s="mine"><svg class="i"><use href="/static/icons.svg#user"/></svg> Meine</button>
       <button data-s="family"><svg class="i"><use href="/static/icons.svg#users"/></svg> Familie <b id="famCount" hidden></b></button>
+      <button data-s="colls"><svg class="i"><use href="/static/icons.svg#folder"/></svg> Sammlungen</button>
     </div>
     <button class="btn" id="feedBtn" hidden><svg class="i"><use href="/static/icons.svg#clips"/></svg> Clips</button>
     <div class="search"><svg class="i sico"><use href="/static/icons.svg#search"/></svg>
@@ -898,10 +920,11 @@ window.kbPlace = (() => {
   const bar = h(".bar"), tools = h(".tools"), brand = h(".brand"), names = h(".names"), search = h(".search"), row = h(".collrow");
   const [stats, usage, who, add, scopes, feed, filters, colls, sel, side, foot] = ["stats", "usage", "whoBtn", "addBtn", "scopes", "feedBtn", "filters", "colls", "selBtn", "side", "sideFoot"].map(id);
   const nav = document.createElement("nav"), end = document.createElement("div"); nav.id = "topNav"; end.id = "topEnd";
+  const pageSel = window.kbPageSel = document.createElement("div"); pageSel.id = "pageSel";   // kommt gleich nach <main> in den Seitentitel
   const PLACES = {
     legacy: [[names, stats], [bar, brand, add, who], [row, colls, sel], [tools, scopes, feed, search, filters, row], [head, bar, usage, tools]],
     side: [[foot, stats, usage, who], [side, brand, scopes, feed, id("sideHead"), colls, foot], [bar, search, sel, add], [tools, filters], [head, bar, tools]],
-    kino: [[names, stats], [nav, scopes, feed], [end, search, add, who], [bar, brand, nav, end], [row, colls, sel], [tools, filters, row], [head, bar, usage, tools]],
+    kino: [[names, stats], [nav, scopes, feed], [end, search, add, who], [bar, brand, nav, end], [row, colls], [pageSel, sel], [tools, filters, row], [head, bar, usage, tools]],
   };
   let now = "legacy";
   const place = () => {
@@ -911,7 +934,10 @@ window.kbPlace = (() => {
     now = to; nav.remove(); end.remove(); row.remove();
     for (const [box, ...parts] of PLACES[to]) box.append(...parts);
     side.hidden = to !== "side";
-    if (typeof drawColls === "function") { drawColls(); dispatchEvent(new Event("resize")); }   // beim allerersten Mal gibt es noch nichts zu zeichnen
+    if (typeof drawColls === "function") {
+      if (scope === "colls" && to !== "kino") goScope("home");   // die Seite „Sammlungen“ gibt es nur im Kino
+      drawColls(); markNav(); dispatchEvent(new Event("resize"));
+    }   // beim allerersten Mal gibt es noch nichts zu zeichnen
   };
   wide.addEventListener("change", place);
   addEventListener("scroll", () => root.classList.toggle("scrolled", scrollY > 24), { passive: true });
@@ -953,10 +979,12 @@ if (document.documentElement.classList.contains("in-app")) {
   <div class="notice" id="cleanupNotice" hidden></div>
   <div class="jobs" id="jobs"></div>
   <div id="home"></div>
-  <div class="pagehead"><h1 id="pageT"></h1><span class="chips" id="pageEdit"></span></div>
+  <div class="pagehead"><button class="chip" id="pageBack" title="Zurück" aria-label="Zurück"><svg class="i"><use href="/static/icons.svg#back"/></svg></button><h1 id="pageT"></h1><span class="chips" id="pageEdit"></span></div>
+  <div id="collPage"></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden></div>
 </main>
+<script>document.querySelector("body > main > .pagehead").append(kbPageSel);</script>
 
 <div class="selbar" id="selBar" hidden>
   <b id="selCount"></b>
@@ -1471,7 +1499,7 @@ let upNext = true;                                       // nach einem Wechsel: 
 let shown = null;                                         // Bereich, der gerade zu sehen ist (scope kann schon weiter sein)
 
 // ---- Reiter wechseln: Markierung gleitet (Seitenleiste und Kino), im Kino schiebt sich dazu die ganze Seite
-const navPlace = (s) => ({ home: 0, mine: 1, all: 1.5, family: 2, favs: 3 })[s] ?? 4 + colls.findIndex((c) => "coll:" + c.id === s);
+const navPlace = (s) => ({ home: 0, mine: 1, all: 1.5, family: 2, colls: 3, favs: 4 })[s] ?? 5 + colls.findIndex((c) => "coll:" + c.id === s);
 const TURN = { duration: 950, easing: "cubic-bezier(.45, .05, .25, 1)" };   // Kino: ruhiges Schieben; dieselben Werte stehen im CSS bei kbturnout
 let navKey = "", navGhost = null, turning = null;
 function markNav() {
@@ -1481,13 +1509,15 @@ function markNav() {
     const el = box && k ? $(`[data-s="${CSS.escape(k)}"], [data-c="${CSS.escape(k)}"]`, box) : null, b = el?.getBoundingClientRect();
     return b?.width && (el.dataset.s || (b.top > list.top - 8 && b.bottom < list.bottom + 8)) ? b : null;
   };
-  const from = navKey === scope ? null : navGhost?.getBoundingClientRect() || spot(navKey);
-  $$("#scopes button").forEach((b) => b.classList.toggle("active", b.dataset.s === scope));
+  // im Kino gehören Favoriten und jede einzelne Sammlung zum Reiter „Sammlungen“
+  const key = lay === "kino" && (scope === "favs" || scope.startsWith("coll:")) ? "colls" : scope;
+  const from = navKey === key ? null : navGhost?.getBoundingClientRect() || spot(navKey);
+  $$("#scopes button").forEach((b) => b.classList.toggle("active", b.dataset.s === key));
   $$("#colls [data-c]").forEach((b) => b.classList.toggle("active", b.dataset.c === scope));
-  if (navKey === scope) return;
-  navKey = scope;
+  if (navKey === key) return;
+  navKey = key;
   navGhost?.remove(); navGhost = null; $$(".gliding").forEach((x) => x.classList.remove("gliding"));
-  const to = spot(scope); if (!from || !to || calm.matches) return;
+  const to = spot(key); if (!from || !to || calm.matches) return;
   const g = navGhost = document.createElement("i"), o = box.getBoundingClientRect();
   const at = (b) => ({ left: b.left - o.left + box.scrollLeft + "px", top: b.top - o.top + box.scrollTop + "px", width: b.width + "px", height: b.height + "px" });
   g.className = "navglide"; g.setAttribute("aria-hidden", "true"); box.append(g); box.classList.add("gliding");
@@ -1511,7 +1541,7 @@ async function load() {
   if (!token) return showPicker();
   const gen = ++loadGen;   // schneller Bereichswechsel: nur die Antwort der letzten Anfrage zählt
   let d;
-  try { d = await api(`/api/library?scope=${encodeURIComponent(scope)}&owner=${encodeURIComponent($("#ownerFilter").value)}`); }
+  try { d = await api(`/api/library?scope=${encodeURIComponent(scope === "colls" ? "home" : scope)}&owner=${encodeURIComponent($("#ownerFilter").value)}`); }
   catch (e) { if (token && gen === loadGen) toast(e.message, true); return; }
   if (gen !== loadGen) return;
   const from = shown, dir = from === null || from === scope ? 0 : navPlace(scope) < navPlace(from) ? -1 : 1;
@@ -1599,13 +1629,15 @@ function render() {
   list.sort((a, b) => s === "old" ? a.added - b.added : s === "big" ? b.size - a.size : s === "long" ? (b.duration || 0) - (a.duration || 0)
     : s === "name" ? String(a.title).localeCompare(String(b.title)) : b.added - a.added);
   const home = scope === "home" && !q && !kind && !site && !sorted;   // mit Suche oder Filter wird aus der Startseite eine Liste
-  if (home) sel = null;                                              // Auswählen gibt es nur in den Rasteransichten
+  const tiles = scope === "colls" && !q && !kind && !site && !sorted;   // Kino: alle Sammlungen als Kacheln
+  document.body.classList.toggle("at-colls", tiles); document.body.classList.toggle("in-favs", scope === "favs"); drawTiles(tiles);
+  if (home || tiles) sel = null;                                              // Auswählen gibt es nur in den Rasteransichten
   $("#filterBtn").classList.toggle("on", !!(kind || site || (!home && $("#sort").value !== "new") || scope === "all"));
   document.body.classList.toggle("at-home", home);
   const coll = colls.find((c) => "coll:" + c.id === scope);
-  $("#pageT").textContent = coll ? coll.name : t({ home: "Suche", mine: "Meine", family: "Familie", favs: "Favoriten", all: "Alle Profile" }[scope] || "");
+  $("#pageT").textContent = coll ? coll.name : t({ home: "Suche", colls: tiles ? "Sammlungen" : "Suche", mine: "Meine", family: "Familie", favs: "Favoriten", all: "Alle Profile" }[scope] || "");
   $("#pageT").translate = !coll;
-  $("#empty").hidden = home ? items.length > 0 : list.length > 0;
+  $("#empty").hidden = tiles || (home ? items.length > 0 : list.length > 0);
   $("#empty").innerHTML = items.length ? "Nichts gefunden."
     : scope === "favs" ? "Noch keine Favoriten.<br>Öffne eine Datei und tippe auf „Favorit“."
     : scope.startsWith("coll:") ? "Diese Sammlung ist noch leer.<br>Öffne eine Datei und tippe auf „Mehr“ → „Zur Sammlung“ – oder wähle mehrere mit „Auswählen“."
@@ -3117,16 +3149,29 @@ async function setFav(ids, on) {
   if (scope === "favs") load(); else ids.forEach(redrawCard);   // nur die betroffenen Karten (Stern am Titel)
 }
 function drawColls() {
-  const cur = colls.find((c) => "coll:" + c.id === scope), side = document.documentElement.dataset.layout === "side";
+  const cur = colls.find((c) => "coll:" + c.id === scope), lay = document.documentElement.dataset.layout, side = lay === "side";
   // Seitenleiste: kleines Bild statt Symbol, die Knöpfe zum Bearbeiten stehen neben dem Seitentitel
   const cover = (c) => { const e = side && [...c.items].reverse().map((id) => known.get(id)).find((x) => x && thumbOf(x)); return e ? thumbImg(e) : ic(c.words?.length ? "wand" : "folder"); };
   const edit = cur ? `<button class="chip ghost${cur.words?.length ? " on" : ""}" data-c="words" title="Automatisch füllen">${ic("wand")}</button><button class="chip ghost" data-c="ren" title="Sammlung umbenennen">${ic("pencil")}</button><button class="chip ghost" data-c="del" title="Sammlung löschen (Dateien bleiben)">${ic("trash")}</button>` : "";
   $("#colls").innerHTML = `<button class="chip${scope === "favs" ? " active" : ""}" data-c="favs"><span class="cv">${ic("star")}</span> <span class="cn">Favoriten</span> <em>${favs.size || ""}</em></button>`
     + colls.map((c) => `<button class="chip${c === cur ? " active" : ""}" data-c="coll:${esc(c.id)}"><span class="cv">${cover(c)}</span> <span class="cn" translate="no">${esc(c.name)}</span> <em>${c.items.length || ""}</em></button>`).join("")
     + `<button class="chip ghost" data-c="new"><span class="cv">${ic("plus")}</span> <span class="cn">Sammlung</span></button>` + (side ? "" : edit);
-  $("#pageEdit").innerHTML = side ? edit : "";
+  $("#pageEdit").innerHTML = lay !== "legacy" ? edit : "";
 }
-for (const box of ["#colls", "#pageEdit"]) $(box).addEventListener("click", async (e) => {
+/** Kino: Seite „Sammlungen“ – Kacheln mit bis zu vier Bildern, dazu Favoriten und „Neue Sammlung“ */
+function drawTiles(on) {
+  if (!on) return void ($("#collPage").innerHTML = "");
+  const tile = (key, name, ids, icon, own) => {
+    const pics = ids.map((id) => known.get(id)).filter((e) => e && thumbOf(e)), n = ids.length;
+    return `<button class="ctile" data-c="${esc(key)}"><span class="cpic${pics.length > 3 ? " four" : ""}">${pics.length ? pics.slice(0, pics.length > 3 ? 4 : 1).map(thumbImg).join("") : ic(icon)}</span>
+      <b${own ? ' translate="no"' : ""}>${esc(name)}</b><small>${n === 1 ? "1 Datei" : `${n} Dateien`}</small></button>`;
+  };
+  $("#collPage").innerHTML = tile("favs", "Favoriten", [...favs].reverse(), "star")
+    + colls.map((c) => tile("coll:" + c.id, c.name, [...c.items].reverse(), c.words?.length ? "wand" : "folder", true)).join("")
+    + `<button class="ctile new" data-c="new"><span class="cpic">${ic("plus")}</span><b>Neue Sammlung</b></button>`;
+}
+$("#pageBack").addEventListener("click", () => goScope("colls"));
+for (const box of ["#colls", "#pageEdit", "#collPage"]) $(box).addEventListener("click", async (e) => {
   const b = e.target.closest("[data-c]"); if (!b) return;
   const c = b.dataset.c, cur = colls.find((x) => "coll:" + x.id === scope);
   try {
@@ -3144,7 +3189,7 @@ for (const box of ["#colls", "#pageEdit"]) $(box).addEventListener("click", asyn
       toast(r.words ? t(`${r.added} Videos hinzugefügt`) : t("Automatik aus")); load();
     } else if (c === "del") {
       if (!confirm(t(`Sammlung „${cur.name}“ löschen? Die Dateien bleiben erhalten.`))) return;
-      await api(`/api/collections/${cur.id}`, { method: "DELETE" }); scope = "mine"; load();
+      await api(`/api/collections/${cur.id}`, { method: "DELETE" }); scope = document.documentElement.dataset.layout === "kino" ? "colls" : "mine"; load();
     } else {
       scope = scope === c ? "mine" : c;
       if (document.documentElement.dataset.layout !== "legacy") { markNav(); upNext = true; }

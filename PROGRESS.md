@@ -9,7 +9,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Aktueller Stand
 - Version **4.2.0** (Erweiterung 4.2.0) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.1.1: drei Aufbauten der Webseite am PC (Seitenleiste = Standard, Kino, Legacy).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
-- Auf `main`, noch nicht veröffentlicht: **4.2.1** mit Animationen beim Reiterwechsel (Seitenleiste, Kino) und mittigem Kino-Menü.
+- Auf `main`, noch nicht veröffentlicht: **4.2.1** mit Animationen beim Reiterwechsel (Seitenleiste, Kino), mittigem Kino-Menü und Reiter „Sammlungen“ im Kino.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -26,6 +26,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 **Allgemein**
 - Aufbau der Webseite (`user.look.layout`: `side`/`kino`/`legacy`, leer = `side`): jedes Bedienteil gibt es nur einmal, `kbPlace()` setzt es um, Aussehen im CSS unter `[data-layout]`. Unter 901 px und in der App immer `legacy`. Neue Teile im Kopf in `PLACES` für alle drei eintragen.
 - Reiterwechsel: `markNav()` lässt eine Markierung (`.navglide`) gleiten; im Kino schiebt `pageTurn()` die ganze Seite per View Transition, Richtung aus `navPlace()`, Tempo in `TURN` und im CSS (0,95 s; 0,52 s war dem Nutzer zu hektisch). Kopf (`.bar`) und Mini-Player stehen still. `view-transition-name` nur während des Wechsels (`.kb-turn`), sonst verliert das Menü seine Unschärfe. Legacy bleibt ohne.
+- Kino: Reiter „Sammlungen“ (`scope` = `colls`, nur im Browser; Daten kommen vom Bereich `home`) mit Kacheln (`drawTiles()`); Favoriten und einzelne Sammlungen gehören zu diesem Reiter. „Auswählen“ steht dort neben dem Seitentitel (`#pageSel`).
 - Drei Entwürfe gezeigt; „Kacheln“ (Mosaik) nicht genommen.
 - WebView vergrößert bei geänderter Android-Schriftgröße kleine und große Schrift verschieden stark: Größen nachmessen (`getBoundingClientRect`), nie `getComputedStyle().fontSize` weiterrechnen.
 - Startton wird im Browser erzeugt (Web Audio) statt als Datei mitgeliefert – klein, keine fremden Rechte. Auf der Webseite bleibt er meist still, weil Browser Ton ohne Antippen sperren.
@@ -108,7 +109,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
-- 2026-12-24 – 4.2.1 Markierung gleitet beim Reiterwechsel, im Kino schiebt sich die ganze Seite nach links/rechts, Kino-Menü genau in der Seitenmitte – library.html (`markNav()`, `pageTurn()`, `showLib()`)
+- 2026-12-24 – 4.2.1 Markierung gleitet beim Reiterwechsel, im Kino schiebt sich die ganze Seite nach links/rechts, Kino-Menü genau in der Seitenmitte, Kino mit Seite „Sammlungen“ – library.html (`markNav()`, `pageTurn()`, `showLib()`, `drawTiles()`), i18n.js
 - 2026-12-24 – 4.2.0 Webseite am PC mit drei Aufbauten zur Auswahl (Seitenleiste, Kino, Legacy) unter Profil → Design; Logo in Papier/Terminal sitzt wieder im Rahmen – library.html (`kbPlace()`, `drawColls()`), server.py (`LOOK_LAYOUTS`), intro.js, i18n.js, tests/test_hardening.py
 - 2026-12-24 – 4.1.1 App merkt sich je Seite Stelle, Bereich, Filter und Aufgeklapptes (`kbMem`), nochmal Antippen scrollt nach oben, Kopf der Mediathek bleibt stehen, Zurück-Taste aus Unterseiten zur Übersicht; Startanimation ohne Sprung bei anderer Android-Schriftgröße – intro.js, popup.js, library.html, app.js, nav.js, MainActivity.kt
 - 2026-12-24 – 4.1.0 Inhalt gleitet beim Seitenwechsel weich von unten herein, Kopf und Leiste bleiben stehen (`kbUp()`; nicht bei „weniger Bewegung“) – intro.js, theme.css, popup.js, app.js, library.html

@@ -154,6 +154,8 @@ python3 server/server.py
 
 Nur im WLAN zu Hause nutzbar. Du kannst gleich zurück zu YouTube & Co.: Solange ein Download läuft, zeigt Kinbox eine leise Benachrichtigung („Warte auf deinen Download …“) und speichert die Datei aufs Handy, sobald sie fertig ist. Die App speichert die Datei selbst (mit Fortschrittsbalken in der Benachrichtigung); reißt das WLAN kurz ab, geht es dort weiter, wo es stand, und klappt das Speichern wirklich nicht, steht der Grund in der Benachrichtigung. Lange aufs App-Symbol tippen → **Aus Zwischenablage** öffnet einen kopierten Link in Kinbox.
 
+**Download-Seite:** Link einfügen, **Video**, **Musik** oder **Klein** (für WhatsApp) antippen, herunterladen. Alles Weitere – Presets, GIF, Format, Zuschneiden, Kapitel, Untertitel … – steht unter **Mehr Optionen**. Hast du vorher einen Link kopiert, schlägt die App ihn vor. Deine Auswahl bleibt erhalten, solange App bzw. Browser offen sind.
+
 **Leiste unten:** Download · Warteschlange (mit Zahl der laufenden Aufträge) · Mediathek · Profil. Unter **Profil** findest du alles zum Einstellen: Profil bearbeiten, Design, Aufräumen, Abos, Familie, Server-Einstellungen und „App & Verbindung“ (Server-Adresse, Token, Benachrichtigungen, Presets, Startanimation, App-Update). Der Punkt am Profilbild zeigt, ob dein Kinbox-Server erreichbar ist (grün) oder nicht (rot). Beim Tippen, im Player und bei Clips verschwindet die Leiste.
 
 **Design** (Stil und Farbe) gehört zu deinem Profil und gilt in App, Mediathek und Browser-Erweiterung. **Startanimation:** antippen überspringt sie; ausschalten kannst du sie unter Profil → App & Verbindung – in der App und im Browser jeweils für dieses Gerät.
@@ -287,7 +289,7 @@ Wird beim ersten Start angelegt. Nach Änderungen den Server neu starten.
 - **Kein „Kinbox"-Button auf TikTok & Co.** – Seite neu laden und *Einstellungen → Verhalten → Anzeigen auf* prüfen. Rechtsklick → „Mit Kinbox herunterladen" und das Popup funktionieren immer.
 - **Der schwebende Knopf verdeckt etwas** – Menü ▾ am Knopf → „Knopf in andere Ecke“ oder „Auf dieser Seite ausblenden“.
 - **Video spielt in der Mediathek nicht** – Format (z. B. MKV/H.265) kann der Browser nicht; „Auf dieses Gerät" laden oder MP4 wählen.
-- **Fehlerdetails** – in der Warteschlange beim Auftrag auf „Log" klicken.
+- **Fehlerdetails** – in der Warteschlange beim Auftrag auf „⋯“ und dann auf „Details“ klicken.
 
 ## Umstieg vom alten „NAS-Downloader"
 

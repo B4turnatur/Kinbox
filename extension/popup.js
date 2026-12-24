@@ -1,5 +1,5 @@
 import {
-  syncLook, api, getSettings, saveSettings, allPresets, presetOptions, diffOptions, fileUrl, libraryUrl, isSocial, mediaUrlForTab,
+  syncLook, splitError, api, getSettings, saveSettings, allPresets, presetOptions, diffOptions, fileUrl, libraryUrl, isSocial, mediaUrlForTab,
   fmtBytes, fmtTime, parseTime, qualityLabel, youtubeId, playlistId, escapeHtml, userPic, serverBase, cssUrl, icon, presetIcon,
 } from "./lib/common.js";
 
@@ -31,6 +31,7 @@ init();
 async function init() {
   settings = await getSettings();
   opts = structuredClone(settings.defaults);
+  await recall();
   if (inApp) $("[data-bind=saveToPc]").parentElement.lastChild.textContent = DEVICE;
   $("#setupHint").hidden = !!settings.serverUrl;
 
@@ -65,7 +66,9 @@ async function init() {
   render();
   checkServer();
   if ($("#url").value) loadInfo();
-  else showMedia({ title: "Kein Video auf dieser Seite", sub: "Öffne ein Video oder füge oben einen Link ein." });
+  else showEmpty();
+  if (params.get("url") && !inApp) toggleMore(true);          // „Mit Optionen …“ auf YouTube & Co.
+  bindClipboard();
   if (params.get("view") === "queue") showView("queue"); else pollJobs();
 }
 
@@ -81,7 +84,43 @@ function setPath(o, p, v) {
   a[ks.at(-1)] = v;
 }
 
+// Was wird geladen? Die Kacheln fassen mode + convert.type zusammen.
+const kindOf = (o) => o.mode === "audio" ? "music" : o.mode === "thumbnail" ? "image" : { gif: "gif", small: "small" }[o.convert?.type] || "video";
+let videoChoice = null;      // Qualität/Format vor „Klein“ – beim Zurückwechseln wieder da
+function setKind(kind) {
+  const was = kindOf(opts), keys = ["quality", "container", "vcodec"];
+  if (was === kind) return;
+  if (was === "video") videoChoice = Object.fromEntries(keys.map((k) => [k, opts[k]]));
+  opts.mode = { music: "audio", image: "thumbnail" }[kind] || "video";
+  opts.convert = { ...opts.convert, type: { small: "small", gif: "gif" }[kind] || "none" };
+  if (kind === "small") Object.assign(opts, { quality: "720", container: "mp4", vcodec: "h264" });
+  else if (was === "small") Object.assign(opts, videoChoice || Object.fromEntries(keys.map((k) => [k, settings.defaults[k]])));
+  changed();
+}
+
+// Auswahl merken, solange App bzw. Browser offen sind (Seitenwechsel baut diese Seite jedes Mal neu auf).
+// Gilt nur für den Standard, mit dem sie entstanden ist – ein neuer Standard gewinnt.
+const memory = {
+  async get() { try { return inApp ? JSON.parse(sessionStorage.kbChoice || "null") : (await chrome.storage.session.get("choice")).choice; } catch { return null; } },
+  set(v) { try { if (inApp) sessionStorage.kbChoice = JSON.stringify(v); else chrome.storage.session.set({ choice: v }); } catch {} },
+};
+async function recall() {
+  const m = await memory.get();
+  if (!m || m.base !== JSON.stringify(settings.defaults)) return;
+  opts = m.opts; activePreset = m.preset; videoChoice = m.video;
+  if (m.more) toggleMore(true);
+}
+function remember() {
+  memory.set({ base: JSON.stringify(settings.defaults), opts, preset: activePreset, video: videoChoice, more: !$("#more").hidden });
+}
+function toggleMore(on) {
+  $("#more").hidden = !on;
+  $("#moreBtn").setAttribute("aria-expanded", on);
+}
+
 function bindControls() {
+  for (const b of $$("[data-kind]")) b.addEventListener("click", () => setKind(b.dataset.kind));
+  $("#moreBtn").addEventListener("click", () => { toggleMore($("#more").hidden); remember(); });
   for (const el of $$("[data-bind]")) {
     const path = el.dataset.bind;
     if (el.matches("input[type=checkbox]")) {
@@ -139,16 +178,16 @@ function render() {
     const arr = getPath(opts, el.dataset.bindMulti) || [];
     for (const b of $$("button[data-value]", el)) b.classList.toggle("active", arr.includes(b.dataset.value));
   }
+  const kind = kindOf(opts);
+  for (const b of $$("[data-kind]")) { b.classList.toggle("active", b.dataset.kind === kind); b.setAttribute("aria-pressed", b.dataset.kind === kind); }
+  for (const el of $$("[data-kinds]")) el.hidden = !el.dataset.kinds.split(" ").includes(kind);
   for (const el of $$("[data-show-mode]")) el.hidden = el.dataset.showMode !== opts.mode;
   for (const el of $$("[data-hide-mode]")) el.hidden = el.dataset.hideMode === opts.mode || (el.id === "chapterCard" && !info?.chapters?.length);
   $("#bitrateBox").hidden = ["flac", "wav", "best"].includes(opts.audioFormat);
-  const conv = opts.convert?.type || "none";
-  $("#gifBox").hidden = conv !== "gif";
-  $("#smallBox").hidden = conv !== "small";
-  $("#keepOrigBox").hidden = conv === "none";
   $("#night").checked = opts.when === "night";
   for (const b of $$("#presets button")) b.classList.toggle("active", b.dataset.id === activePreset);
   summaries();
+  remember();
 }
 
 function summaries() {
@@ -160,6 +199,11 @@ function summaries() {
   const sbCats = opts.sponsorblock.categories.length;
   on("#sbSummary", opts.sponsorblock.mode === "off" || !sbCats ? "aus" : `${t(opts.sponsorblock.mode === "remove" ? "entfernen" : "markieren")} · ${sbCats}`, opts.sponsorblock.mode !== "off" && sbCats);
   on("#playlistSummary", { single: "nur dieses Video", all: "ganze Playlist", items: "Auswahl" }[playlistMode], playlistMode !== "single");
+
+  // „Mehr Optionen“ zeigt, was darin eingestellt ist – sonst wirkt etwas Verstecktes unbemerkt mit
+  const more = [tr && "Zuschneiden", chapterSel && "Kapitel", opts.subs.enabled && "Untertitel",
+    opts.sponsorblock.mode !== "off" && sbCats && "SponsorBlock"].filter(Boolean);
+  on("#moreSummary", more.map(t).join(", "), more.length);
 
   // Zusammenfassung unter dem Button
   const parts = [];
@@ -259,14 +303,24 @@ function savePresetDialog() {
 // Video-Infos
 // ------------------------------------------------------------------------
 
+function showEmpty() {
+  showMedia({ title: inApp ? "Was möchtest du laden?" : "Kein Video auf dieser Seite",
+    sub: inApp ? "Füge oben einen Link ein oder teile ein Video aus einer anderen App mit Kinbox." : "Öffne ein Video oder füge oben einen Link ein." });
+  $("#media").classList.add("empty");
+}
+
 function showMedia({ title, sub = "", thumb = "", duration = null, error = "", loading = false }) {
   $("#title").textContent = title || "—";
   $("#uploader").textContent = sub;
   $("#thumb").style.backgroundImage = thumb ? `url("${thumb.replace(/"/g, "%22")}")` : "";
+  $("#thumb").classList.toggle("none", !thumb);
   $("#duration").textContent = duration ? fmtTime(duration) : "";
-  $("#infoError").textContent = error;
+  $("#infoError").textContent = splitError(error).short;
+  $("#infoError").title = error;
   $("#infoError").hidden = !error;
   $("#media").classList.toggle("loading", loading);
+  $("#media").classList.remove("empty");
+  $("#reload").hidden = !$("#url").value; $("#paste").hidden = !inApp || !$("#reload").hidden;
 }
 
 // Hinweis je nach Link: TikTok-Sound → kommt als Audio · Profil (Instagram/TikTok) → Knopf fürs Profilbild
@@ -310,6 +364,7 @@ function resetPerVideo() {
 let infoSeq = 0;
 async function loadInfo() {
   const url = $("#url").value.trim();
+  if (!url) { infoSeq++; resetPerVideo(); showAlready([]); showHint(null); updatePlaylistCard(); buildQualities(); buildChapters(); updateTrimUi(); render(); return showEmpty(); }
   if (!/^https?:\/\//.test(url)) {
     showMedia({ title: "Ungültiger Link", error: "Der Link muss mit http:// oder https:// beginnen." });
     return;
@@ -380,7 +435,7 @@ function buildQualities() {
   const best = qs[0];
   const btn = (val, label, sub, tag) =>
     `<button data-value="${val}"><b>${label}${tag ? `<span class="tag">${tag}</span>` : ""}</b><small>${sub || "&nbsp;"}</small></button>`;
-  let html = btn("best", "Beste", best?.size ? "~" + fmtBytes(best.size) : info ? qualityLabel(best.height) : "automatisch");
+  let html = btn("best", "Beste", best?.size ? "~" + fmtBytes(best.size) : info?.qualities?.length ? qualityLabel(best.height) : "automatisch");
   for (const q of qs.slice(0, 8)) {
     html += btn(q.height, qualityLabel(q.height), q.size ? "~" + fmtBytes(q.size) : "", q.fps > 30 ? q.fps : "");
   }
@@ -626,12 +681,37 @@ async function startDownload() {
     if (!res?.ok) throw new Error(res?.error || "Unbekannter Fehler");
     toast("✓ Zur Warteschlange hinzugefügt");
     showView("queue");
+    if (inApp) { $("#url").value = ""; $("#url").dispatchEvent(new Event("change")); }   // bereit für den nächsten Link
   } catch (e) {
     toast(e.message, true);
   } finally {
     btn.disabled = false;
     $("#go span").textContent = "Herunterladen";
   }
+}
+
+// ------------------------------------------------------------------------
+// Kopierter Link (nur App): Android verrät ohne Hinweis, DASS ein Link kopiert ist – gelesen wird er erst beim Antippen
+// ------------------------------------------------------------------------
+
+function bindClipboard() {
+  if (!inApp || !KinboxApp.clip) return;
+  const check = globalThis.kbClip = () => {      // auch von der App gerufen, sobald sie wieder vorn ist
+    $("#clipHint").hidden = !!$("#url").value.trim() || !KinboxApp.hasLink(KB_KEY);
+  };
+  const paste = () => {
+    const link = /https?:\/\/\S+/.exec(KinboxApp.clip(KB_KEY))?.[0];
+    $("#clipHint").hidden = true;
+    if (!link) return toast("Kein Link in der Zwischenablage.", true);
+    $("#url").value = link;
+    $("#url").dispatchEvent(new Event("change"));
+  };
+  $("#clipUse").addEventListener("click", paste);
+  $("#paste").addEventListener("click", paste);
+  $("#clipNo").addEventListener("click", () => { $("#clipHint").hidden = true; KinboxApp.clipSeen(KB_KEY); });
+  $("#url").addEventListener("change", check);
+  $("#url").addEventListener("input", () => { if ($("#url").value) $("#clipHint").hidden = true; });
+  check();
 }
 
 // ------------------------------------------------------------------------
@@ -645,7 +725,7 @@ async function checkServer() {
     const p = await api("/api/ping", { timeout: 6000, settings });
     st.className = "status ok";
     st.title = `Verbunden · yt-dlp ${p.ytdlp} · ffmpeg ${p.ffmpeg ? "✓" : "✗"} · JS ${p.js_runtime || "✗"}`;
-    $("#serverInfo").textContent = `Ziel: ${p.download_dir} · yt-dlp ${p.ytdlp}`;
+    $("#serverInfo").textContent = "";
     syncLook(p.user);
     if (p.user) {
       const w = $("#whoami");
@@ -670,6 +750,7 @@ let currentView = "download";
 let lastJobsJson = "";
 let pollTimer = null;
 const openLogs = new Set();
+const openMenus = new Set();
 const confirmDelete = new Set();
 
 function showView(v) {
@@ -708,16 +789,17 @@ async function renderJobs(jobs) {
   for (const id of openLogs) {
     try { logs[id] = (await api("/api/jobs/" + id, { settings })).log; } catch { openLogs.delete(id); }
   }
-  const json = JSON.stringify([jobs, logs, [...confirmDelete]]);
+  const json = JSON.stringify([jobs, logs, [...confirmDelete], [...openMenus]]);
   if (json === lastJobsJson) return;
   lastJobsJson = json;
   $("#noJobs").hidden = jobs.length > 0;
-  const statusText = { queued: "Wartet", scheduled: "Geplant für die Nacht", running: "", finished: "Fertig", error: "Fehler", cancelled: "Abgebrochen" };
-  $("#jobs").innerHTML = jobs.map((j) => {
+  const statusText = { queued: "Wartet", scheduled: "Geplant für die Nacht", running: "", finished: "", error: "", cancelled: "Abgebrochen" };
+  const card = (j) => {
     const running = j.status === "running";
     const indet = running && (!j.stage.startsWith("Lädt herunter") || !j.percent);
     const meta = [];
-    meta.push(`<span class="st-${j.status}">${escapeHtml(running ? j.stage : statusText[j.status])}</span>`);
+    const st = running ? j.stage : statusText[j.status];          // Fertig/Fehler steht schon über der Gruppe
+    if (st) meta.push(`<span class="st-${j.status}">${escapeHtml(st)}</span>`);
     if (running && j.percent && j.stage.startsWith("Lädt")) meta.push(`${j.percent.toFixed(0)} %`);
     if (running && j.speed) meta.push(fmtBytes(j.speed) + "/s");
     if (running && j.eta != null) meta.push("noch " + fmtTime(j.eta));
@@ -730,33 +812,48 @@ async function renderJobs(jobs) {
     const o = j.options || {};
     meta.push(escapeHtml(o.mode === "audio" ? (o.audioFormat || "").toUpperCase() : o.mode === "thumbnail" ? "Bild"
       : o.convert?.type === "gif" ? "GIF" : o.convert?.type === "small" ? `≤ ${o.convert.targetMB} MB` : (!o.quality || o.quality === "best" ? "Beste" : qualityLabel(+o.quality))));
-    const acts = [];
+    const acts = [], extra = [], err = splitError(j.error);
     if (j.status === "scheduled") acts.push(`<button class="link" data-act="start">${icon("play")} Jetzt starten</button>`);
     if (["running", "queued", "scheduled"].includes(j.status)) acts.push(`<button class="link" data-act="cancel">Abbrechen</button>`);
     if (j.status === "finished" && j.files.some((f) => f.exists)) acts.push(`<button class="link" data-act="save">${icon("download")} ${DEVICE}${j.files.length > 1 ? ` (${j.files.length})` : ""}</button>`);
     if (j.status === "error" || j.status === "cancelled") acts.push(`<button class="link" data-act="retry">${icon("refresh")} Nochmal</button>`);
     if (!["running", "queued", "scheduled"].includes(j.status)) {
-      acts.push(`<button class="link" data-act="remove">Entfernen</button>`);
-      if (j.files.some((f) => f.exists)) acts.push(`<button class="link" data-act="delfile" style="color:var(--err)">${confirmDelete.has(j.id) ? "Wirklich löschen?" : "Datei löschen"}</button>`);
+      extra.push(`<button class="link" data-act="remove">Aus der Liste entfernen</button>`);
+      if (j.files.some((f) => f.exists)) extra.push(`<button class="link" data-act="delfile" style="color:var(--err)">${confirmDelete.has(j.id) ? "Wirklich löschen?" : "Datei löschen"}</button>`);
     }
-    acts.push(`<button class="link" data-act="log">${openLogs.has(j.id) ? "Log ausblenden" : "Log"}</button>`);
+    extra.push(`<button class="link" data-act="log">${openLogs.has(j.id) ? "Details ausblenden" : "Details"}</button>`);
+    const open = openMenus.has(j.id);
     return `
     <div class="job ${j.status}" data-id="${j.id}">
-      <div class="jt" style="background-image:url('${escapeHtml(cssUrl(j.thumbnail))}')"></div>
+      <div class="jt" ${j.thumbnail ? ` style="background-image:url('${escapeHtml(cssUrl(j.thumbnail))}')"` : ""}>${j.thumbnail ? "" : icon({ audio: "music", thumbnail: "image" }[j.options?.mode] || "video")}</div>
       <div class="jb">
-        <div class="jn" title="${escapeHtml(j.title)}">${escapeHtml(j.title)}</div>
-        <div class="bar ${indet ? "indet" : ""}"><i style="width:${j.status === "finished" ? 100 : j.percent || 0}%"></i></div>
+        <div class="jh"><div class="jn" title="${escapeHtml(j.title)}">${escapeHtml(j.title)}</div><button class="icon-btn" data-act="menu" aria-label="Weitere Aktionen" aria-expanded="${open}">${icon("more")}</button></div>
+        ${running || j.status === "queued" ? `<div class="bar ${indet ? "indet" : ""}"><i style="width:${j.percent || 0}%"></i></div>` : ""}
         <div class="js">${meta.join("<span>·</span>")}</div>
-        ${j.error ? `<div class="err">${escapeHtml(j.error)}</div>` : ""}
-        <div class="ja">${acts.join("")}</div>
-        ${logs[j.id] ? `<pre style="max-height:140px;overflow:auto;font-size:10px;background:var(--bg3);padding:6px;border-radius:6px;white-space:pre-wrap;word-break:break-all;margin:0">${escapeHtml(logs[j.id].slice(-40).join("\n"))}</pre>` : ""}
+        ${err.short ? `<div class="err">${escapeHtml(err.short)}</div>` : ""}
+        ${acts.length ? `<div class="ja">${acts.join("")}</div>` : ""}
+        ${open ? `<div class="ja extra">${extra.join("")}</div>` : ""}
+        ${logs[j.id] ? `<pre>${escapeHtml([err.raw, ...logs[j.id].slice(-40)].filter(Boolean).join("\n"))}</pre>` : ""}
       </div>
     </div>`;
-  }).join("");
+  };
+  const groups = [
+    ["Läuft gerade", ["running", "queued", "scheduled"]],
+    ["Hat nicht geklappt", ["error", "cancelled"]],
+    ["Fertig", ["finished"]],
+  ].map(([name, st]) => [name, jobs.filter((j) => st.includes(j.status))]).filter(([, list]) => list.length);
+  const done = groups.findIndex(([, list]) => !["running", "queued", "scheduled"].includes(list[0].status));
+  $("#jobs").innerHTML = groups.map(([name, list], i) =>
+    `<div class="jgroup"><h2>${name} <span>${list.length}</span></h2>${i === done ? `<button class="link" id="clearDone">Liste leeren</button>` : ""}</div>${list.map(card).join("")}`).join("");
 }
 
 function bindQueue() {
   $("#jobs").addEventListener("click", async (e) => {
+    if (e.target.closest("#clearDone")) {
+      try { await api("/api/jobs/clear", { method: "POST", settings }); } catch (err) { toast(err.message, true); }
+      lastJobsJson = "";
+      return pollJobs();
+    }
     const b = e.target.closest("button[data-act]");
     if (!b) return;
     const id = b.closest(".job").dataset.id;
@@ -773,6 +870,7 @@ function bindQueue() {
         if (!confirmDelete.has(id)) { confirmDelete.add(id); setTimeout(() => { confirmDelete.delete(id); lastJobsJson = ""; }, 4000); }
         else { confirmDelete.delete(id); await api(`/api/jobs/${id}?files=1`, { method: "DELETE", settings }); toast("Datei auf dem Server gelöscht"); }
       }
+      if (act === "menu") openMenus.has(id) ? (openMenus.delete(id), openLogs.delete(id)) : openMenus.add(id);
       if (act === "log") openLogs.has(id) ? openLogs.delete(id) : openLogs.add(id);
       if (act === "save") {
         const j = await api(`/api/jobs/${id}`, { settings });
@@ -784,11 +882,6 @@ function bindQueue() {
     } catch (err) {
       toast(err.message, true);
     }
-    lastJobsJson = "";
-    pollJobs();
-  });
-  $("#clearDone").addEventListener("click", async () => {
-    try { await api("/api/jobs/clear", { method: "POST", settings }); } catch (e) { toast(e.message, true); }
     lastJobsJson = "";
     pollJobs();
   });

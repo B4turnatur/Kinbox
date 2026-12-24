@@ -96,6 +96,13 @@ export async function saveSettings(patch) {
   await chrome.storage.sync.set(token !== undefined ? { ...rest, token } : rest);
 }
 
+// Fehlertext des Servers = verständlicher Satz + Original-Meldung in Klammern (explain() in server.py) → beides trennen
+export function splitError(msg) {
+  const m = /^([\s\S]{20,}?) \(([\s\S]+)\)$/.exec(msg || "");
+  if (m) return { short: m[1], raw: m[2] };
+  return (msg || "").length > 140 ? { short: "Das hat leider nicht geklappt", raw: msg } : { short: msg || "", raw: "" };
+}
+
 // Aussehen (Stil + Farbe) gehört zum Profil auf dem Server und gilt überall. `user` kommt aus /api/ping.
 export async function syncLook(user) {
   if (!user || user.look === undefined) return null;      // älterer Server

@@ -52,6 +52,9 @@ a.btn { text-decoration: none; }
 .btn.danger { color: var(--err); }
 .tools { max-width: 1280px; margin: 0 auto; padding: 0 16px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .tools input[type=search] { flex: 1 1 200px; }
+.filters { flex-basis: 100%; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); }
+#filterBtn.on { border-color: var(--accent); background: var(--accent-bg); }
+@media (max-width: 560px) { .tools input[type=search] { flex-basis: 100%; } #filterBtn, #selBtn { flex: 1; justify-content: center; } }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { background: var(--bg2); border: 1px solid var(--line); border-radius: min(20px, var(--round)); padding: 6px 12px; font-size: 13px; }
 .chip.active { background: var(--accent-bg); border-color: var(--accent); }
@@ -472,7 +475,7 @@ html, body { overflow-x: clip; }
 :focus-visible { outline-color: var(--accent); }
 .scopes { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
 .scopes button { flex: none; white-space: nowrap; }
-.at-home :is(#kinds, #sort, #site, #selBtn, #colls, #ownerFilter, #grid) { display: none; }
+.at-home :is(#filterBtn, #filters, #selBtn, #colls, #grid) { display: none; }
 body:not(.at-home) :is(#hero, #home) { display: none; }
 .at-home main { padding-top: 0; }
 .at-home #jobs:not(:empty) { margin: 18px 0 0; }
@@ -633,17 +636,20 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
       <button data-s="family"><svg class="i"><use href="/static/icons.svg#users"/></svg> Familie <b id="famCount" hidden></b></button>
       <button data-s="all" id="scopeAll" hidden>Alle</button>
     </div>
-    <select id="ownerFilter" hidden aria-label="Person"><option value="">Alle Personen</option></select>
     <input type="search" id="q" placeholder="Suchen …" aria-label="Suchen" title="Suchen (Taste /)">
-    <div class="chips" id="kinds">
-      <button class="chip active" data-k="">Alle</button><button class="chip" data-k="video">Video</button>
-      <button class="chip" data-k="audio">Audio</button><button class="chip" data-k="gif">GIF</button><button class="chip" data-k="image">Bilder</button>
-    </div>
-    <select id="sort" aria-label="Sortierung">
-      <option value="new">Neueste</option><option value="old">Älteste</option><option value="big">Größte</option><option value="long">Längste</option><option value="name">Name</option>
-    </select>
-    <select id="site" aria-label="Seite" hidden></select>
+    <button class="btn" id="filterBtn" aria-expanded="false" aria-controls="filters"><svg class="i"><use href="/static/icons.svg#sliders"/></svg> Filter</button>
     <button class="btn" id="selBtn"><svg class="i"><use href="/static/icons.svg#check"/></svg> Auswählen</button>
+    <div class="filters" id="filters" hidden>
+      <div class="chips" id="kinds">
+        <button class="chip active" data-k="">Alle</button><button class="chip" data-k="video">Video</button>
+        <button class="chip" data-k="audio">Audio</button><button class="chip" data-k="gif">GIF</button><button class="chip" data-k="image">Bilder</button>
+      </div>
+      <select id="sort" aria-label="Sortierung">
+        <option value="new">Neueste</option><option value="old">Älteste</option><option value="big">Größte</option><option value="long">Längste</option><option value="name">Name</option>
+      </select>
+      <select id="site" aria-label="Seite" hidden></select>
+      <select id="ownerFilter" hidden aria-label="Person"><option value="">Alle Personen</option></select>
+    </div>
     <div class="chips colls" id="colls"></div>
   </div>
 </header>
@@ -901,7 +907,7 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
       <label>Nach Tagen löschen (0 = aus) <input type="number" id="cDays" min="0" step="1"></label>
       <label>Speicherlimit in GB (0 = aus) <input type="number" id="cGb" min="0" step="1"></label>
     </div>
-    <div class="row"><button type="button" class="btn" id="runCleanup">Jetzt aufräumen</button><button class="btn primary">Speichern</button></div>
+    <div class="row"><button type="button" class="btn" id="runCleanup">Jetzt aufräumen</button><button type="button" class="btn" id="runCleanupAll" hidden>Bei allen aufräumen</button><button class="btn primary">Speichern</button></div>
     <div><div class="hint" style="margin-bottom:4px">Zuletzt aufgeräumt</div><div class="log" id="cleanLog">–</div></div>
   </form>
 
@@ -943,13 +949,25 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
     </form>
   </div>
 
-  <form class="form" data-p="server" id="srvForm" hidden>
-    <h2><svg class="i"><use href="/static/icons.svg#moon"/></svg> Nachts laden</h2>
+  <!-- Server-Einstellungen (nur Admin): Liste und je eine eigene Seite -->
+  <div data-p="server" hidden>
+    <nav class="setmenu" id="srvMenu">
+      <button type="button" data-t="night"><svg class="i"><use href="/static/icons.svg#moon"/></svg><span>Nachts laden</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" data-t="dl"><svg class="i"><use href="/static/icons.svg#download"/></svg><span>Downloads</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" data-t="cookies"><svg class="i"><use href="/static/icons.svg#lock"/></svg><span>Cookies</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" data-t="tags"><svg class="i"><use href="/static/icons.svg#wand"/></svg><span>Hashtags alter Videos</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+      <button type="button" data-t="update"><svg class="i"><use href="/static/icons.svg#update"/></svg><span>Updates</span><svg class="i"><use href="/static/icons.svg#chevron"/></svg></button>
+    </nav>
+  </div>
+  <form class="form" data-p="night" id="nightForm" hidden>
+    <div class="hint">Downloads mit „Nachts" starten erst in diesem Zeitfenster (gilt für die ganze Familie).</div>
     <div class="row">
       <label>Von <input type="time" id="nStart"></label>
       <label>Bis <input type="time" id="nEnd"></label>
     </div>
-    <h2><svg class="i"><use href="/static/icons.svg#download"/></svg> Downloads</h2>
+    <div class="row"><button class="btn primary">Speichern</button></div>
+  </form>
+  <form class="form" data-p="dl" id="dlForm" hidden>
     <div class="row">
       <label>Tempolimit (MB/s) <input type="number" id="rateMb" min="0" max="1000" step="0.5"></label>
       <label>Frei lassen (GB) <input type="number" id="minFree" min="0" step="1"></label>
@@ -957,20 +975,25 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
     </div>
     <div class="hint">Tempolimit: 0 = volle Leitung, gilt pro Download. Sind weniger GB frei als angegeben, nimmt Kinbox keine neuen Downloads an (0 = aus).</div>
     <label>Download-Ordner auf dem Server <input id="dlDir" spellcheck="false" autocomplete="off"></label>
-    <h2><svg class="i"><use href="/static/icons.svg#lock"/></svg> Cookies</h2>
+    <div class="row"><button class="btn primary">Speichern</button></div>
+  </form>
+  <div class="form" data-p="cookies" hidden>
     <div class="hint">Für Instagram, altersbeschränkte Videos und den YouTube-Bot-Check: im Browser einloggen, mit der Erweiterung „Get cookies.txt LOCALLY“ exportieren und hier hochladen. Mehrere Seiten nacheinander hochladen geht.</div>
     <div class="row"><span class="hint" id="cookieInfo"></span><label class="btn">cookies.txt hochladen<input type="file" id="cookieFile" accept=".txt,text/plain" hidden></label><button type="button" class="btn" id="cookieDel" hidden>Entfernen</button></div>
     <label class="switch"><input type="checkbox" id="cookiesAll"><span></span>Cookies auch für die anderen Profile nutzen</label>
     <div class="hint">Aus: nur Admin-Aufträge laden mit deinen Cookies. YouTube-Verlauf, „Später ansehen“ und „Mag ich“ sind für andere Profile immer gesperrt.</div>
-    <h2><svg class="i"><use href="/static/icons.svg#wand"/></svg> Hashtags alter Videos</h2>
+  </div>
+  <div class="form" data-p="tags" hidden>
     <div class="hint">Fragt bei YouTube/TikTok einmal die Hashtags der schon geladenen Videos ab, damit Suche und automatische Sammlungen sie finden. Läuft langsam im Hintergrund.</div>
     <div class="row"><span class="hint" id="refInfo"></span><button type="button" class="btn" id="refBtn" hidden>Jetzt nachladen</button></div>
-    <h2><svg class="i"><use href="/static/icons.svg#update"/></svg> Kinbox-Update</h2>
+  </div>
+  <div class="form" data-p="update" hidden>
+    <h2>Kinbox</h2>
     <div class="row"><span class="hint" id="updInfo"></span><button type="button" class="btn primary" id="appUpdate" hidden>Jetzt aktualisieren</button></div>
+    <h2>yt-dlp</h2>
     <div class="row"><span class="hint" id="ytInfo">YouTube ändert oft etwas – wenn Downloads plötzlich scheitern, hilft meist ein Update.</span><button type="button" class="btn" id="ytUpdate">yt-dlp aktualisieren</button></div>
     <div class="hint" id="srvInfo"></div>
-    <div class="row"><button type="button" class="btn" id="runCleanupAll">Bei allen aufräumen</button><button class="btn primary">Speichern</button></div>
-  </form>
+  </div>
 </dialog>
 
 <dialog id="askDlg" aria-labelledby="askTitle">
@@ -1168,6 +1191,7 @@ document.addEventListener("click", (e) => { const a = e.target.closest("[data-op
 
 function render() {
   const q = $("#q").value.trim().toLowerCase(), site = $("#site").hidden ? "" : $("#site").value;
+  $("#filterBtn").classList.toggle("on", !!(kind || site || $("#sort").value !== "new" || (scope === "all" && $("#ownerFilter").value)));
   let list = items.filter((e) => (!kind || e.kind === kind) && (!site || e.extractor === site)
     && (!q || [e.title, e.name, e.uploader, e.folder, e.owner_name, e.extractor, ...(e.tags || []), e.desc].filter(Boolean).join(" ").toLowerCase().includes(q)));
   const s = $("#sort").value;
@@ -1224,6 +1248,7 @@ const tick = `<span class="tick">${ic("check")}</span>`;
 const favMark = `<span class="favmark" title="Favorit">${ic("star-full")}</span>`;
 let searchT;
 $("#q").addEventListener("input", () => { clearTimeout(searchT); searchT = setTimeout(render, 150); });
+$("#filterBtn").addEventListener("click", () => { const f = $("#filters"); f.hidden = !f.hidden; $("#filterBtn").setAttribute("aria-expanded", !f.hidden); });
 $("#sort").value = store.get("kinbox_sort") || "new";
 $("#sort").addEventListener("change", () => { store.set("kinbox_sort", $("#sort").value); render(); });
 $("#site").addEventListener("change", render);
@@ -2891,7 +2916,8 @@ async function copy(input) {
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copy($("#" + b.dataset.copy)); });
 
 // ---- Einstellungen ------------------------------------------------------
-// Übersicht (#setMenu) und Unterseiten. Jede Ebene ist ein Eintrag im Verlauf – so führt auch die Zurück-Taste des
+const PARENT = { night: "server", dl: "server", cookies: "server", tags: "server", update: "server" };   // übrige: Übersicht
+// Übersicht (#setMenu) und Unterseiten. Jede Ebene ist ein Eintrag im Verlauf (d = Tiefe) – so führt auch die Zurück-Taste des
 // Handys von der Unterseite zur Übersicht, und nach einem Ausflug (Einstellungen der App) steht man wieder hier.
 let prof = {}, tabNow = "home";
 const inApp = navigator.userAgent.includes("KinboxApp");
@@ -2901,26 +2927,26 @@ function showTab(tab) {
   tabNow = tab;
   $("#setBack").hidden = $("#setTitle").hidden = home;
   $("#setBrand").hidden = !home;
-  $("#setTitle").textContent = home ? "" : $(`#setMenu [data-t="${tab}"] span`).textContent;
+  $("#setTitle").textContent = home ? "" : $(`#setDlg .setmenu [data-t="${tab}"] span`).textContent;
   $$("#setDlg > [data-p]").forEach((p) => p.hidden = p !== pane);
   pane.scrollTop = 0;
   if (tab === "family") loadPeople();
   if (tab === "subs") loadSubs();
-  if (tab === "server") checkAppUpdate();   // fragt GitHub – nur, wenn die Seite auch angesehen wird
+  if (tab === "update") checkAppUpdate();   // fragt GitHub – nur, wenn die Seite auch angesehen wird
 }
-function setBack() { history.state?.set && history.state.set !== "home" ? history.back() : showTab("home"); }
-$("#setMenu").addEventListener("click", (e) => {
-  const tab = e.target.closest("button[data-t]")?.dataset.t; if (!tab) return;
+function pushTab(tab) { history.pushState({ set: tab, d: (history.state?.d || 0) + 1 }, ""); }
+function setBack() { history.state?.d > 1 ? history.back() : showTab(PARENT[tabNow] || "home"); }
+$("#setDlg").addEventListener("click", (e) => {
+  const tab = e.target.closest(".setmenu button[data-t]")?.dataset.t; if (!tab) return;
   if (tab === "app" && inApp) return void (location.href = "/kbapp/options.html");
-  showTab(tab); history.pushState({ set: tab }, "");
+  showTab(tab); pushTab(tab);
 });
 $("#setBack").addEventListener("click", setBack);
 $("#setClose").addEventListener("click", () => $("#setDlg").close());
 $("#setDlg").addEventListener("cancel", (e) => { if (tabNow !== "home" && e.target === $("#setDlg")) { e.preventDefault(); setBack(); } });
 $("#setDlg").addEventListener("close", (e) => {
   if (e.target !== $("#setDlg")) return;
-  const s = history.state?.set;
-  if (s) history.go(s === "home" ? -1 : -2);
+  if (history.state?.d) history.go(-history.state.d);
 });
 addEventListener("popstate", (e) => {
   if (!$("#setDlg").open) return;
@@ -3074,7 +3100,7 @@ async function openSettings(tab = "home", restore = false) {
   const d = $("#setDlg"), menu = $("#setMenu");
   if (tab === "app" && inApp || !$(`#setDlg > [data-p="${tab}"]`)) tab = "home";
   if (!d.open) {   // sofort zeigen, die Werte kommen gleich nach (bis dahin ist die Liste gesperrt)
-    if (!restore) history.pushState({ set: "home" }, "");
+    if (!restore) pushTab("home");
     drawHome(me || lastMe());
     menu.inert = true;
     showTab("home");
@@ -3126,10 +3152,11 @@ async function openSettings(tab = "home", restore = false) {
       refPoll();
       $("#srvInfo").innerHTML = `Kinbox ${esc(p.version)} · yt-dlp ${esc(p.ytdlp)} · ffmpeg ${p.ffmpeg ? "✓" : "✗"} · JS ${esc(p.js_runtime || "✗")} · Ordner <code>${esc(p.download_dir)}</code>${p.free >= 0 ? ` · <span>${esc(fmtBytes(p.free) || "0 B")} frei</span>` : ""}`;
     }
+    $("#runCleanupAll").hidden = !isAdmin;
     menu.inert = false;
-    if (!isAdmin && (tab === "family" || tab === "server")) tab = "home";
+    if (!isAdmin && (tab === "family" || tab === "server" || PARENT[tab])) tab = "home";
     if (tab !== "home" && d.open) {
-      if (history.state?.set !== tab) history.pushState({ set: tab }, "");
+      if (history.state?.set !== tab) { if (PARENT[tab]) pushTab(PARENT[tab]); pushTab(tab); }
       showTab(tab);
     }
   } catch (e) { toast(e.message, true); if (d.open) d.close(); }   // leere Formulare darf niemand speichern
@@ -3214,11 +3241,19 @@ $("#cookieDel").addEventListener("click", async () => {
   if (!confirm(t("Alle Cookies entfernen?"))) return;
   try { showCookies(await api("/api/cookies", { method: "DELETE" })); toast("Gelöscht"); } catch (err) { toast(err.message, true); }
 });
-$("#srvForm").addEventListener("submit", async (e) => {
+const saveServer = async (body) => { try { await api("/api/settings", { method: "POST", body: JSON.stringify(body) }); return true; } catch (err) { toast(err.message, true); } };
+$("#nightForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { await api("/api/settings", { method: "POST", body: JSON.stringify({ night: { start: $("#nStart").value || "01:00", end: $("#nEnd").value || "07:00" }, cookies_all_profiles: $("#cookiesAll").checked, rate_limit_mb: +$("#rateMb").value || 0, min_free_gb: +$("#minFree").value || 0,
-    max_parallel: +$("#maxPar").value, ...($("#dlDir").value.trim() && $("#dlDir").value.trim() !== $("#dlDir").dataset.was ? { download_dir: $("#dlDir").value.trim() } : {}) }) }); saved(); }
-  catch (err) { toast(err.message, true); }
+  if (await saveServer({ night: { start: $("#nStart").value || "01:00", end: $("#nEnd").value || "07:00" } })) saved();
+});
+$("#dlForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const dir = $("#dlDir").value.trim();
+  if (await saveServer({ rate_limit_mb: +$("#rateMb").value || 0, min_free_gb: +$("#minFree").value || 0, max_parallel: +$("#maxPar").value,
+    ...(dir && dir !== $("#dlDir").dataset.was ? { download_dir: dir } : {}) })) saved();
+});
+$("#cookiesAll").addEventListener("change", async (e) => {   // gilt sofort
+  if (await saveServer({ cookies_all_profiles: e.target.checked })) toast("Gespeichert"); else e.target.checked = !e.target.checked;
 });
 
 $("#ytUpdate").addEventListener("click", async () => {

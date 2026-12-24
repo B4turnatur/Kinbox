@@ -199,6 +199,8 @@ Shortcuts: **Alt+Shift+D** popup · **Alt+Shift+Q** download the current page ·
 
 Only works on the home Wi-Fi. You can switch straight back to YouTube & Co.: while a download is running, Kinbox keeps a quiet notification ("Waiting for your download …") and saves the file to the phone as soon as it is ready. The app saves the file itself (with a progress bar in the notification); if Wi-Fi drops for a moment, it resumes where it stopped, and if saving really fails, the notification says why. Long-press the app icon → **From clipboard** to open a copied link in Kinbox.
 
+**Download page:** paste a link, tap **Video**, **Music** or **Small** (for WhatsApp), download. Everything else – presets, GIF, format, trimming, chapters, subtitles … – is under **More options**. If you copied a link before, the app offers to use it. Your choice is kept as long as the app or browser stays open.
+
 **Bar at the bottom:** Download · Queue (with the number of active jobs) · Library · Profile. Everything you can set lives under **Profile**: edit profile, design, clean-up, subscriptions, family, server settings and "App & connection" (server address, token, notifications, presets, start animation, app update). The dot on your picture shows whether your Kinbox server is reachable (green) or not (red). The bar hides while you type, in the player and in Clips.
 
 **Design** (style and colour) belongs to your profile and applies to the app, the library and the browser extension. **Start animation:** tap to skip it; turn it off under Profile → App & connection – in the app and in the browser, each for this device.
@@ -255,7 +257,7 @@ This file is created on first start. Restart the server after editing it.
 - **No "Kinbox" button on TikTok etc.:** reload the page and check *Settings → Behavior → Show on*. The right-click menu and the popup always work.
 - **The floating button covers something:** button menu ▾ → "Move button to another corner" or "Hide on this site".
 - **A video won't play in the library:** the browser can't play that format (e.g. MKV/H.265). Download it to the device instead, or choose MP4.
-- **Error details:** queue → "Log" on the job.
+- **Error details:** queue → "⋯" on the job → "Details".
 
 ## Security & legal
 

@@ -7,7 +7,7 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.27.1** (Erweiterung 3.11.10) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus Profil-Seite, Startanimation und gemeinsames Design (3.28.0, Erweiterung 3.12.0, noch nicht veröffentlicht).
+- Version **3.27.1** (Erweiterung 3.11.10) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus Profil-Seite, Startanimation, gemeinsames Design, neue Download-Seite und Warteschlange (3.28.0, Erweiterung 3.12.0, noch nicht veröffentlicht).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -60,6 +60,9 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - `.bat` haben CRLF: nur per Python/Editor ändern, nicht per msys-`sed -i`.
 - `APP_VERSION` muss dem Tag entsprechen – sonst bietet das Selbstupdate endlos dieselbe Version an.
 - App-Update: Server bietet immer die APK **seiner eigenen** Version an (`/api/android`), nicht die neueste – so passen App und Server zusammen. App prüft Paketname + Version, Android die Signatur. Installieren über PackageInstaller-Session; `CLEAR_TASK` nötig, sonst kommt nach einem Abbruch nur die alte Einstellungsseite nach vorn. Beim Teilen aus anderen Apps wird nicht gefragt.
+- Download-Seite: drei Kacheln (`setKind()`/`kindOf()` = mode + convert.type), Rest unter „Mehr Optionen“; Auswahl bis zum Schließen gemerkt (`recall()`/`remember()`, App: sessionStorage, Erweiterung: storage.session). Gilt für App und Erweiterung.
+- Kopierter Link: App fragt nur die Beschreibung der Zwischenablage ab (`clipLink()`), gelesen wird erst beim Antippen – VERWORFEN: automatisch einfügen, weil Nutzer lieber gefragt wird.
+- Warteschlange in Gruppen, Fehler kurz (`splitError()` trennt den Text von `explain()`), Rest unter „⋯“.
 - Design gehört zum Profil (`user.look` auf dem Server): Popup/Einstellungen übernehmen es per `syncLook()` aus `/api/ping`, die App zusätzlich sofort über `window.kbProfile` → `nav.js` → `Box.adopt()`. Darüber läuft auch „Profil wechseln“/neuer Token für die ganze App.
 - Alle Einstellungen liegen unter Profil (`#setDlg`, Übersicht + Unterseiten, Zurück über `history.state.set`); in der App führt „App & Verbindung“ zu `options.html`. Server weg → „Profil“ öffnet direkt `options.html`.
 - Startanimation `intro.js` (identisch in `extension/lib/` und `server/static/`), pro Gerät abschaltbar, in der App nur beim normalen Öffnen (`&intro=1`).
@@ -88,6 +91,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 3.28.0 (unveröffentlicht) Download-Seite mit drei Kacheln, Link-Vorschlag, gemerkte Auswahl, Warteschlange in Gruppen, Mediathek-Filter hinter einem Knopf, Server-Einstellungen in fünf Seiten – popup.*, ui.css, common.js, library.html, MainActivity.kt
 - 2026-12-24 – 3.28.0 (unveröffentlicht) Profil-Seite nach Skizze, Leiste mit vier Punkten, ein Design für alle Seiten, „Neuer Token“ mit Rückfrage, Emoji-Knopf, PIN über Handy-Tastatur, Startanimation, Hinweise auch über offenen Fenstern sichtbar, „NaNp“ behoben – library.html, intro.js, common.js, options/popup, app.js, nav.js, MainActivity.kt, NavBar.kt
 - 2026-12-24 – 3.27.1 Standardfarbe Blau statt Violett, auch Verläufe, Knöpfe auf YouTube & Co., Einrichtungsfenster – theme.css, theme.js, library.html, server.py, content/*, NavBar.kt
 - 2026-12-24 – 3.27.1 App-Name überall in Unbounded, Mediathek-Kopf und Profil-Auswahl zeigen jetzt „Kinbox“ – theme.css, popup/options/setup/library.html, i18n.js
@@ -101,5 +105,4 @@ Siehe `CONTRIBUTING.md`.
 - 2026-11-23 – 3.22.0 automatische Sammlungen nach Hashtags
 - 2026-11-17/19 – 3.20.0–3.21.5 eigener Player, Zoom, Spul-Vorschau, Tempolimit, Formatwahl, zuverlässige Handy-Downloads
 - 2026-11-09/17 – 3.16.0–3.19.0 Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, Selbstheilung
-- 2026-10-10 bis 11-01 – 3.1.0–3.15.0 Umbenennung zu Kinbox, exe, Docker, Android-App, Bearbeiten, Fotos, Sammlungen, Abos
-- 2026-09-27 – 1.0–3.0 Server, Erweiterung, Mediathek, Profile
+- 2026-09-27 bis 11-01 – 1.0–3.15.0 Server, Erweiterung, Mediathek, Profile, Umbenennung zu Kinbox, exe, Docker, Android-App, Bearbeiten, Fotos, Sammlungen, Abos

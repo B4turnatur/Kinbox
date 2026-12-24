@@ -10,6 +10,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.ActivityNotFoundException
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -31,6 +32,7 @@ import android.provider.MediaStore
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.view.textclassifier.TextClassifier
 import android.webkit.JavascriptInterface
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
@@ -163,10 +165,21 @@ class MainActivity : Activity() {
     // Die Zwischenablage gibt Android erst frei, wenn die App den Fokus hat (Android 10+)
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && !pastePending) web.postDelayed({ if (!isDestroyed && page == POPUP) js("window.kbClip?.()") }, 400)   // Android ordnet Kopiertes erst ein
         if (!hasFocus || !pastePending) return
         pastePending = false
         val text = clip()
         if (Regex("(https?|kinbox)://").containsMatchIn(text)) open(text) else toast(getString(R.string.no_link))
+    }
+
+    private fun clipTime() = getSystemService(ClipboardManager::class.java).primaryClipDescription?.timestamp ?: 0L
+
+    /** Liegt ein noch nicht vorgeschlagener Link in der Zwischenablage? Ab Android 12 ohne den Inhalt zu lesen */
+    private fun clipLink(): Boolean {
+        val d = getSystemService(ClipboardManager::class.java).primaryClipDescription ?: return false
+        if (d.timestamp == Box.clipSeen) return false
+        if (Build.VERSION.SDK_INT < 31) return Regex("https?://\\S+").containsMatchIn(clip())
+        return d.classificationStatus == ClipDescription.CLASSIFICATION_COMPLETE && d.getConfidenceScore(TextClassifier.TYPE_URL) > 0.5f
     }
 
     private fun clip() = getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(this)?.toString() ?: ""
@@ -323,6 +336,17 @@ class MainActivity : Activity() {
         @JavascriptInterface fun nav(k: String, json: String) { if (k == key) runOnUiThread { if (!isDestroyed) report(JSONObject(json)) } }
         @JavascriptInterface fun version(): String = Update.current(this@MainActivity)
         @JavascriptInterface fun update(k: String) { if (k == key) runOnUiThread { Update.check(this@MainActivity, manual = true) } }
+        // Kopierter Link: hasLink fragt nur die Beschreibung ab (kein „hat eingefügt“-Hinweis von Android), clip liest ihn
+        @JavascriptInterface fun hasLink(k: String): Boolean = k == key && clipLink()
+        @JavascriptInterface fun clipSeen(k: String) { if (k == key) Box.clipSeen = clipTime() }
+        @JavascriptInterface fun clip(k: String): String {
+            if (k != key) return ""
+            Box.clipSeen = clipTime()
+            val text = clip()
+            if (invite(text) == null) return text
+            runOnUiThread { connectAsk(text) }
+            return ""
+        }
         @JavascriptInterface fun paste(k: String) { if (k == key) runOnUiThread { connectAsk(clip()) } }
     }
 
@@ -529,6 +553,11 @@ object Box {
         connectTimeout = 4000; readTimeout = timeout
         setRequestProperty("X-Token", token())
     }
+
+    /** Zeitpunkt des zuletzt verwendeten oder abgelehnten Links aus der Zwischenablage */
+    var clipSeen: Long
+        get() = prefs.getLong("clipSeen", 0)
+        set(v) = prefs.edit().putLong("clipSeen", v).apply()
 
     /** Update-Hinweis: nach „Später“ erst wieder ab diesem Zeitpunkt von selbst fragen */
     var updateLater: Long

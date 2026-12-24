@@ -724,10 +724,10 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
 #side, #topNav { isolation: isolate; }
 .gliding :is(#scopes button.active, .colls .chip.active) { background: none !important; box-shadow: none !important; border-color: transparent !important; }
 :is([data-layout=side], [data-layout=kino]) :is(#scopes button, #side .chip) { transition: color .25s; }
-[data-layout=kino] #scopes button { transition-duration: .6s; }
+[data-layout=kino] #scopes button { transition-duration: .45s; }
 .kb-turn { & .bar { view-transition-name: kb-bar; } & #playerDlg.mini { view-transition-name: kb-mini; } }
 .kb-turn::view-transition { pointer-events: none; }        /* schnell weiterklicken bleibt möglich */
-.kb-turn::view-transition-old(root), .kb-turn::view-transition-new(root) { animation: kbturnout .95s cubic-bezier(.45, .05, .25, 1) both; mix-blend-mode: normal; }
+.kb-turn::view-transition-old(root), .kb-turn::view-transition-new(root) { animation: kbturnout .7s cubic-bezier(.45, .05, .25, 1) both; mix-blend-mode: normal; }
 .kb-turn::view-transition-new(root) { animation-name: kbturnin; }
 .kb-turn::view-transition-group(kb-bar), .kb-turn::view-transition-group(kb-mini), .kb-turn::view-transition-new(kb-bar), .kb-turn::view-transition-new(kb-mini) { animation: none; }
 .kb-turn::view-transition-old(kb-bar), .kb-turn::view-transition-old(kb-mini) { display: none; }
@@ -1500,7 +1500,7 @@ let shown = null;                                         // Bereich, der gerade
 
 // ---- Reiter wechseln: Markierung gleitet (Seitenleiste und Kino), im Kino schiebt sich dazu die ganze Seite
 const navPlace = (s) => ({ home: 0, mine: 1, all: 1.5, family: 2, colls: 3, favs: 4 })[s] ?? 5 + colls.findIndex((c) => "coll:" + c.id === s);
-const TURN = { duration: 950, easing: "cubic-bezier(.45, .05, .25, 1)" };   // Kino: ruhiges Schieben; dieselben Werte stehen im CSS bei kbturnout
+const TURN = { duration: 700, easing: "cubic-bezier(.45, .05, .25, 1)" };   // Kino: ruhiges Schieben; dieselben Werte stehen im CSS bei kbturnout
 let navKey = "", navGhost = null, turning = null;
 function markNav() {
   const lay = document.documentElement.dataset.layout, box = lay === "side" ? $("#side") : lay === "kino" ? $("#topNav") : null;

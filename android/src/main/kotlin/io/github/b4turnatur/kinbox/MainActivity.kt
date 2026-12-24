@@ -241,6 +241,7 @@ class MainActivity : Activity() {
         s.optJSONObject("profile")?.let { if (page == LIBRARY && Box.adopt(it)) { nav.who = null; who() } }
         val was = nav.tab
         Tab.entries.find { it.name == s.optString("tab") }?.let { nav.tab = it }
+        if (!s.isNull("online")) nav.online = s.optBoolean("online")
         if (!s.isNull("queue")) nav.queue = s.optInt("queue")
         if (!s.isNull("url")) s.optString("url").let { link ->   // eingetippter Link; ein geteilter behält seinen Titel
             if (link != (Uri.parse("?$popupQuery").getQueryParameter("url") ?: "")) popupQuery = "window=1" + if (link.isEmpty()) "" else "&url=${enc(link)}"

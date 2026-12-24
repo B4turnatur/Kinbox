@@ -102,13 +102,13 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.0.0 (Zweig) Statuspunkt am großen Profilbild, Leiste der App zeigt denselben Stand; Profil bleibt ohne Server offen („App & Verbindung“ geht weiter) – library.html (`setOnline()`), nav.js, MainActivity.kt
 - 2026-12-24 – 4.0.0 (Zweig) Farbe überall unverfälscht, eigene Farbe (Farbkreis, Hex), „Schlicht“ als OLED-Design, Vorschau der Stile zeigt die Unterschiede – theme.css, colorpick.js (doppelt wie intro.js), library.html, options.*, nav.js, content/*
 - 2026-12-24 – 4.0.0 (Zweig) Auswahl vereint, „Mehr Optionen“ als Liste, Player mit vier runden Knöpfen, Familie/Abos aufklappbar, Aufräumen mit Pillen, App-Einstellungen in vier Seiten, Felder/Schalter/Überschriften überall gleich – theme.css, ui.css, popup.*, options.*, library.html, app.js, i18n.js
 - 2026-12-24 – 3.29.0 vor dem Herunterladen umbenennen (Option `name`): Stift auf der Download-Seite, Feld im Link-Fenster, `/api/add?name=` – server.py (`custom_name()`, `place_named()`), popup.*, library.html, tests/test_name.py
 - 2026-12-24 – 3.28.2 (nie einzeln veröffentlicht) Knöpfe als Pillen, Suchleiste mit Filter-Symbol, Filter-Pille, Logo gleitet beim Wechsel zur Mediathek hin und zurück, kein blauer Antipp-Schleier – library.html, ui.css, theme.css (`.kbfrom`), app.js, nav.js, NavBar.kt
 - 2026-12-24 – 3.28.1 PIN: Doppelklick-Fehler gefunden, Eingabe abgesichert, beim Festlegen lesbar, Test – library.html, tests/test_hardening.py
-- 2026-12-24 – 3.28.0 Download-Seite mit drei Kacheln, Link-Vorschlag, gemerkte Auswahl, Warteschlange in Gruppen, Mediathek-Filter hinter einem Knopf, Server-Einstellungen in fünf Seiten – popup.*, ui.css, common.js, library.html, MainActivity.kt
-- 2026-12-24 – 3.28.0 Profil-Seite nach Skizze, Leiste mit vier Punkten, ein Design für alle Seiten, „Neuer Token“ mit Rückfrage, Emoji-Knopf, PIN über Handy-Tastatur, Startanimation, Hinweise auch über offenen Fenstern sichtbar, „NaNp“ behoben – library.html, intro.js, common.js, options/popup, app.js, nav.js, MainActivity.kt, NavBar.kt
+- 2026-12-24 – 3.28.0 Download-Seite mit Link-Vorschlag und gemerkter Auswahl, Warteschlange in Gruppen, Profil-Seite, Leiste mit vier Punkten, ein Design für alle Seiten, PIN über Handy-Tastatur, Startanimation – popup.*, ui.css, library.html, intro.js, common.js, app.js, nav.js, MainActivity.kt, NavBar.kt
 - 2026-12-24 – 3.27.1 Standardfarbe Blau statt Violett (auch Verläufe, YouTube-Knöpfe, Einrichtungsfenster), App-Name überall in Unbounded – theme.css, theme.js, library.html, server.py, content/*, NavBar.kt
 - 2026-12-24 – 3.27.0 Android-App: Logo mittig, Leiste unten mit Download/Warteschlange/Mediathek/Einstellungen/Profil – NavBar.kt, nav.js, MainActivity.kt, app.js, popup.js (`view=queue`)
 - 2026-12-24 – 3.26.0 Android-App aktualisiert sich über den Server – server.py (`android_check`, `_apk_get`), Update.kt, app.js, tests/test_android_update.py; wackeligen test_autocoll.py stabilisiert

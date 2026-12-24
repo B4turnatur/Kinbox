@@ -28,6 +28,7 @@
         : path.endsWith("/options.html") ? "PROFILE"
         : path.endsWith("/popup.html") ? ($("view-queue").hidden ? "DOWNLOAD" : "QUEUE") : "",
       profile: window.kbProfile || null,   // angemeldetes Profil samt Aussehen: gilt auch für die Seiten der App
+      online: window.kbOnline ?? null,
       full: root.classList.contains("kb-intro") || $("picker")?.hidden === false || isOpen("feedDlg") || (isOpen("playerDlg") && !$("playerDlg").classList.contains("mini")),
       queue: count ? (count.hidden ? 0 : +count.textContent || 0) : null,
       url: typed,

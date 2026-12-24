@@ -12,7 +12,7 @@
   --accent-bg: color-mix(in srgb, var(--accent) 16%, transparent);
   --ok: #3ecf8e;
   --warn: #f5a524;
-  --err: #ff6b6b;
+  --err: #ff4545;
   --radius: 12px;
   --round: 99px;   /* Obergrenze für kleine Rundungen (Knöpfe, Chips) */
   color-scheme: dark;

@@ -288,7 +288,13 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 .setme b { font-size: 21px; overflow-wrap: anywhere; text-align: center; }
 .av.xl { width: 112px; height: 112px; font-size: 58px; }
 .setmenu { display: flex; flex-direction: column; gap: 8px; padding: 16px 14px 20px; }
-.setmenu[inert] { opacity: .45; }
+.setmenu button[inert] { opacity: .45; }
+/* Statuspunkt am großen Profilbild – wie in der Leiste der App: grün = verbunden, rot = Server nicht erreichbar */
+.avdot { position: relative; display: block; }
+.avdot::after { content: ""; position: absolute; right: 4px; bottom: 4px; box-sizing: border-box; width: 30px; height: 30px; border-radius: 50%; border: 5px solid var(--bg); background: var(--line); transition: background .2s; }
+.avdot.on::after { background: var(--ok); }
+.avdot.off::after { background: var(--err); }
+@media (min-width: 641px) { .avdot::after { border-color: var(--bg2); } }   /* am PC ist das Profil ein Fenster */
 .form .row > .btn { justify-content: center; }
 .form > h2:not(:first-child) { margin-top: 12px; }
 #askDlg { width: min(420px, 92vw); }
@@ -895,7 +901,8 @@ if (document.documentElement.classList.contains("in-app")) {
   </div>
 
   <div data-p="home" tabindex="-1" autofocus style="outline:none">
-    <div class="setme"><span class="av xl" id="homeAv"></span><b id="homeName"></b>
+    <div class="setme"><span class="avdot" id="homeDot" role="img"><span class="av xl" id="homeAv"></span></span><b id="homeName"></b>
+      <span class="hint" id="homeOff" hidden>Server nicht erreichbar.</span>
       <button type="button" class="btn" id="switchProfile"><svg class="i"><use href="/static/icons.svg#swap"/></svg> Profil wechseln</button></div>
     <nav class="setmenu" id="setMenu">
       <button type="button" class="prow" data-t="profile"><svg class="i"><use href="/static/icons.svg#pencil"/></svg><span class="t">Profil bearbeiten</span><svg class="i go"><use href="/static/icons.svg#chevron"/></svg></button>
@@ -1094,10 +1101,23 @@ if (qs.get("token")) { store.set("kinbox_token", qs.get("token")); history.repla
 let token = store.get("kinbox_token");
 let me = null, isAdmin = false;
 
+// Verbunden? Jede Antwort des Servers zählt. Zeigt der Punkt am Profilbild und (über nav.js) die Leiste der App.
+let linkUp = null;
+function setOnline(v) {
+  if (linkUp === v) return;
+  const back = linkUp === false;
+  linkUp = window.kbOnline = v;
+  const d = $("#homeDot"), text = t(v ? "Verbunden" : "Nicht verbunden");
+  d.classList.toggle("on", v); d.classList.toggle("off", !v); d.title = text; d.setAttribute("aria-label", text);
+  $("#homeOff").hidden = v;
+  document.dispatchEvent(new Event("kbprofile"));
+  if (back && $("#setDlg").open && tabNow === "home") openSettings();      // wieder da: Werte nachladen, Liste freigeben
+}
 async function api(path, opts = {}) {
   let res;
   try { res = await fetch(path, { ...opts, headers: { "X-Token": token, Accept: "application/json", ...(opts.body ? { "Content-Type": "application/json" } : {}), ...(opts.headers || {}) } }); }
-  catch { throw new Error(t("Server nicht erreichbar.")); }   // statt „Failed to fetch“
+  catch { setOnline(false); throw new Error(t("Server nicht erreichbar.")); }   // statt „Failed to fetch“
+  setOnline(true);
   let data = null; try { data = await res.json(); } catch {}
   if (res.status === 401) { token = ""; store.set("kinbox_token", ""); showPicker(); throw new Error("Bitte Profil wählen"); }
   if (!res.ok) throw new Error(data?.error || "HTTP " + res.status);
@@ -3188,13 +3208,15 @@ function saved() {
   load(); openSettings();   // Fenster ist noch offen: füllt nur Namen, Bild und Formulare neu
 }
 
+// solange die Werte fehlen, geht nur „App & Verbindung“ – das braucht man gerade dann, wenn der Server nicht antwortet
+const lockMenu = (on) => { for (const b of $$("#setMenu button")) b.inert = on && b.dataset.t !== "app"; };
 async function openSettings(tab = "home", restore = false) {
-  const d = $("#setDlg"), menu = $("#setMenu");
+  const d = $("#setDlg");
   if (tab === "app" && inApp || !$(`#setDlg > [data-p="${tab}"]`)) tab = "home";
   if (!d.open) {   // sofort zeigen, die Werte kommen gleich nach (bis dahin ist die Liste gesperrt)
     if (!restore) pushTab("home");
     drawHome(me || lastMe());
-    menu.inert = true;
+    lockMenu(true);
     showTab("home");
     d.showModal();
     window.kbSlide?.(true);
@@ -3244,13 +3266,17 @@ async function openSettings(tab = "home", restore = false) {
       $("#srvInfo").innerHTML = `Kinbox ${esc(p.version)} · yt-dlp ${esc(p.ytdlp)} · ffmpeg ${p.ffmpeg ? "✓" : "✗"} · JS ${esc(p.js_runtime || "✗")} · Ordner <code>${esc(p.download_dir)}</code>${p.free >= 0 ? ` · <span>${esc(fmtBytes(p.free) || "0 B")} frei</span>` : ""}`;
     }
     $("#runCleanupAll").hidden = !isAdmin;
-    menu.inert = false;
+    lockMenu(false);
     if (!isAdmin && (tab === "family" || tab === "server" || PARENT[tab])) tab = "home";
     if (tab !== "home" && d.open) {
       if (history.state?.set !== tab) { if (PARENT[tab]) pushTab(PARENT[tab]); pushTab(tab); }
       showTab(tab);
     }
-  } catch (e) { toast(e.message, true); if (d.open) d.close(); }   // leere Formulare darf niemand speichern
+  } catch (e) {
+    toast(e.message, true);
+    if (linkUp === false && d.open) { showTab("home"); return lockMenu(true); }   // Übersicht bleibt offen und zeigt den roten Punkt
+    if (d.open) d.close();
+  }   // leere Formulare darf niemand speichern
 }
 function renderLog(log) { $("#cleanLog").innerHTML = log?.length ? log.map((l) => `${ago(l.time)} · ${esc(l.name)} (${fmtBytes(l.size)}) – ${esc(l.reason)}`).join("<br>") : "–"; }
 

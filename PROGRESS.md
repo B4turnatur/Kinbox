@@ -14,6 +14,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
+0. **Hinweis „Neue Version der Erweiterung“ verbessern (Vorschlag, Antwort offen):** Läuft Kinbox auf demselben PC, die Erweiterung ist aber aus einem anderen Ordner geladen (z. B. altes Zip), statt nur „Herunterladen“ den einmaligen Umzug in den Ordner `Erweiterung` anbieten (`updateHint()` in shell.js, `/api/extension`).
 0. **An der echten Kinbox.exe prüfen:** Ordner `Erweiterung` erscheint (seit 4.4.0), Erweiterung einmal daraus laden, beim nächsten Update kommt sie von selbst mit (bisher in Chrome mit nachgestelltem Ordner geprüft; Inhalt der veröffentlichten exe geprüft, nicht gestartet). Außerdem „Nur ein Stück laden …“ auf echtem YouTube anklicken.
 0. **Neue Erweiterung im Alltag prüfen** (Nutzer wollte vor dem Release nicht testen): Knöpfe auf echtem TikTok/Instagram/X/Reddit, Abo und Sammlung mit der echten Mediathek. YouTube-Seite wurde in Chrome angesehen.
 0. **Rückmeldung zur neuen Webseite** mit der echten Mediathek am PC abwarten (bisher nur Testdaten).

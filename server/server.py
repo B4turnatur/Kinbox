@@ -1588,6 +1588,7 @@ def lib_add(path: str, meta: dict, job: "Job") -> dict:
             entry["meta_ok"] = 1
     lib_save_soon()
     coll_auto(entry)
+    coll_put(entry, job.options.get("collection"))
     threading.Thread(target=lambda: (thumb_file(entry), dims_fill([entry])), daemon=True).start()   # Bild, bevor der Link abläuft
     return entry
 
@@ -3200,6 +3201,8 @@ def create_job():
         check_quota(me())
         build_args(opts, download_root())  # vorab prüfen, damit Fehler sofort sichtbar sind
         check_private_url(opts["url"], me())
+        if opts.get("collection") and opts["collection"] != "favs" and not _coll(opts["collection"]):
+            raise OptionError("Diese Sammlung gibt es nicht mehr")
     except OptionError as e:
         return err(str(e))
     return jsonify(enqueue(opts).public()), 201
@@ -3850,6 +3853,16 @@ def library_favs():
     return jsonify(favs=favs)
 
 
+@app.get("/api/collections")
+def collection_list():
+    """Nur Namen und Anzahl (für das Fenster der Erweiterung); die Einträge selbst stehen in /api/library."""
+    with USERS_LOCK:
+        u = me()
+        cols, favs = [(c["id"], c["name"], list(c["items"])) for c in u.get("collections") or []], list(u.get("favs") or [])
+    count = lambda ids: sum(1 for i in ids if i in LIB)
+    return jsonify(favs=count(favs), collections=[{"id": i, "name": n, "count": count(x)} for i, n, x in cols])
+
+
 @app.post("/api/collections")
 def collection_new():
     body = json_body()
@@ -3965,6 +3978,25 @@ def coll_auto(e: dict) -> None:
                     c["items"].append(e["id"]); changed = True
     if changed:
         users_save()
+
+
+def coll_put(e: dict, cid) -> None:
+    """Beim Herunterladen gewählte Sammlung („favs“ = Favoriten) der Person, der die Datei gehört. Inzwischen gelöscht → nichts tun."""
+    if not cid:
+        return
+    with USERS_LOCK:
+        u = USERS.get(e.get("owner")) or {}
+        if cid == "favs":
+            items = u.setdefault("favs", []) if u else None
+        else:
+            c = next((c for c in u.get("collections") or [] if c["id"] == cid), None)
+            items = c["items"] if c else None
+            if c and e["id"] in (c.get("skip") or []):       # von Hand gewählt → nicht mehr gesperrt
+                c["skip"] = [i for i in c["skip"] if i != e["id"]]
+        if items is None or e["id"] in items:
+            return
+        items.append(e["id"])
+    users_save()
 
 
 # Alte Einträge: Hashtags einmal nachladen (yt-dlp ohne Download, langsam nacheinander – sonst sperrt YouTube)

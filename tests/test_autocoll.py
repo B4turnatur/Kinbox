@@ -196,4 +196,30 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     assert r["skip"] == [], r
     print("final ok")
 
+    # ---- Beim Herunterladen gewählte Sammlung
+    server.LIB.clear(); server._PATH_INDEX.clear()
+    mum = {"X-Token": a["token"]}
+    kc = c.post("/api/collections", json={"name": "Urlaub"}, headers=kid).get_json()["id"]
+    mc = c.post("/api/collections", json={"name": "Geheim"}, headers=mum).get_json()["id"]
+
+    def load(name, coll, owner=k["id"]):
+        q = d / f"{name}.mp4"; q.write_bytes(b"x")
+        return server.lib_add(str(q), {"title": name}, server.Job({"url": "https://example.com/" + name, "collection": coll}, owner=owner))["id"]
+    items = lambda cid, u: next(x["items"] for x in server.USERS[u["id"]]["collections"] if x["id"] == cid)
+    n1, n2 = load("n1", kc), load("n2", kc)
+    assert items(kc, k) == [n1, n2]
+    load("n1", kc)                                              # nochmal geladen → nicht doppelt
+    assert items(kc, k) == [n1, n2]
+    f1 = load("f1", "favs"); assert f1 in server.USERS[k["id"]]["favs"]
+    load("x1", mc); assert items(mc, a) == []                   # fremde Sammlung bleibt unberührt
+    for bad in ("weg", ["x"], {"a": 1}, 5): load("b", bad)      # gelöscht oder Unsinn → Datei trotzdem da, kein Absturz
+    got = c.get("/api/collections", headers=kid).get_json()
+    assert got["favs"] == 1 and {x["id"]: x["count"] for x in got["collections"]}[kc] == 2 and mc not in str(got), got
+    server.enqueue = lambda opts, owner="": type("J", (), {"public": lambda self: {"c": opts.get("collection")}})()
+    send = lambda v: c.post("/api/jobs", json={"url": "https://example.com/v", "mode": "video", "collection": v}, headers=kid)
+    assert send(kc).get_json() == {"c": kc} and send("favs").status_code == send("").status_code == 201
+    assert send(mc).status_code == send(["x"]).status_code == 400 and "Sammlung" in send("weg").get_json()["error"]
+    assert c.get("/api/collections").status_code == 401
+    print("gewählte Sammlung ok")
+
     print("autocoll ok")

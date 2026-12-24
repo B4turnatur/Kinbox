@@ -38,6 +38,7 @@
   & .vh, & .jgroup h2 { display: block; margin: 4px 4px 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
   & .jgroup h2 { margin-block: 0; }
   & .actionbar { padding: 8px var(--side) 14px; background: none; border: none; }
+  & .primary small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   & .primary { min-height: 50px; justify-content: center; padding: 6px 16px; font-size: 16px; font-weight: 650; }
   & .notice { border-radius: min(22px, var(--round)); }
   & #view-download > .spacer { height: 0; }
@@ -98,7 +99,11 @@
   & .avdot::after { content: ""; position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--solid, var(--bg)); background: var(--ok); }
   & .avdot.off::after { background: var(--err); }
   & #profRows { gap: 7px; }
-  & #pList { display: flex; flex-direction: column; gap: 6px; }
+  & #cList { max-height: 246px; overflow-y: auto; scrollbar-width: none; border-radius: min(23px, var(--round)); }
+  & #cList .prow { min-height: 42px; padding-left: 14px; }
+  & #cList .prow.me { cursor: pointer; }
+  & #collCard .pinrow { padding: 0; }
+  & #pList, & #cList { display: flex; flex-direction: column; gap: 6px; }
   & .prow.pick { padding-left: 7px; }
   & .prow.pick .av { font-size: 18px; }
   & .prow.pick.me { cursor: default; }
@@ -185,6 +190,7 @@
   & #view-profile { padding-top: 56px; }
   & #player { z-index: 7; }
   & .toast { bottom: 134px; }
+  & #collCard { scroll-margin-top: 64px; }
 }
 /* Heller Hintergrund: weiße Schrift braucht das Bild bis unten */
 [data-layout=kino][data-style=paper] .media:not(.empty) .thumb { -webkit-mask: none; mask: none; }

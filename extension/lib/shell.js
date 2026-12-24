@@ -67,6 +67,7 @@ export function initShell(c) {
   pc.classList.remove("small"); pc.classList.add("more");
   $("span", pc).insertAdjacentHTML("afterend", icon("download"));
   $("#moreBtn").before(pc);
+  bindColl(pc);
   for (const v of $$(".view")) v.addEventListener("scroll", () => { if (!v.hidden) document.body.classList.toggle("scrolled", v.scrollTop > 6); }, { passive: true });
   let t; $("#libQ").addEventListener("input", () => { clearTimeout(t); t = setTimeout(drawLib, 120); });
   $("#libGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) play(b.dataset.id); });
@@ -78,7 +79,9 @@ export function initShell(c) {
 /** Nach /api/ping: Bild oben und Profilseite füllen (user = null: nicht verbunden, text = Grund) */
 let who = null;
 export async function setUser(user, text = "") {
+  if (who?.user && user && who.user.id !== user.id) pick(null);   // andere Person, andere Sammlungen
   who = { user, text };
+  if (user) loadColls();
   const base = await serverBase(ctx.settings());
   $("#whoami").innerHTML = user ? avatarHtml(user, base) : `<span class="av none">${icon("user")}</span>`;
   drawProfile(base);
@@ -89,6 +92,54 @@ export function onView(v) {
   document.body.dataset.view = v;
   document.body.classList.toggle("scrolled", $("#view-" + v).scrollTop > 6);
   if (v !== "library") closePlayer(); else loadLib();
+}
+
+// ---- In Sammlung: gleich beim Herunterladen einsortieren ------------------
+// Bleibt gewählt, bis der Browser geschlossen wird – so landen mehrere Videos nacheinander in derselben Sammlung.
+
+let colls = null, chosen = null;                          // chosen: { id, name } oder null; „favs“ = Favoriten
+export const chosenColl = () => chosen?.id || "";
+export const chosenName = () => !chosen ? "" : chosen.id === "favs" ? globalThis.t("Favoriten") : chosen.name;
+const session = () => chrome.storage.session;
+function pick(c) { chosen = c; session()?.set({ coll: c }); drawColls(); }
+async function bindColl(before) {
+  before.insertAdjacentHTML("beforebegin", fold("collCard", "folder", "In Sammlung", `<div id="cList"></div>
+    <form class="pinrow" id="cNew"><input maxlength="60" placeholder="Neue Sammlung" aria-label="Neue Sammlung" autocomplete="off"><button class="act">Anlegen</button></form>`));
+  $("#collCard").classList.add("more"); $("#collCard").hidden = true;
+  $("#cList").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-c]"); if (!b) return;
+    const c = colls.find((x) => x.id === b.dataset.c);
+    pick(c ? { id: c.id, name: c.name } : null); $("#collCard").open = false;
+  });
+  $("#collCard").addEventListener("toggle", () => { if ($("#collCard").open) $("#collCard").scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" }); });
+  $("#cNew").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const i = $("#cNew input"), name = i.value.trim(); if (!name) return i.focus();
+    try {
+      const c = await api("/api/collections", { method: "POST", body: { name }, settings: ctx.settings() });
+      i.value = ""; pick({ id: c.id, name: c.name }); $("#collCard").open = false; loadColls();
+    } catch (x) { ctx.toast(x.message, true); }
+  });
+  try { chosen = (await session()?.get("coll"))?.coll || null; } catch {}
+  drawColls();
+}
+async function loadColls() {
+  try {
+    const r = await api("/api/collections", { settings: ctx.settings(), timeout: 8000 });
+    colls = [{ id: "favs", name: "Favoriten", count: r.favs, ic: "star" }, ...r.collections];
+    if (chosen && !colls.some((c) => c.id === chosen.id)) pick(null);   // inzwischen gelöscht
+  } catch { colls = null; chosen = null; }                // Server bis 4.2 kennt das nicht: Zeile bleibt weg
+  drawColls();
+}
+function drawColls() {
+  const card = $("#collCard"); if (!card) return;
+  card.hidden = !colls;
+  ctx.changed();
+  const em = $("summary em", card);
+  em.textContent = chosen ? chosen.name : "keine"; em.classList.toggle("on", !!chosen); em.translate = !chosen || chosen.id === "favs";
+  if (!colls) return;
+  const line = (id, name, ic, n, own) => `<button type="button" class="prow pick${(chosen?.id || "") === id ? " me" : ""}" data-c="${escapeHtml(id)}">${icon(ic)}<span class="t"${own ? ' translate="no"' : ""}>${escapeHtml(name)}</span><em>${n ?? ""}</em>${(chosen?.id || "") === id ? icon("check").replace('class="i"', 'class="i go"') : ""}</button>`;
+  $("#cList").innerHTML = line("", "Keine", "x") + colls.map((c) => line(c.id, c.name, c.ic || "folder", c.count, !c.ic)).join("");
 }
 
 // ---- Kleine Mediathek ---------------------------------------------------

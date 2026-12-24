@@ -57,7 +57,7 @@ async function init() {
   if (yt) prefill.thumbnail = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
 
   $("#url").value = /^https?:/.test(tabUrl) ? tabUrl : "";
-  shell?.initShell({ settings: () => settings, toast, reload: async () => { settings = await getSettings(); lastJobsJson = ""; await checkServer(); pollJobs(); } });
+  shell?.initShell({ settings: () => settings, toast, changed: () => summaries(), reload: async () => { settings = await getSettings(); lastJobsJson = ""; await checkServer(); pollJobs(); } });
   bindControls();
   bindTrim();
   bindChapters();
@@ -264,7 +264,8 @@ function summaries() {
   if (opts.mode === "audio" && opts.musicOnly) parts.push("nur Musik");
   if (opts.when === "night") parts.push("nachts");
   if (playlistMode !== "single") parts.push("Playlist");
-  $("#goSummary").textContent = parts.map(t).join(" · ");
+  const coll = shell?.chosenName();                       // steht unten bei den Optionen, wäre sonst leicht zu übersehen
+  $("#goSummary").textContent = [...parts.map(t), ...(coll ? [`in „${coll}“`] : [])].join(" · ");
 }
 
 function lenText(tr) {
@@ -796,6 +797,7 @@ function buildPayload() {
   else { p.title = prefill.title || ""; p.thumbnail = prefill.thumbnail || ""; }
   p.playlist = playlistMode;
   if (customName && canRename()) p.title = p.name = customName;
+  const coll = shell?.chosenColl(); if (coll) p.collection = coll;
   if (playlistMode === "items") p.playlistItems = $("#playlistItems").value.trim();
   if (opts.mode !== "thumbnail") {
     const tr = trimRange();

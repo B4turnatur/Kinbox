@@ -9,7 +9,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 ## Aktueller Stand
 - Version **4.4.2** (Erweiterung 4.4.2) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.1: Erweiterung holt ihre Updates selbst, auch bei Server auf NAS/anderem PC.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
-- Auf `main`, noch nicht veröffentlicht: **4.4.3** (Erweiterung 4.4.3) – Hinweis für Brave auf der Seite „Aktualisierung“; Löschen-Taste direkt im Player (ein Klick, 6 s „Rückgängig“).
+- Auf `main`, noch nicht veröffentlicht: **4.4.3** (Erweiterung 4.4.3) – Hinweis für Brave auf der Seite „Aktualisierung“; Löschen-Taste direkt im Player (ein Klick, 6 s „Rückgängig“); Spaß: fünfmal schnell aufs Logo klicken.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -113,6 +113,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Testen
 Siehe `CONTRIBUTING.md`.
+- `extension/lib/furz.js` = `server/static/furz.js` – Spaß beim Logo, Geräusch per Web Audio
 
 ## Offene Probleme / Bugs
 - **Brave** hat die Ordnerauswahl (`showDirectoryPicker`) ab Werk abgeschaltet; seit 4.4.3 erklärt die Seite „Aktualisierung“ den Schalter (`brave://flags/#file-system-access-api`) und öffnet ihn. In leerem Brave-Testprofil geprüft, mit und ohne Schalter.
@@ -122,6 +123,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 4.4.3 Spaß: fünfmal schnell aufs Kinbox-Logo klicken spielt ein Furzgeräusch (Webseite, Erweiterung, App) – furz.js (identisch in extension/lib/ und server/static/), tests/test_furz.mjs
 - 2026-12-24 – 4.4.3 Player: Löschen-Taste in der Knopfreihe statt unter „Mehr“, ein Klick ohne Nachfrage, 6 s „Rückgängig“ – library.html (`#pDelete`, `gone`, `toast()`), i18n.js
 - 2026-12-24 – 4.4.3 Brave: Seite „Aktualisierung“ erklärt die abgeschaltete Ordnerauswahl und öffnet den Schalter – options.html, options.js (`selfPanel()`), i18n.js, READMEs
 - 2026-12-24 – 4.4.2 Erweiterung aktualisiert sich per Klick (oder von selbst), auch wenn Kinbox auf dem NAS läuft – lib/selfup.js, options.* (Seite „Aktualisierung“), background.js (`fetchUpdate()`), shell.js, tests/test_selfup.mjs
@@ -135,5 +137,4 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 4.1.0 Startton zur Startanimation, einzeln abschaltbar, still bei Stumm/Vibration oder laufender Musik (`kbIntroSound()`, `Bridge.quiet`); Symbole in runden Flächen vollständig – intro.js, theme.css, app.js, library.html, MainActivity.kt
 - 2026-12-24 – 4.0.0 fünftes Design „Verlauf“ mit einer oder zwei Farben, Farbauswahl für Mediathek und Erweiterung gemeinsam (`kbColors()`) – theme.css, colorpick.js, theme.js, library.html, options.*, common.js, server.py, NavBar.kt, MainActivity.kt, nav.js, content/*, tests/test_hardening.py
 - 2026-12-24 – 4.0.0 Statuspunkt am großen Profilbild, Leiste der App zeigt denselben Stand; Profil bleibt ohne Server offen („App & Verbindung“ geht weiter) – library.html (`setOnline()`), nav.js, MainActivity.kt
-- 2026-12-24 – 4.0.0 Farbe überall unverfälscht, eigene Farbe (Farbkreis, Hex), „Schlicht“ als OLED-Design, Vorschau der Stile zeigt die Unterschiede – theme.css, colorpick.js (doppelt wie intro.js), library.html, options.*, nav.js, content/*
-- 2026-09-27 bis 12-24 – 1.0–4.0.0 Auswahl vereint, runde Knöpfe im Player, Umbenennen vor dem Herunterladen (Option `name`), Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player
+- 2026-09-27 bis 12-24 – 1.0–4.0.0 eigene Farbe und „Schlicht“ als OLED-Design, Auswahl vereint, runde Knöpfe im Player, Umbenennen vor dem Herunterladen (Option `name`), Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

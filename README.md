@@ -270,4 +270,4 @@ Contributing guide (German): [CONTRIBUTING.md](CONTRIBUTING.md) · current state
 
 ## License
 
-[MIT](LICENSE). Kinbox uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://github.com/mikf/gallery-dl), [ffmpeg](https://ffmpeg.org) and [deno](https://deno.com). They are installed separately and come with their own licenses.
+[MIT](LICENSE). Kinbox uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://github.com/mikf/gallery-dl), [ffmpeg](https://ffmpeg.org) and [deno](https://deno.com). They are installed separately and come with their own licenses. The "Kinbox" name is set in [Unbounded](https://github.com/googlefonts/unbounded) (SIL Open Font License 1.1).

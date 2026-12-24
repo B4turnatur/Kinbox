@@ -63,6 +63,12 @@
 /* Linien-Icons aus icons.svg */
 .i { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
 
+/* App-Name „Kinbox“ (class="appname"), in allen Stilen gleich. Schrift Unbounded 600, nur die sechs Buchstaben des Namens,
+   fest eingebaut (kein Internet nötig). Copyright 2022 The Unbounded Project Authors
+   (https://github.com/googlefonts/unbounded), SIL Open Font License 1.1: https://scripts.sil.org/OFL */
+@font-face { font-family: "Kinbox Name"; font-weight: 600; src: url(data:font/woff2;base64,d09GMgABAAAAAARYABAAAAAACLAAAAP8AAGzdQAAAAAAAAAAAAAAAAAAAAAAAAAAGhwbgWgcMAZgP1NUQVQqAFQRCAqEEINDATYCJAMkCxQABCAFhRwHIAwHGz0HERWk8ZB8ccCTocYTrZW1w+uIx6MYmjUMjIF2CaHzvu/f5Xj42q/ec7t7hndZfSYIo4oCEjYVYZg9kQJWccDPJ8a978vbImRH47rY7BCNAFja1ksqi4hH2otoQ4bY7sDzvxHgamxlTCJMNy2dSmsLfuARz+LJE0ksE4miIbl34ocu06kf/1OL/060OvfjIkl6ksmM/19DoAtIkpCFmoYQaJthmbxpi7M3hi8WZCZj+LqI7FQMK1D9C8S1lzNT0UQgFC1NoSkkNCWXFNzmAdQ1oHr3G9UpAACqD39GUnWNaj/dIk51a1N9ZiirqVus0FDyAwk1GzSmmLiW+qqKs8zBjSGNsaGJJQ8mfzXSQ0TJYOc4ccaC8EXy4dvvWe8Kb8PJXfn7qqP8GqIISCvSHRgnC6EpMCwwSrrzyvhsQkESEK10DCRkDMsCw4p16GpKip0uuNqN7qpgYG94s3rRgC7t2gpao4g/34fQAoPo4jHwlQb+KCDJFSFJQjRLs7+/Rh3q7+/vsmqdsuda1m0n/WKY93bSPLO1T35BGzpNJyfKj4/bjaenFysYJGj7qF4bvC1nZ2d9/Mjts53DqZ0vvkWk6b5XDo5pdD7VEBUl6MiwxCArv6Qd50TncPto59KRGOaRzqGzjYeP4eh4+QHK9x3uFn1lXlNbj7xdTKzLlvv6FOm9NJdTXts2Nlco3Bt0sKbM0d271MmuNjCQQdq93a3NXrWVgaqTt1jKz5q1R37Flt9fAAANCPZLsXJ9kMApgQ1zGLf8Femb4Pn81gPPTHPjO71MX5W0s7G3UN0gO2mLxpPM/66iazPu52VPOAXUBQQG1A45JSUPaXptYEqTnrPstK2aCxhkYOni3bLTAQBgkk573eq/dfYmd4zuL7cV+k23EfuOZq5Np67RkaPxsaLSRxqazygpPov6FAV1TfphBtHI824sRyCey1mcu187y1v1Gz3nX4CvzVqrgZ89zUb/v/K30RAsS6AugeCL2hsLAuSfqiYCJbbyUdvzKRadalVomPHbVmWm8ZnfuLT4/5oZAi2Po2Gfes1zRaDhhCxKC0+C5oVBT/KSXm/zemKC97m9lsSDTBTdNOVztvQnrLUgNpRxGNVgGZYFzwjhVbjUFD76cC0pQa+GWVNHVFYgRHXNKlvXwzg0r3E1j3LnpxOFGQZU1JXezC0ndpl/x7DJnLKzKW5gWZcBoofCBKYuxERIzGIPEVfZoDhSQr38u4/dES4Mi/LiYwlGMb0L3FUcC4GpsXqbhWfrGjmdFk3xKm43cy3dzpQB9Wz37Kbb1zZsGOQ+r4xZXWlVIdIAU0JkEJf1Men/4B/5Uw/M4zll/hSqHhYlvxxqni4DAAA=) format("woff2"); }
+.appname { font-family: "Kinbox Name", system-ui, sans-serif; font-size: .92em; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+
 /* Gemeinsame Stil-Details */
 .logo .i { display: none; width: 62%; height: 62%; }   /* Logo = logo.svg als Hintergrund; Papier/Terminal: einfarbiges K */
 [data-style=paper] .logo .i, [data-style=mono] .logo .i { display: block; }

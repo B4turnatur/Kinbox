@@ -142,9 +142,12 @@ class MainActivity : Activity() {
 
     private fun back() = when {
         full != null -> (web.webChromeClient as Chrome).onHideCustomView()
-        web.canGoBack() -> web.goBack()
-        else -> finish()
+        // Unterseite im Profil: erst zur Übersicht. goBack() überspringt Einträge, die ohne Antippen in der Seite entstanden sind.
+        page == LIBRARY -> web.evaluateJavascript("!!window.kbNav?.back()") { if (it != "true") leave() }
+        else -> leave()
     }
+
+    private fun leave() = if (web.canGoBack()) web.goBack() else finish()
 
     // ---- Start: geteilter Link, Einladungslink, Zwischenablage oder einfach die App ----
 
@@ -212,7 +215,10 @@ class MainActivity : Activity() {
                 else load("popup.html?$popupQuery" + if (tab == Tab.QUEUE) "&view=queue" else "")
             }
             Tab.LIBRARY -> if (here) js("window.kbNav?.home()") else show(Box.library())
-            Tab.PROFILE -> if (here) js("window.kbNav?.profile()") else show(Box.library() + "#profil")
+            Tab.PROFILE -> if (here) js("window.kbNav?.profile()") else {
+                if (page == OPTIONS) js("window.kbMem?.set('prof', {})")   // schon im Profil: nochmal antippen führt zur Übersicht
+                show(Box.library() + "#profil")
+            }
         }
         nav.tab = tab
     }

@@ -315,7 +315,11 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 5px; font-size: 
 /* App: Logo und Name kommen von der Mitte (dort stehen sie auf allen anderen Seiten, gleiche Größe und Höhe) und gleiten nach links,
    dabei kommt von rechts die Pille mit Dateien und Speicher herein. Ausgelöst von kbSlide(), Rückweg und Bewegungen: theme.css (.kbfrom). */
 .in-app header .bar { height: 54px; padding: 0 16px; flex-wrap: nowrap; }
-.in-app header .bar { position: relative; margin-bottom: 12px; }   /* Strich unter dem Namen wie auf allen anderen Seiten */
+/* Kopf mit Logo bleibt beim Scrollen stehen wie auf den anderen Seiten (Filter und Suche scrollen mit) */
+.in-app body > header { display: contents; }
+.in-app body > header .bar { position: sticky; top: 0; z-index: 5; max-width: none; background: var(--bg); }
+[data-style=gradient].in-app body > header .bar { background: var(--page) fixed; }
+.in-app header .bar { margin-bottom: 12px; }   /* Strich unter dem Namen wie auf allen anderen Seiten */
 .in-app header .bar::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 1px; background: var(--line); }
 .in-app header { border-bottom: none; }
 .in-app header .brand { flex: none; font-size: 17px; gap: 9px; }
@@ -709,6 +713,13 @@ if (document.documentElement.classList.contains("in-app")) {
     if (!hold) kbUp(head.querySelector(".tools"), document.querySelector("body > main"));   // der Inhalt kommt von unten
     kbPill();
   };
+  history.scrollRestoration = "manual";                  // die Stelle merkt sich kbMem
+  // zuletzt in „App & Verbindung“ gewesen und wieder auf „Profil“ getippt: dorthin zurück
+  const at = kbMem.get("prof");
+  if (location.hash === "#profil" && !history.state?.set && at.tab === "app") {
+    history.replaceState({ set: "home", d: 1 }, "", location.pathname);
+    location.href = "/kbapp/options.html" + (at.hash || "");
+  }
   kbSlide(location.hash === "#profil" || !!history.state?.set);
 }
 </script>
@@ -1088,6 +1099,7 @@ if (document.documentElement.classList.contains("in-app")) {
 
 <script src="/static/i18n.js" data-auto></script>
 <script>
+const inApp = navigator.userAgent.includes("KinboxApp");
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1157,6 +1169,7 @@ function shareProfile() {
   document.dispatchEvent(new Event("kbprofile"));
 }
 async function showPicker() {
+  kbMem.clear();                                         // ein anderes Profil fängt von vorn an
   shareProfile(); store.set("kinbox_me", "");
   clearTimeout(pollT); pollGen++;   // laufende Abfrage verwerfen
   window.kbSlide?.(true);
@@ -1265,6 +1278,7 @@ async function load() {
   $("#feedBtn").hidden = ![...known.values()].some(isClip); store.set("kinbox_clips", $("#feedBtn").hidden ? "" : "1");
   renderCleanupNotice();
   render();
+  if (libBack) { const y = libBack.y; libBack = null; kbMem.restore(document.scrollingElement, y); }
   if (upNext) { upNext = false; if ($("#picker").hidden) kbUp($("body > main")); }
   if ($("#albumDlg").open) openAlbum(albumId);
 }
@@ -1283,6 +1297,24 @@ function renderCleanupNotice() {
 $("#cleanupNotice").addEventListener("click", (e) => { if (e.target.closest("[data-mine]")) { e.preventDefault(); goScope("mine"); } });
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-open-settings]"); if (a) { e.preventDefault(); openSettings(a.dataset.openSettings); } });
 
+// App: Bereich, Filter, Suche und Stelle der Mediathek merken
+let libBack = null;
+function saveLib(y = scrollY) {
+  if (!inApp || libBack || kbMem.busy || !token || !$("#picker").hidden) return;
+  kbMem.set("lib", { scope, kind, sorted, q: $("#q").value, site: $("#site").value, owner: $("#ownerFilter").value, filters: !$("#filters").hidden, y });
+}
+async function openLib() {                              // beim Laden der Seite: dort weitermachen
+  const at = inApp ? kbMem.get("lib") : {};
+  if (at.scope) {
+    libBack = at; scope = at.scope; kind = at.kind; sorted = at.sorted; $("#q").value = at.q || "";
+    if (at.site) $("#site").innerHTML = `<option selected>${esc(at.site)}</option>`;
+    $$("#kinds .chip").forEach((c) => c.classList.toggle("active", c.dataset.k === kind));
+    $("#filters").hidden = !at.filters; $("#filterBtn").setAttribute("aria-expanded", !!at.filters);
+    if (scope === "all") { await fillOwners(); $("#ownerFilter").value = at.owner || ""; }
+  }
+  load();
+}
+if (inApp) kbMem.watch(window, () => { if (!$("dialog[open]:not(.mini)")) saveLib(); });
 function render() {
   const q = $("#q").value.trim().toLowerCase(), site = $("#site").hidden ? "" : $("#site").value;
   let list = items.filter((e) => (!kind || e.kind === kind) && (!site || e.extractor === site)
@@ -1304,6 +1336,7 @@ function render() {
   if (home) { $("#grid").innerHTML = ""; renderHome(); }
   else { stopHero(); $("#grid").innerHTML = cardsHtml(list); }
   drawSel();
+  if (!$("dialog[open]:not(.mini)")) saveLib();
 }
 // Foto-Beiträge mit mehreren Dateien als eine Album-Karte
 function cardsHtml(list, max = Infinity) {
@@ -1364,10 +1397,13 @@ async function goScope(to, k = "") {
   scope = to; kind = k; $("#q").value = ""; sorted = false; upNext = true;
   if (to === "home") { $("#site").value = ""; $("#filters").hidden = true; $("#filterBtn").setAttribute("aria-expanded", false); }
   $$("#kinds .chip").forEach((c) => c.classList.toggle("active", c.dataset.k === kind));
-  if (scope === "all" && $("#ownerFilter").options.length < 2) {
+  if (scope === "all") await fillOwners();
+  scrollTo({ top: 0 }); load();
+}
+async function fillOwners() {
+  if ($("#ownerFilter").options.length < 2) {
     try { const us = await api("/api/users"); $("#ownerFilter").innerHTML = `<option value="">Alle Personen</option>` + us.map((u) => `<option value="${esc(u.id)}">${esc(u.avatar + " " + u.name)}</option>`).join(""); } catch {}
   }
-  scrollTo({ top: 0 }); load();
 }
 $("#ownerFilter").addEventListener("change", load);
 
@@ -3027,7 +3063,6 @@ const PARENT = { night: "server", dl: "server", cookies: "server", tags: "server
 // Übersicht (#setMenu) und Unterseiten. Jede Ebene ist ein Eintrag im Verlauf (d = Tiefe) – so führt auch die Zurück-Taste des
 // Handys von der Unterseite zur Übersicht, und nach einem Ausflug (Einstellungen der App) steht man wieder hier.
 let prof = {}, tabNow = "home";
-const inApp = navigator.userAgent.includes("KinboxApp");
 function showTab(tab) {
   const home = tab === "home", pane = $(`#setDlg > [data-p="${tab}"]`), stays = !$("#setDlg").open || !pane.hidden;
   tabNow = tab;
@@ -3035,6 +3070,7 @@ function showTab(tab) {
   $("#setBrand").hidden = !home;
   $("#setTitle").textContent = home ? "" : $(`#setDlg .setmenu [data-t="${tab}"] span`).textContent;
   $$("#setDlg > [data-p]").forEach((p) => p.hidden = p !== pane);
+  if (inApp && !stays) kbMem.set("prof", { tab, y: 0 });
   pane.scrollTop = 0;
   if (!stays) kbUp(pane);
   if (tab === "family") loadPeople();
@@ -3050,6 +3086,7 @@ $("#setDlg").addEventListener("click", (e) => {
 });
 $("#setBack").addEventListener("click", setBack);
 $("#setClose").addEventListener("click", () => $("#setDlg").close());
+if (inApp) kbMem.watch($("#setDlg"), () => { if ($("#setDlg").open) kbMem.set("prof", { tab: tabNow, y: $(`#setDlg > [data-p="${tabNow}"]`).scrollTop }); });
 $("#setDlg").addEventListener("cancel", (e) => { if (tabNow !== "home" && e.target === $("#setDlg")) { e.preventDefault(); setBack(); } });
 $("#setDlg").addEventListener("close", (e) => {
   if (e.target !== $("#setDlg")) return;
@@ -3210,15 +3247,22 @@ function saved() {
 // solange die Werte fehlen, geht nur „App & Verbindung“ – das braucht man gerade dann, wenn der Server nicht antwortet
 const lockMenu = (on) => { for (const b of $$("#setMenu button")) b.inert = on && b.dataset.t !== "app"; };
 async function openSettings(tab = "home", restore = false) {
-  const d = $("#setDlg");
+  const d = $("#setDlg"), admin = (me || lastMe())?.role === "admin";
+  // App: wieder die Unterseite zeigen, auf der man zuletzt war
+  const at = inApp && !d.open && !restore && tab === "home" ? kbMem.get("prof") : {};
+  const back = at.tab && at.tab !== "app" && $(`#setDlg > [data-p="${at.tab}"]`) && (admin || !(at.tab === "family" || at.tab === "server" || PARENT[at.tab])) ? at.tab : "";
+  if (back) tab = back;
   if (tab === "app" && inApp || !$(`#setDlg > [data-p="${tab}"]`)) tab = "home";
   if (!d.open) {   // sofort zeigen, die Werte kommen gleich nach (bis dahin ist die Liste gesperrt)
     if (!restore) pushTab("home");
     drawHome(me || lastMe());
     lockMenu(true);
-    showTab("home");
+    if (back && back !== "home") { if (PARENT[back]) pushTab(PARENT[back]); pushTab(back); }
+    showTab(back || "home");
+    const pane = $(`#setDlg > [data-p="${tabNow}"]`);
+    pane.inert = !!back && back !== "home";                // Formulare erst freigeben, wenn sie gefüllt sind
     d.showModal();
-    kbUp($('#setDlg > [data-p="home"]'));      // erst jetzt: beim Öffnen würde das Fenster sonst dem verschobenen Inhalt hinterherscrollen
+    kbUp(pane);      // erst jetzt: beim Öffnen würde das Fenster sonst dem verschobenen Inhalt hinterherscrollen
     window.kbSlide?.(true);
   }
   try {
@@ -3270,10 +3314,13 @@ async function openSettings(tab = "home", restore = false) {
     if (!isAdmin && (tab === "family" || tab === "server" || PARENT[tab])) tab = "home";
     if (tab !== "home" && d.open) {
       if (history.state?.set !== tab) { if (PARENT[tab]) pushTab(PARENT[tab]); pushTab(tab); }
-      showTab(tab);
+      if (tabNow !== tab) showTab(tab);
     }
+    $$("#setDlg > [data-p]").forEach((p) => (p.inert = false));
+    if (back) { kbMem.set("prof", { tab: back, y: at.y }); kbMem.restore($(`#setDlg > [data-p="${back}"]`), at.y); }
   } catch (e) {
     toast(e.message, true);
+    $$("#setDlg > [data-p]").forEach((p) => (p.inert = false));
     if (linkUp === false && d.open) { showTab("home"); return lockMenu(true); }   // Übersicht bleibt offen und zeigt den roten Punkt
     if (d.open) d.close();
   }   // leere Formulare darf niemand speichern
@@ -3610,7 +3657,7 @@ function toast(msg, err = false) { const el = $("#toast"); el.textContent = msg;
 
 const setAt = history.state?.set || (location.hash === "#profil" ? "home" : "");   // zurück aus den Einstellungen der App
 if (location.hash === "#profil") history.replaceState(null, "", location.pathname);
-if (token) { load(); pollJobs(); if (setAt) openSettings(setAt, !!history.state?.set); } else showPicker();
+if (token) { openLib(); pollJobs(); if (setAt) openSettings(setAt, !!history.state?.set); } else showPicker();
 </script>
 </body>
 </html>

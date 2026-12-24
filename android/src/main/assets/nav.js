@@ -40,24 +40,31 @@
     if (s !== last) { last = s; KinboxApp.nav(K, s); }
   }
   async function profile(self = false) {   // self: die Mediathek öffnet es von allein
-    if (isOpen("setDlg")) { if ($("setBack")?.hidden === false) $("setBack").click(); return; }
+    if (isOpen("setDlg")) {                                // schon da: eine Ebene zurück, in der Übersicht nach oben
+      if ($("setBack")?.hidden === false) $("setBack").click();
+      else document.querySelector('#setDlg > [data-p="home"]')?.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     if (opening) return;
     opening = true;
     report();
     // warten, bis die Mediathek angemeldet ist, dann ihren eigenen Knopf benutzen
     for (let i = 0, clicked = self; i < 80 && !isOpen("setDlg"); i++) {
-      if (!clicked && $("whoName")?.textContent.trim()) { home(); $("whoBtn").click(); clicked = true; }
+      if (!clicked && $("whoName")?.textContent.trim()) { shut(); $("whoBtn").click(); clicked = true; }
       await new Promise((r) => setTimeout(r, 100));
     }
     opening = false;
     report();
   }
-  function home() {
-    const open = document.querySelectorAll("dialog[open]:not(.mini)");
-    open.forEach((d) => d.close());
-    scrollTo({ top: 0, behavior: open.length ? "auto" : "smooth" });   // aus dem Profil: der Kopf muss gleich zu sehen sein (Logo gleitet)
+  const shut = () => { const open = document.querySelectorAll("dialog[open]:not(.mini)"); open.forEach((d) => d.close()); return open.length; };
+  // „Mediathek“ angetippt: aus dem Profil an die alte Stelle, sonst (schon da) nach oben
+  function home() { if (!shut()) scrollTo({ top: 0, behavior: "smooth" }); }
+  function back() {                                      // Zurück-Taste: true = hier erledigt
+    if (!isOpen("setDlg") || $("setBack")?.hidden !== false) return false;
+    $("setBack").click();
+    return true;
   }
-  window.kbNav = { report, profile, home };
+  window.kbNav = { report, profile, home, back };
 
   const soon = () => setTimeout(report, 0);
   const mo = new MutationObserver(soon);

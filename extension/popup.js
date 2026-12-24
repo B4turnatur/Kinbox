@@ -67,8 +67,31 @@ async function init() {
   else showEmpty();
   if (params.get("url") && !inApp) toggleMore(true);          // „Mit Optionen …“ auf YouTube & Co.
   bindClipboard();
+  bindPlace();
   if (params.get("view") === "queue") showView("queue"); else { globalThis.kbUp?.($("#view-download"), $("#actionbar")); pollJobs(); }
   document.body.classList.add("kbready");
+}
+
+// ---- App: jede Ansicht merkt sich ihre Stelle, die Download-Seite auch die aufgeklappten Zeilen (intro.js kbMem)
+const place = globalThis.KinboxApp && globalThis.kbMem;
+const folds = () => $$("#more details, #playlistCard");
+const viewEl = (v) => $("#view-" + v);
+function savePlace(v, y = viewEl(v).scrollTop) {
+  if (!place) return;
+  place.set(v, v === "download" ? { y, url: $("#url").value.trim(), open: folds().map((d) => +d.open) } : { y });
+}
+function backTo(v) {
+  if (!place) return;
+  const at = place.get(v);
+  if (v === "download" && at.url !== $("#url").value.trim()) return;       // anderer Link: oben anfangen
+  if (v === "download") folds().forEach((d, i) => { if (at.open?.[i]) d.open = true; });
+  place.restore(viewEl(v), at.y);
+}
+function bindPlace() {
+  if (!place) return;
+  for (const v of ["download", "queue"]) place.watch(viewEl(v), () => { if (currentView === v) savePlace(v); });
+  $("#more").addEventListener("toggle", () => { if (!place.busy) savePlace("download"); }, true);
+  backTo("download");
 }
 
 // ------------------------------------------------------------------------
@@ -794,8 +817,9 @@ async function startDownload() {
     const res = await chrome.runtime.sendMessage({ type: "queue", options: buildPayload() });
     if (!res?.ok) throw new Error(res?.error || "Unbekannter Fehler");
     toast("✓ Zur Warteschlange hinzugefügt");
+    place?.set("queue", { y: 0 });                          // der neue Auftrag steht oben
     showView("queue");
-    if (inApp) { $("#url").value = ""; $("#url").dispatchEvent(new Event("change")); }   // bereit für den nächsten Link
+    if (inApp) { savePlace("download", 0); $("#url").value = ""; $("#url").dispatchEvent(new Event("change")); }   // bereit für den nächsten Link
   } catch (e) {
     toast(e.message, true);
   } finally {
@@ -869,20 +893,21 @@ const confirmDelete = new Set();
 
 function showView(v) {
   const other = currentView !== v;
+  if (!other && document.body.classList.contains("kbready")) viewEl(v).scrollTo({ top: 0, behavior: "smooth" });   // nochmal angetippt: nach oben
   currentView = v;
   for (const tb of $$(".tab")) tb.classList.toggle("active", tb.dataset.view === v);
   $("#view-download").hidden = v !== "download";
   $("#actionbar").hidden = v !== "download";
   $("#view-queue").hidden = v !== "queue";
   if (other && globalThis.kbUp) {                        // App: Inhalt gleitet herein – die Liste erst, wenn sie da ist
-    if (v === "queue") $("#view-queue").classList.add("kbwait"); else kbUp($("#view-download"), $("#actionbar"));
+    if (v === "queue") $("#view-queue").classList.add("kbwait"); else { kbUp($("#view-download"), $("#actionbar")); backTo("download"); }
   }
   pollJobs();
 }
 
 // Jeder Aufruf startet eine neue „Generation“; eine ältere, noch wartende Abfrage plant danach nichts mehr ein –
 // sonst liefen nach Tab-Wechsel/Klicks mehrere Timer-Ketten parallel.
-const queueUp = () => { if ($("#view-queue").classList.contains("kbwait")) kbUp($("#view-queue")); };
+const queueUp = () => { if ($("#view-queue").classList.contains("kbwait")) { kbUp($("#view-queue")); backTo("queue"); } };
 let pollGen = 0;
 async function pollJobs() {
   const gen = ++pollGen;

@@ -142,18 +142,24 @@
     menu.innerHTML = pages.map(([id, ic, name]) => `<button class="prow" data-p="${id}"><svg class="i"><use href="icons.svg#${ic}"/></svg><span class="t">${name}</span><em></em><svg class="i go"><use href="icons.svg#chevron"/></svg></button>`).join("");
     head.after(menu);
     menu.querySelector('[data-p="update"] em').textContent = A.version();
+    const was = kbMem.get("prof");
+    let first = true;
+    kbMem.watch(window, () => kbMem.set("prof", { tab: "app", hash: location.hash, y: scrollY }));
     const show = () => {
       const p = pages.find(([id]) => "#" + id === location.hash);
       head.lastChild.textContent = p ? p[2] : "App & Verbindung";
       menu.hidden = !!p;
       $("body > p.muted").hidden = p?.[0] !== "conn";
       for (const s of document.querySelectorAll("section.panel")) s.classList.toggle("off", "#" + s.id !== p?.[3]);
-      scrollTo(0, 0);
+      if (!first) scrollTo(0, 0);
+      kbMem.set("prof", { tab: "app", hash: location.hash, y: first ? was.y : 0 });   // „Profil“ führt wieder hierher
+      if (first && was.tab === "app" && (was.hash || "") === location.hash) kbMem.restore(document.scrollingElement, was.y);
+      first = false;
       kbUp(p ? $(p[3]) : menu, p?.[0] === "conn" && $("body > p.muted"));
     };
     menu.onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) location.hash = b.dataset.p; };
     addEventListener("hashchange", show);
-    head.firstChild.onclick = () => location.hash || /\/library/.test(document.referrer) || !store().serverUrl ? history.back() : location.replace("/library#profil");
+    head.firstChild.onclick = () => location.hash || /\/library/.test(document.referrer) || !store().serverUrl ? history.back() : (kbMem.set("prof", {}), location.replace("/library#profil"));
     show();
   });
 })();

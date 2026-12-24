@@ -52,6 +52,14 @@ globalThis.kbIntro = ({ sound = false } = {}) => {
     logo.style.cssText = `width:${small.width * K}px;height:${small.height * K}px`;
     name.style.cssText = `font-size:${parseFloat(getComputedStyle(N).fontSize) * K}px;padding-left:${gap * K}px`;
     clip.append(name); lock.append(logo, clip); box.append(lock);
+    // Breite nachmessen statt der Schriftgröße zu glauben: Ist am Handy die Schrift größer oder kleiner gestellt, vergrößert
+    // Android kleine und große Schrift verschieden stark – am Ende sprang der Name sonst auf eine andere Größe.
+    const want = N.getBoundingClientRect().width * K;
+    for (let i = 0; i < 4; i++) {
+      const have = name.getBoundingClientRect().width - gap * K;
+      if (!(have > 0) || Math.abs(have - want) < .4) break;
+      name.style.fontSize = parseFloat(name.style.fontSize) * want / have + "px";
+    }
     // feste Mitte in Pixeln: blendet die App ihre Leiste ein, springt nichts
     lock.style.left = innerWidth / 2 + "px"; lock.style.top = innerHeight / 2 + "px";
     const half = small.width * K / 2;
@@ -82,7 +90,8 @@ globalThis.kbIntro = ({ sound = false } = {}) => {
       setTimeout(() => root.classList.remove("kb-intro"), 380);
       run(box.firstChild, [{ opacity: 1 }, { opacity: 0 }], 420, "ease-out", 380).catch(() => {});
       await move;
-      await new Promise((r) => setTimeout(r, 120));
+      root.classList.remove("kb-intro-brand");            // das echte Logo liegt schon darunter, das bewegte blendet darüber aus
+      await run(lock, [{ opacity: 1 }, { opacity: 0 }], 220, "ease-in-out");
     } catch { /* übersprungen */ }
     end();
   }
@@ -137,4 +146,34 @@ globalThis.kbUp = (...els) => {
     el.classList.remove("kbup", "kbwait"); void el.offsetWidth; el.classList.add("kbup");
     el.kbUpT = setTimeout(() => el.classList.remove("kbup"), 800);
   }
+};
+
+// Wo stand man? Merkt sich je Seite die Stelle (und was dafür offen war), bis die App geschlossen wird.
+globalThis.kbMem = {
+  busy: false,                                         // gerade beim Wiederherstellen: nichts überschreiben
+  get(k) { try { return JSON.parse(sessionStorage.getItem("kb_at_" + k)) || {}; } catch { return {}; } },
+  set(k, v) { try { sessionStorage.setItem("kb_at_" + k, JSON.stringify(v)); } catch {} },
+  clear() { try { for (const k of Object.keys(sessionStorage)) if (k.startsWith("kb_at_")) sessionStorage.removeItem(k); } catch {} },
+  // Inhalt kommt oft erst nach und nach: so lange nachstellen, bis die Stelle erreicht ist – oder jemand selbst scrollt
+  restore(el, y) {
+    if (!el || !(y > 0)) return;
+    const until = performance.now() + 2500;
+    let off = false;
+    const stop = () => { off = true; this.busy = false; for (const n of ["pointerdown", "wheel", "keydown"]) removeEventListener(n, stop, true); };
+    for (const n of ["pointerdown", "wheel", "keydown"]) addEventListener(n, stop, true);
+    this.busy = true;
+    const step = () => {
+      if (off) return;
+      el.scrollTop = y;
+      if (Math.abs(el.scrollTop - y) > 2 && performance.now() < until) setTimeout(step, 80); else setTimeout(stop, 120);
+    };
+    step();
+  },
+  // save() beim Scrollen, höchstens alle 100 ms, und beim Verlassen der Seite
+  watch(target, save) {
+    let t = 0;
+    const now = () => { clearTimeout(t); t = 0; if (!this.busy) save(); };
+    target.addEventListener("scroll", () => { t ||= setTimeout(now, 100); }, { passive: true, capture: true });
+    addEventListener("pagehide", () => { if (t) now(); });
+  },
 };

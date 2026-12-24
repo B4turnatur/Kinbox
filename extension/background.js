@@ -125,7 +125,7 @@ async function toast(tabId, text, error = false) {
           position: "fixed", bottom: "24px", left: "50%", transform: "translateX(-50%) translateY(20px)",
           background: error ? "#b3261e" : "#1f1f23", color: "#fff", padding: "12px 18px", borderRadius: "12px",
           font: "500 14px system-ui, sans-serif", zIndex: 2147483647, boxShadow: "0 8px 30px rgba(0,0,0,.35)",
-          opacity: "0", transition: "all .25s ease", maxWidth: "80vw", borderLeft: `4px solid ${error ? "#ffb4ab" : "#7c5cff"}`,
+          opacity: "0", transition: "all .25s ease", maxWidth: "80vw", borderLeft: `4px solid ${error ? "#ffb4ab" : "#3d6af2"}`,
         });
         document.documentElement.appendChild(el);
         requestAnimationFrame(() => { el.style.opacity = "1"; el.style.transform = "translateX(-50%)"; });
@@ -221,7 +221,7 @@ async function pollOnce() {
 // Badge: Anzahl laufender Downloads, bei genau einem der Fortschritt in %; Tooltip listet die Aufträge.
 function showBadge(active) {
   const pct = active.length === 1 && active[0].status === "running" && active[0].percent;
-  chrome.action.setBadgeBackgroundColor({ color: "#7c5cff" });
+  chrome.action.setBadgeBackgroundColor({ color: "#3d6af2" });
   chrome.action.setBadgeText({ text: pct ? Math.floor(pct) + "%" : active.length ? String(active.length) : "" });
   const lines = active.slice(0, 5).map((j) => `${j.status === "running" ? Math.floor(j.percent || 0) + " %" : t("Wartet")} · ${j.title}`);
   if (active.length > 5) lines.push(t(`+ ${active.length - 5} weitere`));

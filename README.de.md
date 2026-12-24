@@ -8,7 +8,7 @@
 
 Videos und Musik von YouTube, TikTok & 1.000+ Seiten mit einem Klick auf den eigenen PC laden –<br>mit Browser-Erweiterung, Web-Mediathek und eigenem Profil für jede Person. Ganz ohne Terminal.
 
-[![Release](https://img.shields.io/github/v/release/B4turnatur/Kinbox?style=for-the-badge&color=7c5cff&label=Release)](https://github.com/B4turnatur/Kinbox/releases/latest)
+[![Release](https://img.shields.io/github/v/release/B4turnatur/Kinbox?style=for-the-badge&color=3d6af2&label=Release)](https://github.com/B4turnatur/Kinbox/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/B4turnatur/Kinbox/total?style=for-the-badge&color=a48bff&label=Downloads)](https://github.com/B4turnatur/Kinbox/releases)
 [![License](https://img.shields.io/github/license/B4turnatur/Kinbox?style=for-the-badge&color=3ecf8e&label=Lizenz)](LICENSE)
 <br>

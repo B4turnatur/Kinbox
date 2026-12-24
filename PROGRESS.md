@@ -7,7 +7,7 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **3.27.0** (Erweiterung 3.11.9) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus App-Name in Unbounded (3.27.1, Erweiterung 3.11.10, noch nicht veröffentlicht).
+- Version **3.27.0** (Erweiterung 3.11.9) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Release plus App-Name in Unbounded und Standardfarbe Blau (3.27.1, Erweiterung 3.11.10, noch nicht veröffentlicht).
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
@@ -60,6 +60,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - `.bat` haben CRLF: nur per Python/Editor ändern, nicht per msys-`sed -i`.
 - `APP_VERSION` muss dem Tag entsprechen – sonst bietet das Selbstupdate endlos dieselbe Version an.
 - App-Update: Server bietet immer die APK **seiner eigenen** Version an (`/api/android`), nicht die neueste – so passen App und Server zusammen. App prüft Paketname + Version, Android die Signatur. Installieren über PackageInstaller-Session; `CLEAR_TASK` nötig, sonst kommt nach einem Abbruch nur die alte Einstellungsseite nach vorn. Beim Teilen aus anderen Apps wird nicht gefragt.
+- Standardfarbe = Blau aus dem Logo (`#3d6af2`), bei Blau dreht der Verlauf Richtung Türkis (`--shift` −28, sonst +28). Altes Standard-Violett in Profilen wird beim Serverstart zu Blau (`users_load`), weil die Mediathek es bei jedem Speichern mitschrieb; wählbares Violett der Mediathek ist deshalb `#7d5cff`.
 - App-Name = `class="appname"` in Unbounded 600, in allen Stilen gleich; Schrift als Data-URI in `theme.css`, nur die Buchstaben „Kinbox“ (1 KB, offline). Bei anderem Namen neu erzeugen (fonttools `instancer` wght=600 → `subset --text=…`).
 - App-Leiste unten (`NavBar.kt`) ist nativ, nicht Teil der Seiten – bleibt beim Seitenwechsel stehen und ist auch unter Dialogen der Mediathek sichtbar, funktioniert auch mit älteren Servern. `assets/nav.js` läuft in jeder eigenen Seite und meldet Bereich, Vollbild, Auftragszahl und Farben. Erweiterungs-Popup am PC bewusst unverändert (Kopfzeile nur per CSS in `app.js` umgebaut).
 - Android-App = WebView mit der Erweiterungs-Oberfläche (eine Codebasis). Docker: Prozess beendet sich nach Update, `restart: unless-stopped` startet neu.
@@ -84,6 +85,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-24 – 3.27.1 (unveröffentlicht) Standardfarbe Blau statt Violett, auch Verläufe, Knöpfe auf YouTube & Co., Einrichtungsfenster – theme.css, theme.js, library.html, server.py, content/*, NavBar.kt
 - 2026-12-24 – 3.27.1 (unveröffentlicht) App-Name überall in Unbounded, Mediathek-Kopf und Profil-Auswahl zeigen jetzt „Kinbox“ – theme.css, popup/options/setup/library.html, i18n.js
 - 2026-12-24 – 3.27.0 Android-App: Logo mittig, Leiste unten mit Download/Warteschlange/Mediathek/Einstellungen/Profil – NavBar.kt, nav.js, MainActivity.kt, app.js, popup.js (`view=queue`)
 - 2026-12-24 – 3.26.0 Android-App aktualisiert sich über den Server – server.py (`android_check`, `_apk_get`), Update.kt, app.js, tests/test_android_update.py; wackeligen test_autocoll.py stabilisiert

@@ -1765,7 +1765,7 @@ USERS_FILE = DATA_DIR / "users.json"
 USERS: dict[str, dict] = {}
 USERS_LOCK = threading.RLock()
 AVATARS = ["😀", "😎", "🦊", "🐼", "🐯", "🦄", "🐸", "🐙", "🦁", "🐶", "🐱", "🐻", "🚀", "⚽", "🎮", "🎧", "🌸", "👑"]
-COLORS = ["#7c5cff", "#ff6b6b", "#3ecf8e", "#f5a524", "#2fb7ff", "#ff5cc8", "#9aa0a6", "#00c2a8"]
+COLORS = ["#3d6af2", "#7c5cff", "#ff6b6b", "#3ecf8e", "#f5a524", "#2fb7ff", "#ff5cc8", "#9aa0a6", "#00c2a8"]
 DEFAULT_USER_CLEANUP = {"after_pc_download": False, "max_age_days": 0, "max_size_gb": 0}
 _pin_fails: dict[str, dict] = {}       # "ip:<Adresse>" / "u:<Profil>" → Zähler, Sperre
 _PIN_LOCK = threading.Lock()
@@ -1832,6 +1832,9 @@ def users_load():
             u.setdefault("folder", "" if u["role"] == "admin" else u["id"])   # Mitglied nie im Admin-Ordner
             if not isinstance(u.get("cleanup"), dict):
                 u["cleanup"] = dict(DEFAULT_USER_CLEANUP)
+            look = u.get("look")          # altes Standard-Violett (bis 3.27.0) wurde bei jedem Profil-Speichern mitgeschrieben
+            if isinstance(look, dict) and look.get("accent") == "#7c5cff":
+                look["accent"] = "#3d6af2"
             USERS[u["id"]] = u
     if not USERS:
         admin = new_user("Admin", role="admin", avatar="👑", folder="")
@@ -2759,7 +2762,7 @@ def static_file(name):
 @app.get("/manifest.webmanifest")
 def manifest():
     return jsonify(name="Kinbox", short_name="Kinbox", start_url="/library", display="standalone",
-                   background_color="#121216", theme_color="#7c5cff",
+                   background_color="#121216", theme_color="#3d6af2",
                    icons=[{"src": "/static/icon.png", "sizes": "192x192", "type": "image/png"}])
 
 
@@ -4836,7 +4839,7 @@ def setup_gui() -> None:
     except Exception:
         pass
     BG, BG2, BG3, LINE, TEXT, MUTED, ACC, ACC2 = ("#121216", "#1b1b21", "#24242c", "#2e2e38", "#ececf1", "#9a9aa8",
-                                                  "#7c5cff", "#8f73ff")
+                                                  "#3d6af2", "#5c84f7")
     root = tk.Tk()
     root.title(L("Kinbox einrichten", "Kinbox setup"))
     root.configure(bg=BG)

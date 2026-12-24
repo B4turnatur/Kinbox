@@ -35,7 +35,7 @@ class Look(val page: Int, val bar: Int, val line: Int, val accent: Int, val on: 
     companion object {
         fun parse(s: String) = s.split(",").mapNotNull { it.trim().toIntOrNull() }.takeIf { it.size == 8 }
             ?.let { Look(it[0], it[1], it[2], it[3], it[4], it[5], it[6], it[7]) }
-        val DEFAULT = Look(0xff121216.toInt(), 0xff1b1b21.toInt(), 0xff2e2e38.toInt(), 0xff7c5cff.toInt(), 0xffa995ff.toInt(),
+        val DEFAULT = Look(0xff121216.toInt(), 0xff1b1b21.toInt(), 0xff2e2e38.toInt(), 0xff3d6af2.toInt(), 0xff8da4f9.toInt(),
             0xff9a9aa8.toInt(), 0xff3ecf8e.toInt(), 0xffff6b6b.toInt())
     }
 }

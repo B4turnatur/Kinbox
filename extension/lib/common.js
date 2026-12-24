@@ -60,7 +60,7 @@ export const DEFAULT_SETTINGS = {
   socialOff: [],        // Seiten ohne Knopf: tiktok | instagram | x | reddit
   notify: true,
   style: "classic",     // classic | clean | paper | mono
-  accent: "#7c5cff",
+  accent: "#3d6af2",    // Blau aus dem Logo
   defaults: { ...DEFAULT_OPTIONS },
   presets: [],          // eigene Presets: {id, name, icon, options}
   hiddenBuiltins: [],   // ausgeblendete eingebaute Presets

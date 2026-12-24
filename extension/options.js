@@ -215,7 +215,7 @@ function renderPresets() {
 }
 
 const ACCENTS = [
-  ["#7c5cff", "Violett"], ["#3d6af2", "Blau"], ["#11968a", "Petrol"], ["#2f9e44", "Grün"],
+  ["#3d6af2", "Blau"], ["#7c5cff", "Violett"], ["#11968a", "Petrol"], ["#2f9e44", "Grün"],
   ["#e8590c", "Orange"], ["#e03131", "Rot"], ["#d6336c", "Pink"], ["#5c5f66", "Graphit"],
 ];
 

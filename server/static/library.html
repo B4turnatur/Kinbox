@@ -13,7 +13,9 @@
 function applyLook(l) {
   l = l || {};
   document.documentElement.dataset.style = l.style || "classic";
-  document.documentElement.style.setProperty("--accent", l.accent || "#7c5cff");
+  const accent = l.accent || "#3d6af2";
+  document.documentElement.style.setProperty("--accent", accent);
+  document.documentElement.style.setProperty("--shift", accent === "#3d6af2" ? -28 : 28);   // s. theme.css
   try { localStorage.setItem("kinbox_look", JSON.stringify(l)); } catch {}
 }
 try { applyLook(JSON.parse(localStorage.getItem("kinbox_look") || "{}")); } catch {}
@@ -936,12 +938,13 @@ const fmtDur = (s) => { if (!s) return ""; s = Math.round(s); const h = Math.flo
 const ago = (ts) => { const d = (Date.now() / 1000 - ts); if (d < 60) return t("gerade eben"); if (d < 3600) return t(`vor ${Math.floor(d / 60)} Min.`); if (d < 86400) return t(`vor ${Math.floor(d / 3600)} Std.`); if (d < 86400 * 30) return t(`vor ${Math.floor(d / 86400)} Tagen`); return new Date(ts * 1000).toLocaleDateString(); };
 const KIND = { video: "Video", audio: "Audio", gif: "GIF", image: "Bild", other: "Datei" };
 const AVATARS = ["😀","😎","🦊","🐼","🐯","🦄","🐸","🐙","🦁","🐶","🐱","🐻","🚀","⚽","🎮","🎧","🌸","👑","🧸","🍕","🌈","🐬","🦖","🎨"];
-const COLORS = ["#7c5cff","#ff6b6b","#3ecf8e","#f5a524","#2fb7ff","#ff5cc8","#9aa0a6","#00c2a8"];
+const COLORS = ["#3d6af2","#7c5cff","#ff6b6b","#3ecf8e","#f5a524","#2fb7ff","#ff5cc8","#9aa0a6","#00c2a8"];
 const ic = (n) => `<svg class="i"><use href="/static/icons.svg#${n}"/></svg>`;
-const ACCENTS = ["#7c5cff", "#3d6af2", "#11968a", "#2f9e44", "#e8590c", "#e03131", "#d6336c", "#5c5f66"];
+// Violett bewusst #7d…: #7c5cff war bis 3.27.0 der Standard und wird beim Serverstart zu Blau (users_load)
+const ACCENTS = ["#3d6af2", "#7d5cff", "#11968a", "#2f9e44", "#e8590c", "#e03131", "#d6336c", "#5c5f66"];
 // Eigenes Bild liegt über dem Emoji; lädt es nicht, bleibt das Emoji zu sehen. v = Marke, wechselt mit jedem neuen Bild
 const picImg = (id, v) => v ? `<img src="/api/avatar/${encodeURIComponent(id)}?v=${encodeURIComponent(v)}" alt="">` : "";
-const avatar = (u, cls = "", id = "") => `<span class="av ${cls}"${id ? ` id="${id}"` : ""} style="--c:${esc(u.color || "#7c5cff")}">${esc(u.avatar || "🙂")}${picImg(u.id, u.pic)}</span>`;
+const avatar = (u, cls = "", id = "") => `<span class="av ${cls}"${id ? ` id="${id}"` : ""} style="--c:${esc(u.color || "#3d6af2")}">${esc(u.avatar || "🙂")}${picImg(u.id, u.pic)}</span>`;
 const ownerAv = (e) => `<span class="av owner" title="${esc(e.owner_name)}">${esc(e.owner_avatar)}${picImg(e.owner, e.owner_pic)}</span>`;
 
 // ---- Anmeldung ----------------------------------------------------------
@@ -2952,7 +2955,7 @@ async function openSettings(tab = "profile") {
     $("#picDel").onclick = () => setPic(null);
     $("#profColors").innerHTML = COLORS.map((c, i) => `<button type="button" style="background:${c}" data-c="${c}" class="${c === me.color ? "active" : ""}" aria-label="Farbe ${i + 1}" aria-pressed="${c === me.color}"></button>`).join("");
     $("#profColors").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; prof.color = b.dataset.c; $$("#profColors button").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); }); drawAv(); };
-    prof.look = { style: "classic", accent: "#7c5cff", ...(me.look || {}) };
+    prof.look = { style: "classic", accent: "#3d6af2", ...(me.look || {}) };
     const drawLook = () => {
       $$("#profLooks .look").forEach((b) => b.classList.toggle("active", b.dataset.style === prof.look.style));
       $$("#profAccents button").forEach((b) => { b.classList.toggle("active", b.dataset.c === prof.look.accent); b.setAttribute("aria-pressed", b.dataset.c === prof.look.accent); });

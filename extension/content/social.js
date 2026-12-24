@@ -127,10 +127,10 @@
   // ---------------------------------------------------------------------
   let enabled = true;
   // Gewählte Akzentfarbe/Stil (Einstellungen → Aussehen) an die Kinbox-Knöpfe weitergeben.
-  const look = (s) => { const d = document.documentElement; d.style.setProperty("--kb-accent", s.accent); d.dataset.kbStyle = s.style; };
-  chrome.storage.sync.get({ style: "classic", accent: "#7c5cff" }, look);
+  const look = (s) => { const d = document.documentElement; d.style.setProperty("--kb-accent", s.accent); d.style.setProperty("--kb-shift", s.accent === "#3d6af2" ? -28 : 28); d.dataset.kbStyle = s.style; };
+  chrome.storage.sync.get({ style: "classic", accent: "#3d6af2" }, look);
   chrome.storage.onChanged.addListener((c, area) => {
-    if (area === "sync" && (c.style || c.accent)) chrome.storage.sync.get({ style: "classic", accent: "#7c5cff" }, look);
+    if (area === "sync" && (c.style || c.accent)) chrome.storage.sync.get({ style: "classic", accent: "#3d6af2" }, look);
   });
   // An/aus (gesamt + pro Seite) und Ecke über dem Video – Einstellungen → Verhalten oder Menü ▾
   let pos = "tl";

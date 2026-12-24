@@ -46,11 +46,15 @@ with tempfile.TemporaryDirectory() as d:
 
     # ---- users.json: fehlende Felder ergänzen, Müll überspringen, kaputte Datei nicht überschreiben
     server.USERS.clear()
-    server.USERS_FILE.write_text(json.dumps([{"id": "a1", "name": "Mama", "role": "admin", "token": "tok-a"},
-                                             {"id": "k1", "name": "Kind"}, "Müll", {"name": "ohne id"}]),
+    server.USERS_FILE.write_text(json.dumps([{"id": "a1", "name": "Mama", "role": "admin", "token": "tok-a",
+                                              "look": {"style": "paper", "accent": "#7c5cff"}},
+                                             {"id": "k1", "name": "Kind"}, {"id": "k2", "look": {"style": "classic", "accent": "#e03131"}}, "Müll", {"name": "ohne id"}]),
                                  encoding="utf-8")
     server.users_load()
-    assert set(server.USERS) == {"a1", "k1"}
+    assert set(server.USERS) == {"a1", "k1", "k2"}
+    # altes Standard-Violett wird Blau, selbst gewählte Farben bleiben
+    assert server.USERS["a1"]["look"] == {"style": "paper", "accent": "#3d6af2"}
+    assert server.USERS["k2"]["look"]["accent"] == "#e03131"
     k = server.USERS["k1"]
     assert k["token"] and k["role"] == "member" and k["folder"] == "k1" and server.USERS["a1"]["folder"] == ""
     server.USERS_FILE.write_text("[{kaputt", encoding="utf-8")

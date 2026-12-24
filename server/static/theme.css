@@ -11,7 +11,7 @@
   --muted: #9a9aa8;
   --accent2: color-mix(in oklab, var(--accent) 65%, white);
   --accent-bg: color-mix(in srgb, var(--accent) 16%, transparent);
-  --grad: linear-gradient(135deg, var(--accent), oklch(from var(--accent) l c calc(h + 28)));
+  --grad: linear-gradient(135deg, var(--accent), oklch(from var(--accent) l c calc(h + var(--shift, 28))));
   --ok: #3ecf8e;
   --warn: #f5a524;
   --err: #ff6b6b;
@@ -19,7 +19,8 @@
   --round: 99px;   /* Obergrenze für kleine Rundungen (Knöpfe, Chips) */
   color-scheme: dark;
 }
-:root { --accent: #7c5cff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* Standard = Blau aus dem Logo. --shift = Farbton-Drehung der Verläufe: Blau läuft wie im Logo Richtung Türkis, alles andere +28 */
+:root { --accent: #3d6af2; --shift: -28; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 @media (prefers-color-scheme: light) {
   :root, [data-style=classic] {
     --bg: #f7f7fa; --bg2: #ffffff; --bg3: #eeeef4; --line: #e0e0e8;

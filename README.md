@@ -8,7 +8,7 @@
 
 Save videos and music from YouTube, TikTok & 1,000+ sites to your own PC with one click –<br>with a browser extension, a web library and a profile for everyone. No terminal needed.
 
-[![Release](https://img.shields.io/github/v/release/B4turnatur/Kinbox?style=for-the-badge&color=7c5cff&label=Release)](https://github.com/B4turnatur/Kinbox/releases/latest)
+[![Release](https://img.shields.io/github/v/release/B4turnatur/Kinbox?style=for-the-badge&color=3d6af2&label=Release)](https://github.com/B4turnatur/Kinbox/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/B4turnatur/Kinbox/total?style=for-the-badge&color=a48bff&label=Downloads)](https://github.com/B4turnatur/Kinbox/releases)
 [![License](https://img.shields.io/github/license/B4turnatur/Kinbox?style=for-the-badge&color=3ecf8e&label=License)](LICENSE)
 <br>

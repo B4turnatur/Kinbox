@@ -8,6 +8,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Aktueller Stand
 - Version **4.4.3** (Erweiterung 4.4.3) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.2: Löschen-Taste direkt im Player mit „Rückgängig“, Hinweis für Brave auf der Seite „Aktualisierung“, Spaß beim Logo.
+- In Arbeit auf Branch **`v4.4.4`** (noch kein PR): neuer Startton. Details in der PROGRESS.md dort.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
@@ -25,6 +26,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 5. Ideen, noch nicht begonnen: Download-Seite (Fortschritt im Knopf, zuletzt geladen, größere Vorschau), Benachrichtigungen (ntfy/Telegram, braucht erst ein Konzept, s. u.), Kinderprofil, stilles Teilen in der Android-App, `.bat`-Texte und Server-Konsole zweisprachig, Jellyfin-Anbindung, Pflicht-PIN fürs Admin-Profil.
 
 ## Entscheidungen & Gründe
+- Änderungen sammeln sich auf einem Branch je Version; ein PR erst beim Veröffentlichen, reine Doku direkt auf `main` – weil jeder PR allen Beobachtern Mails schickt. Commits, PRs und Release-Texte auf Englisch.
 **Allgemein**
 - Aufbau der Webseite (`user.look.layout`: `side`/`kino`/`legacy`, leer = `side`): jedes Bedienteil gibt es nur einmal, `kbPlace()` setzt es um, Aussehen im CSS unter `[data-layout]`. Unter 901 px und in der App immer `legacy`. Neue Teile im Kopf in `PLACES` für alle drei eintragen.
 - Reiterwechsel: `markNav()` lässt eine Markierung (`.navglide`) gleiten; im Kino schiebt `pageTurn()` die ganze Seite per View Transition, Richtung aus `navPlace()`, Tempo in `TURN` und im CSS (0,7 s mit sanftem Anfang und Ende; 0,52 s war dem Nutzer zu hektisch, 0,95 s zu langsam). Kopf (`.bar`) und Mini-Player stehen still. `view-transition-name` nur während des Wechsels (`.kb-turn`), sonst verliert das Menü seine Unschärfe. Legacy bleibt ohne.

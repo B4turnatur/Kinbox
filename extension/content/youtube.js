@@ -106,13 +106,13 @@
     const extra = [];
     // Video aus einer Playlist: sonst lädt Kinbox nur dieses eine Video (Mixe „RD…“ sind endlos – ausgelassen)
     const list = new URL(location.href).searchParams.get("list");
-    if (list && !/^RD/.test(list)) extra.push(["playlist", "Ganze Playlist laden", () => quick(null, { playlist: "all" })]);
-    extra.push(["scissors", "Nur ein Stück laden …", () => {
+    if (list && !/^RD/.test(list)) extra.push(["playlist", "Playlist", () => quick(null, { playlist: "all" }), "Ganze Playlist laden"]);
+    extra.push(["scissors", "Ausschnitt", () => {
       const v = document.querySelector("#movie_player video, video");
       v?.pause();                                          // die Stelle, an der es gerade steht, wird der Anfang
       chrome.runtime.sendMessage({ type: "openCustom", url: currentUrl(), cut: v?.currentTime || 0 });
-    }]);
-    extra.push(["sliders", "Mit Optionen …", () => chrome.runtime.sendMessage({ type: "openCustom", url: currentUrl() })]);
+    }, "Nur ein Stück laden …"]);
+    extra.push(["sliders", "Optionen", () => chrome.runtime.sendMessage({ type: "openCustom", url: currentUrl() }), "Mit Optionen …"]);
     menu._close = (e) => { if (e.type === "scroll" && !menu.contains(e.target) || e.type !== "scroll" && !menu.contains(e.target) && !wrap.contains(e.target)) closeMenu(); };
     document.addEventListener("pointerdown", menu._close, true);  // „click“ kommt nicht immer an (YouTube baut beim Drücken um)
     addEventListener("scroll", menu._close, true);

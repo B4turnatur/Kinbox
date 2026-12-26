@@ -1,6 +1,6 @@
 import "./lib/i18n.js";
 import { savedDir, mayWrite, install } from "./lib/selfup.js";
-import { api, getSettings, allPresets, presetOptions, fileUrl, libraryUrl, youtubeId, isSocial, mediaUrlForTab, injectContent, newer, folderVersion, normalizeUrl, saveSettings } from "./lib/common.js";
+import { api, getSettings, allPresets, presetOptions, shortSummary, fileUrl, libraryUrl, youtubeId, isSocial, mediaUrlForTab, injectContent, newer, folderVersion, normalizeUrl, saveSettings } from "./lib/common.js";
 
 // ------------------------------------------------------------------------
 // Kontextmenü
@@ -341,7 +341,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     try {
       switch (msg.type) {
         case "presets":
-          return reply({ ok: true, presets: await allPresets() });
+          return reply({ ok: true, presets: await allPresets(), summary: shortSummary(presetOptions((await getSettings()).defaults, null)) });
         case "colls": {                                   // für das Menü der Knöpfe; ältere Server kennen das nicht
           const r = await api("/api/collections", { timeout: 6000 }).catch(() => null);
           return reply({ ok: true, colls: r && [{ id: "favs", name: "Favoriten", count: r.favs }, ...r.collections], coll: await getColl() });

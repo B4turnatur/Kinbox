@@ -219,20 +219,20 @@
       menu.style.marginTop = !up && !down ? Math.min(0, innerHeight - h - 8 - (r.bottom + 6)) + "px" : "";
     };
     await kbMenu(menu, { run: quick, close: closeMenu, moved, extra: [
-      ["sliders", "Mit Optionen …", () => {
+      ["sliders", "Optionen", () => {
         const url = targetUrl();
         if (!url) return flash("Adresse nicht gefunden", true);
         chrome.runtime.sendMessage({ type: "openCustom", url });
-      }],
-      ["swap", "Knopf in andere Ecke", () => {
+      }, "Mit Optionen …"],
+      ["swap", "Andere Ecke", () => {
         const next = { tl: "tr", tr: "br", br: "bl", bl: "tl" }[pos];
         pos = next; place();
         chrome.storage.sync.set({ socialPos: next });
-      }],
-      ["ban", "Auf dieser Seite ausblenden", async () => {
+      }, "Knopf in andere Ecke"],
+      ["ban", "Ausblenden", async () => {
         const { socialOff } = await chrome.storage.sync.get({ socialOff: [] });
         chrome.storage.sync.set({ socialOff: [...new Set([...socialOff, SITE])] });
-      }],
+      }, "Auf dieser Seite ausblenden"],
     ] });
   }
   function closeMenu() { root.querySelector(".kinbox-f-menu").hidden = true; root.classList.remove("kb-open"); menuOpen = false; }

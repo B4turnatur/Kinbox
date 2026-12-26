@@ -148,6 +148,15 @@ export function presetOptions(defaults, preset) {
   return deepMerge(base, structuredClone(preset.options || {}));
 }
 
+/** Was laden diese Optionen? Kurze Teile, z. B. ["Beste Qualität", "MP4"] – noch nicht übersetzt */
+export function shortSummary(o) {
+  if (o.mode === "thumbnail") return ["Vorschaubild", String(o.thumbnailFormat).toUpperCase()];
+  if (o.mode === "audio") return [o.audioFormat === "best" ? "Original-Audio" : String(o.audioFormat).toUpperCase(), ...(["flac", "wav", "best"].includes(o.audioFormat) ? [] : [o.audioBitrate === "best" ? "VBR" : o.audioBitrate + " kbps"])];
+  const kind = o.convert?.type;
+  return [o.quality === "best" ? "Beste Qualität" : qualityLabel(+o.quality), kind === "gif" ? "GIF" : o.container === "auto" ? "Original" : String(o.container).toUpperCase(),
+    ...(o.alsoAudio ? ["+ MP3"] : []), ...(kind === "small" ? [`max. ${o.convert.targetMB} MB`] : [])];
+}
+
 // Nur was vom Grundwert abweicht (storage.sync erlaubt höchstens 8 KB pro Eintrag).
 export function diffOptions(opts, base = DEFAULT_OPTIONS) {
   const out = {};

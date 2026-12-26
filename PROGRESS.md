@@ -8,13 +8,14 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Aktueller Stand
 - Version **4.4.5** (Erweiterung 4.4.5) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.4: Zeitleiste in langen Listen, kein Springen mehr durch Scrollleisten, Klick aufs Logo führt zu Start.
-- In Arbeit auf Branch **`v4.4.6`** (noch kein PR): neues Menü am Kinbox-Knopf. Details in der PROGRESS.md dort.
+- Auf Branch **`v4.4.6`**, noch nicht veröffentlicht: Menü am Kinbox-Knopf (YouTube, TikTok & Co.) mit Reitern und Kacheln wie im Erweiterungs-Fenster. Noch kein PR.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
+0. **4.4.6 veröffentlichen**, nur wenn der Nutzer es ausdrücklich sagt: alle Tests, PR nach `main`, dann Tag. Menü bisher auf echtem YouTube geprüft, auf TikTok/Instagram/X/Reddit nur nachgestellt.
 0. **Startton am echten Handy anhören** (bisher Emulator: spielt beim Kaltstart, Logo landet auf dem Schlag; der tiefe Schlag kann auf kleinen Lautsprechern schwach sein).
 0. **Erweiterungs-Update mit Server auf einem NAS prüfen:** Server auf 4.4.5 bringen, dann muss die ältere Erweiterung (ab 4.4.2) sich per „Aktualisieren“ selbst erneuern (erster echter Durchlauf). Fragt der Browser wirklich nach „bei jedem Besuch“? In Brave vorher den Schalter für die Ordnerauswahl einschalten.
 0. **An der echten Kinbox.exe prüfen:** Ordner `Erweiterung` erscheint (seit 4.4.0), Erweiterung einmal daraus laden, beim nächsten Update kommt sie von selbst mit (bisher in Chrome mit nachgestelltem Ordner geprüft; Inhalt der veröffentlichten exe geprüft, nicht gestartet). Außerdem „Nur ein Stück laden …“ auf echtem YouTube anklicken.
@@ -125,6 +126,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-26 – 4.4.6 Menü am Kinbox-Knopf: großer Knopf sagt, was er lädt, Reiter Video/Musik/Klein (gemerkt), Kacheln, unten Sammlung/Ausschnitt/Optionen – content/ui.js (`kbMenu()`, `TILES`), kb.css, common.js (`shortSummary()`)
 - 2026-12-26 – 4.4.5 Klick aufs Logo führt zu Start (Erweiterung: Download) – library.html, popup.js, shell.css
 - 2026-12-26 – 4.4.5 Zeitleiste mit Monat/Jahr am rechten Rand der Mediathek (Maus, Listen ab 12 Karten und 1,8 Fensterhöhen), klicken oder ziehen – library.html (`#times`, `drawTimes()`)
 - 2026-12-26 – 4.4.5 kein Springen beim Reiterwechsel: Erweiterungs-Fenster wird beim Hereingleiten nicht mehr höher als 600 px, keine Scrollleiste der Seite – shell.css, library.html
@@ -138,5 +140,4 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 4.2.1 Markierung gleitet beim Reiterwechsel, im Kino schiebt sich die ganze Seite nach links/rechts, Kino-Menü genau in der Seitenmitte, Kino mit Seite „Sammlungen“ – library.html (`markNav()`, `pageTurn()`, `showLib()`, `drawTiles()`), i18n.js
 - 2026-12-24 – 4.2.0 Webseite am PC mit drei Aufbauten zur Auswahl (Seitenleiste, Kino, Legacy) unter Profil → Design; Logo in Papier/Terminal sitzt wieder im Rahmen – library.html (`kbPlace()`, `drawColls()`), server.py (`LOOK_LAYOUTS`), intro.js, i18n.js, tests/test_hardening.py
 - 2026-12-24 – 4.1.1 App merkt sich je Seite Stelle, Bereich, Filter und Aufgeklapptes (`kbMem`), nochmal Antippen scrollt nach oben, Kopf der Mediathek bleibt stehen, Zurück-Taste aus Unterseiten zur Übersicht; Startanimation ohne Sprung bei anderer Android-Schriftgröße – intro.js, popup.js, library.html, app.js, nav.js, MainActivity.kt
-- 2026-12-24 – 4.1.0 Startton zur Startanimation, einzeln abschaltbar, still bei Stumm/Vibration oder laufender Musik (`kbIntroSound()`, `Bridge.quiet`); Symbole in runden Flächen vollständig – intro.js, theme.css, app.js, library.html, MainActivity.kt
-- 2026-09-27 bis 12-24 – 1.0–4.1.0 Inhalt gleitet beim Seitenwechsel herein, Design „Verlauf“, Statuspunkt am Profilbild, eigene Farbe und „Schlicht“ als OLED-Design, Auswahl vereint, runde Knöpfe im Player, Umbenennen vor dem Herunterladen (Option `name`), Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player
+- 2026-09-27 bis 12-24 – 1.0–4.1.0 Startton, Inhalt gleitet beim Seitenwechsel herein, Design „Verlauf“, Statuspunkt am Profilbild, eigene Farbe und „Schlicht“ als OLED-Design, Auswahl vereint, runde Knöpfe im Player, Umbenennen vor dem Herunterladen (Option `name`), Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

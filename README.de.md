@@ -216,7 +216,7 @@ Jede Person hat ihren **eigenen Bereich**: eigener Ordner, eigene Mediathek, eig
 | **Schnellzugriff** | „Kinbox"-Button unter YouTube-Videos, schwebender Button auf TikTok, Instagram, X und Reddit (Ecke wählbar, pro Seite abschaltbar: Menü ▾ am Knopf oder *Einstellungen → Verhalten*), Rechtsklick, Tastenkürzel |
 | **Benachrichtigung** | wenn fertig – mit Knopf „Auf diesen PC speichern" |
 | **Aufbau der Webseite** | am Computer drei zur Auswahl (Profil → Design): **Seitenleiste** (Standard: Menü und Sammlungen links), **Kino** (großes Bild bis zum Rand, Menü schwebt darüber) und **Legacy** (wie bis Version 4.1); am Handy und in der App bleibt der Aufbau gleich |
-| **Nur ein Stück laden** | Im Erweiterungs-Fenster **Zuschneiden** aufklappen und Start und Ende eintragen (z. B. 0:40 bis 0:52), den Regler ziehen oder mit „jetzt“ die Stelle übernehmen, an der das Video gerade steht. Auf YouTube auch direkt im Menü des Kinbox-Knopfs: „Nur ein Stück laden …“. Das Stück bekommt einen eigenen Dateinamen und überschreibt nie das ganze Video |
+| **Nur ein Stück laden** | Im Erweiterungs-Fenster **Zuschneiden** aufklappen und Start und Ende eintragen (z. B. 0:40 bis 0:52), den Regler ziehen oder mit „jetzt“ die Stelle übernehmen, an der das Video gerade steht. Auf YouTube auch direkt im Menü des Kinbox-Knopfs: „Ausschnitt“. Das Stück bekommt einen eigenen Dateinamen und überschreibt nie das ganze Video |
 | **Erweiterungs-Fenster** | vier Seiten: Download, Warteschlange, kleine **Mediathek** (zuletzt Geladenes suchen und abspielen) und **Profil** (mit PIN wechseln, Design, Knöpfe auf Webseiten); beim Herunterladen gleich **in eine Sammlung** einsortieren; Kanal oder Playlist mit einem Schalter **abonnieren**; die Knöpfe auf YouTube, TikTok & Co. haben dasselbe Aussehen und kennen die Sammlung auch; Aufbau, Stil und Farbe kommen aus deinem Profil auf dem Server |
 | **Aussehen** | fünf Stile (Klassisch, Schlicht = Tiefschwarz für OLED, Papier, Terminal, Verlauf mit einer oder zwei Farben), acht fertige Farben und eine **eigene Farbe** aus dem Farbkreis oder per Hex-Code, schlichte Linien-Icons – Erweiterung: *Einstellungen → Aussehen*, Mediathek (pro Profil): *dein Profil → Design* |
 
@@ -296,7 +296,7 @@ Wird beim ersten Start angelegt. Nach Änderungen den Server neu starten.
 - **Windows Defender meldet `Kinbox.exe` als Trojaner (z. B. `Bearfoos!ml`)** – Fehlalarm der KI-Erkennung: Unsignierte Programme, die andere Programme herunterladen und mit Windows starten, wirken auf sie verdächtig. Versionen vor 3.5.1 lösten das häufiger aus (unsichtbares PowerShell); bitte aktualisieren. Die Datei kannst du bei Microsoft als Fehlalarm melden: [microsoft.com/wdsi/filesubmission](https://www.microsoft.com/wdsi/filesubmission). Der komplette Quellcode steht in `server/server.py`.
 - **„Sign in to confirm you're not a bot" / Instagram „login required"** – Cookies einrichten (siehe oben).
 - **Kein „Kinbox"-Button auf TikTok & Co.** – Seite neu laden und *Einstellungen → Knöpfe und Hinweise → Anzeigen auf* prüfen. Rechtsklick → „Mit Kinbox herunterladen" und das Popup funktionieren immer.
-- **Der schwebende Knopf verdeckt etwas** – Menü ▾ am Knopf → „Knopf in andere Ecke“ oder „Auf dieser Seite ausblenden“.
+- **Der schwebende Knopf verdeckt etwas** – Menü ▾ am Knopf → „Andere Ecke“ oder „Ausblenden“.
 - **Video spielt in der Mediathek nicht** – Format (z. B. MKV/H.265) kann der Browser nicht; „Auf dieses Gerät" laden oder MP4 wählen.
 - **Fehlerdetails** – in der Warteschlange beim Auftrag auf „⋯“ und dann auf „Details“ klicken.
 

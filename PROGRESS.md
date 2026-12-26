@@ -8,13 +8,14 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Aktueller Stand
 - Version **4.4.3** (Erweiterung 4.4.3) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.2: Löschen-Taste direkt im Player mit „Rückgängig“, Hinweis für Brave auf der Seite „Aktualisierung“, Spaß beim Logo.
-- In Arbeit auf Branch **`v4.4.4`** (noch kein PR): neuer Startton. Details in der PROGRESS.md dort.
+- Auf Branch **`v4.4.4`**, noch nicht veröffentlicht: neuer Startton (Erweiterung 4.4.4), Logo kommt dazu langsamer herein. Noch kein PR.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
+0. **4.4.4 veröffentlichen**, nur wenn der Nutzer es ausdrücklich sagt: PR von `v4.4.4` nach `main`, dann Tag. Vorher am echten Handy anhören (bisher Emulator: Ton spielt beim Kaltstart, Logo landet auf dem Schlag).
 0. **Erweiterungs-Update mit Server auf einem NAS prüfen:** Server auf 4.4.3 bringen, dann muss die Erweiterung 4.4.2 sich per „Aktualisieren“ selbst erneuern (erster echter Durchlauf). Fragt der Browser wirklich nach „bei jedem Besuch“? In Brave vorher den Schalter für die Ordnerauswahl einschalten.
 0. **An der echten Kinbox.exe prüfen:** Ordner `Erweiterung` erscheint (seit 4.4.0), Erweiterung einmal daraus laden, beim nächsten Update kommt sie von selbst mit (bisher in Chrome mit nachgestelltem Ordner geprüft; Inhalt der veröffentlichten exe geprüft, nicht gestartet). Außerdem „Nur ein Stück laden …“ auf echtem YouTube anklicken.
 0. **Neue Erweiterung im Alltag prüfen** (Nutzer wollte vor dem Release nicht testen): Knöpfe auf echtem TikTok/Instagram/X/Reddit, Abo und Sammlung mit der echten Mediathek. YouTube-Seite wurde in Chrome angesehen.
@@ -37,7 +38,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - Abonnieren im Fenster: `/api/info` nennt den Kanal (`channel_link()`, nur YouTube/TikTok), Vorlage folgt der gewählten Art (`subPreset()`), immer nur neue Videos.
 - Drei Entwürfe gezeigt; „Kacheln“ (Mosaik) nicht genommen.
 - WebView vergrößert bei geänderter Android-Schriftgröße kleine und große Schrift verschieden stark: Größen nachmessen (`getBoundingClientRect`), nie `getComputedStyle().fontSize` weiterrechnen.
-- Startton wird im Browser erzeugt (Web Audio) statt als Datei mitgeliefert – klein, keine fremden Rechte. Auf der Webseite bleibt er meist still, weil Browser Ton ohne Antippen sperren. In Brave geprüft: Steht „Ton“ in den Website-Einstellungen auf „Zulassen“, spielt er ohne Klick.
+- Startton ist seit 4.4.4 eine Datei (`startton.mp3`, selbst berechnet mit `branding/startton.py`, keine fremden Rechte); der frühere Web-Audio-Ton war zu dünn. Darf der Ton nicht sofort spielen, läuft die kurze stille Animation. Auf der Webseite bleibt er meist still, weil Browser Ton ohne Antippen sperren. In Brave geprüft: Steht „Ton“ in den Website-Einstellungen auf „Zulassen“, spielt er ohne Klick.
 - Seit 4.0 gemeinsame Bausteine in `theme.css`: `.switch` (Zeile mit Schalter rechts), `.prow` (Zeile mit Wert und Pfeil), `.plist`/`.pbox`, Felder als Pillen. Neue Seiten damit bauen, nicht eigene Varianten.
 - Seit 4.0 eine Auswahl statt Kacheln + Qualität + Presets: `choicesFor()` in popup.js (`set`/`on`/`over`). Eingebaute Presets gibt es nur noch für die Knöpfe auf Webseiten.
 - Gewählte Farbe unverfälscht: `--accent` für Flächen, `--accent2` für Symbole (nur bei zu wenig Kontrast angepasst), `--on` für Schrift darauf, alles in `theme.css` berechnet. VERWORFEN: Farbton im Verlauf drehen und Symbole aufhellen – Rot wurde dadurch Orange bzw. Lachs.
@@ -124,6 +125,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-26 – 4.4.4 neuer Startton (Aufbau, Schlag, zwei Töne), Animation mit Ton 4,1 s statt 3,3 s – startton.mp3, intro.js (`kbTone`), branding/startton.py, tests/test_intro.mjs
 - 2026-12-24 – 4.4.3 Spaß: fünfmal schnell aufs Kinbox-Logo klicken spielt ein Furzgeräusch (Webseite, Erweiterung, App) – furz.js (identisch in extension/lib/ und server/static/), tests/test_furz.mjs
 - 2026-12-24 – 4.4.3 Player: Löschen-Taste in der Knopfreihe statt unter „Mehr“, ein Klick ohne Nachfrage, 6 s „Rückgängig“ – library.html (`#pDelete`, `gone`, `toast()`), i18n.js
 - 2026-12-24 – 4.4.3 Brave: Seite „Aktualisierung“ erklärt die abgeschaltete Ordnerauswahl und öffnet den Schalter – options.html, options.js (`selfPanel()`), i18n.js, READMEs
@@ -137,5 +139,4 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 4.1.0 Inhalt gleitet beim Seitenwechsel weich von unten herein, Kopf und Leiste bleiben stehen (`kbUp()`; nicht bei „weniger Bewegung“) – intro.js, theme.css, popup.js, app.js, library.html
 - 2026-12-24 – 4.1.0 Startton zur Startanimation, einzeln abschaltbar, still bei Stumm/Vibration oder laufender Musik (`kbIntroSound()`, `Bridge.quiet`); Symbole in runden Flächen vollständig – intro.js, theme.css, app.js, library.html, MainActivity.kt
 - 2026-12-24 – 4.0.0 fünftes Design „Verlauf“ mit einer oder zwei Farben, Farbauswahl für Mediathek und Erweiterung gemeinsam (`kbColors()`) – theme.css, colorpick.js, theme.js, library.html, options.*, common.js, server.py, NavBar.kt, MainActivity.kt, nav.js, content/*, tests/test_hardening.py
-- 2026-12-24 – 4.0.0 Statuspunkt am großen Profilbild, Leiste der App zeigt denselben Stand; Profil bleibt ohne Server offen („App & Verbindung“ geht weiter) – library.html (`setOnline()`), nav.js, MainActivity.kt
-- 2026-09-27 bis 12-24 – 1.0–4.0.0 eigene Farbe und „Schlicht“ als OLED-Design, Auswahl vereint, runde Knöpfe im Player, Umbenennen vor dem Herunterladen (Option `name`), Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player
+- 2026-09-27 bis 12-24 – 1.0–4.0.0 Statuspunkt am Profilbild, eigene Farbe und „Schlicht“ als OLED-Design, Auswahl vereint, runde Knöpfe im Player, Umbenennen vor dem Herunterladen (Option `name`), Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

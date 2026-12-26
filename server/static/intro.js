@@ -2,7 +2,8 @@
 // und landet verkleinert genau auf dem Logo der Seite. Antippen oder eine Taste überspringt sie.
 // Liegt identisch in extension/lib/intro.js (für die App) und server/static/intro.js – beide gleich halten!
 // Muss im <head> aufgerufen werden; bis zum Ende trägt <html> die Klasse kb-intro (App: Leiste unten verborgen).
-// sound: Startton mitspielen (Browser lassen Ton ohne Antippen oft nicht zu – dann bleibt es still).
+// sound: Startton mitspielen. Mit Ton kommt das Logo langsamer herein und landet auf dem Schlag; ohne Ton (aus, stumm oder vom
+// Browser gesperrt) läuft die kurze Fassung – niemand wartet auf einen Ton, den er nicht hört.
 globalThis.kbIntro = ({ sound = false } = {}) => {
   const root = document.documentElement;
   if (document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -22,15 +23,16 @@ globalThis.kbIntro = ({ sound = false } = {}) => {
   root.classList.add("kb-intro", "kb-intro-brand");
   let over = false, audio = null, playing = null;
   if (sound) try { audio = new AudioContext(); } catch { /* ohne Ton */ }
+  const tone = audio && kbTone.ready(audio);
   const end = (skip) => {
     if (over) return;
     over = true; clearTimeout(safety);
     if (skip) playing?.stop();
-    if (audio) setTimeout(() => audio.close().catch(() => {}), skip || !playing ? 400 : 1500);   // sonst ausklingen lassen
+    if (audio) setTimeout(() => audio.close().catch(() => {}), skip || !playing ? 400 : 2200);   // sonst ausklingen lassen
     root.classList.remove("kb-intro", "kb-intro-brand");
     box.remove(); css.remove(); removeEventListener("keydown", cut, true);
   };
-  const safety = setTimeout(() => end(), 7000);   // egal was passiert: die Seite wird frei
+  const safety = setTimeout(() => end(), 8000);   // egal was passiert: die Seite wird frei
   const cut = () => end(true);
   box.addEventListener("pointerdown", cut);
   addEventListener("keydown", cut, true);
@@ -43,7 +45,9 @@ globalThis.kbIntro = ({ sound = false } = {}) => {
     let b = brand();
     if (!b) return end();
     await Promise.race([document.fonts.load('600 30px "Kinbox Name"', "Kinbox"), new Promise((r) => setTimeout(r, 400))]).catch(() => {});
+    const buf = await tone;
     if (over) return;
+    const slow = buf ? { fly: 1800, name: 40, glow: 1580, shine: 1100 } : { fly: 1000, name: 0, glow: 1680, shine: 750 };   // Millisekunden, passend zum Ton
     const L = b.querySelector(".logo"), N = b.querySelector(".appname");
     const small = L.getBoundingClientRect(), gap = N.getBoundingClientRect().left - small.right;
     const K = Math.min(84, innerWidth * .19) / small.width;   // Vergrößerung gegenüber dem Logo der Seite
@@ -68,16 +72,14 @@ globalThis.kbIntro = ({ sound = false } = {}) => {
     const run = (el, frames, duration, easing, delay = 0) => el.animate(frames, { duration, easing, delay, fill: "both" }).finished;
     lock.style.transform = mid;
     const width = name.getBoundingClientRect().width;
-    const began = performance.now();
-    audio?.resume().then(() => {                          // nur, wenn der Ton noch zum Bild passt
-      const late = (performance.now() - began) / 1000;
-      if (!over && late < .3) playing = kbIntroSound(audio, audio.currentTime + Math.max(.01, .06 - late));
-    }).catch(() => {});
+    const glow = (r, l) => ({ filter: `brightness(${l}) drop-shadow(0 0 ${r}px var(--accent))` });
+    lock.animate([glow(0, 1), { ...glow(18, 1.3), offset: .45 }, glow(0, 1)], { duration: slow.shine, easing: "ease-in-out", delay: slow.glow });
     try {
-      await run(logo, [{ transform: "scale(11)", opacity: 0 }, { transform: "scale(8)", opacity: 1, offset: .15 }, { transform: "scale(1)", opacity: 1 }], 1000, zoom, 80);
-      const slide = run(clip, [{ width: 0 }, { width: width + "px" }], 650, io);
-      const glow = (r, l) => ({ filter: `brightness(${l}) drop-shadow(0 0 ${r}px var(--accent))` });
-      run(lock, [glow(0, 1), { ...glow(18, 1.3), offset: .45 }, glow(0, 1)], 750, "ease-in-out", 600).catch(() => {});
+      const fly = logo.animate([{ transform: "scale(11)", opacity: 0 }, { transform: "scale(8)", opacity: 1, offset: .15 }, { transform: "scale(1)", opacity: 1 }], { duration: slow.fly, easing: zoom, delay: 80, fill: "both" });
+      await fly.ready;                                      // erst wenn das Bild wirklich losläuft, sonst eilt der Ton auf langsamen Geräten voraus
+      if (buf && !over) playing = kbTone.start(audio, buf, .08);
+      await fly.finished;
+      const slide = run(clip, [{ width: 0 }, { width: width + "px" }], 650, io, slow.name);
       await slide;
       await new Promise((r) => setTimeout(r, 620));
       if (over) return;
@@ -98,44 +100,32 @@ globalThis.kbIntro = ({ sound = false } = {}) => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", play); else play();
 };
 
-// Startton, im Browser erzeugt (keine Datei, keine fremden Rechte): leiser Luftzug, weicher Schlag, wenn das Logo landet,
-// zweiter Ton, wenn der Name herauskommt, Klang läuft aus (gut 3 s). ctx darf auch ein OfflineAudioContext sein.
-globalThis.kbIntroSound = (ctx, at = ctx.currentTime + .03) => {
-  const LAND = .78, NAME = 1.14;                       // Sekunden nach dem Start der Animation
-  const out = ctx.createGain(), room = ctx.createGain(), limit = ctx.createDynamicsCompressor();
-  out.gain.value = .62; out.connect(limit); limit.connect(ctx.destination);
-  for (const [time, pan] of [[.093, -.6], [.137, .6]]) {   // zwei kurze Echos links und rechts als kleiner Raum
-    const d = ctx.createDelay(1), back = ctx.createGain(), soft = ctx.createBiquadFilter(), side = ctx.createStereoPanner();
-    d.delayTime.value = time; back.gain.value = .46; soft.type = "lowpass"; soft.frequency.value = 2400; side.pan.value = pan;
-    room.connect(d); d.connect(soft); soft.connect(back); back.connect(d); soft.connect(side); side.connect(out);
-  }
-  room.gain.value = .3;
-  const env = (vol, t, attack, len) => {
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(.0001, at + t); g.gain.exponentialRampToValueAtTime(vol, at + t + attack);
-    g.gain.exponentialRampToValueAtTime(.0001, at + t + len);
-    g.connect(out); g.connect(room);
-    return g;
+// Startton startton.mp3 (liegt neben dieser Datei, erzeugt mit branding/startton.py): leiser Aufbau, der Schlag bei 1,62 s, wenn
+// das Logo landet, zweiter Ton bei 2,02 s, wenn der Name herauskommt, klingt bis 5,4 s aus.
+globalThis.kbTone = (() => {
+  const file = new URL("startton.mp3", document.currentScript?.src || location.href).href;
+  const within = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms, null))]);
+  const load = async (ctx) => { const r = await fetch(file); if (!r.ok) throw new Error(r.status); return ctx.decodeAudioData(await r.arrayBuffer()); };
+  return {
+    load,
+    /** Darf und kann der Ton gleich losgehen? → die Tondaten, sonst null (gesperrt: nach 250 ms klar, langsames Netz: nach 700 ms).
+     *  Die App sperrt den Ton nie, dort darf er auf langsamen Handys länger brauchen */
+    async ready(ctx) {
+      const app = !!globalThis.KinboxApp;
+      const data = load(ctx).catch(() => null);
+      return await within(ctx.resume().then(() => true, () => null), app ? 1200 : 250) ? within(data, app ? 800 : 450) : null;
+    },
+    start(ctx, buf, wait = 0) {
+      const src = ctx.createBufferSource(), vol = ctx.createGain();
+      src.buffer = buf; src.connect(vol); vol.connect(ctx.destination); src.start(ctx.currentTime + wait);
+      return { stop() { vol.gain.setTargetAtTime(0, ctx.currentTime, .05); }, src };
+    },
   };
-  const tone = (type, from, vol, t, attack, len, to) => {
-    const o = ctx.createOscillator();
-    o.type = type; o.frequency.setValueAtTime(from, at + t);
-    if (to) o.frequency.exponentialRampToValueAtTime(to, at + t + Math.min(len, .22));
-    o.connect(env(vol, t, attack, len)); o.start(at + t); o.stop(at + t + len + .05);
-  };
-  // Luftzug, während das Logo heranfliegt
-  const n = ctx.createBufferSource(), buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), data = buf.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  const air = ctx.createBiquadFilter(), g = ctx.createGain();
-  n.buffer = buf; air.type = "bandpass"; air.Q.value = .9;
-  air.frequency.setValueAtTime(260, at); air.frequency.exponentialRampToValueAtTime(3200, at + LAND);
-  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.2, at + LAND - .06); g.gain.exponentialRampToValueAtTime(.0001, at + LAND + .14);
-  n.connect(air); air.connect(g); g.connect(out); g.connect(room); n.start(at); n.stop(at + LAND + .2);
-  tone("sine", 128, .62, LAND, .008, .5, 49);                                      // weicher Schlag
-  for (const [f, v] of [[146.83, .13], [220, .1], [369.99, .06]]) tone("triangle", f, v, LAND, .09, 3.3);   // Klangteppich D-Dur
-  for (const [f, t] of [[440, LAND], [659.26, NAME]])                              // zwei Glockentöne
-    for (const [m, v] of [[1, .24], [2, .06], [3.01, .022]]) tone("sine", f * m, v, t, .006, 3 / Math.sqrt(m));
-  return { stop() { out.gain.setTargetAtTime(0, ctx.currentTime, .05); } };
+})();
+/** Startton allein anhören (Schalter in den Einstellungen) */
+globalThis.kbIntroSound = async (ctx) => {
+  const close = () => ctx.close().catch(() => {});
+  try { await ctx.resume(); kbTone.start(ctx, await kbTone.load(ctx)).src.onended = close; } catch { close(); }
 };
 
 // Seitenwechsel: Elemente von unten hereingleiten lassen (theme.css .kbup). Ein neuer Aufruf beginnt von vorn.

@@ -518,6 +518,10 @@ body.dropping main { outline: 3px dashed var(--accent); outline-offset: -6px; bo
   background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.22); border-bottom-width: 2px; }
 /* ---- Startseite: Bühne + Reihen (Klasse at-home auf <body>, solange nicht gesucht wird) */
 html, body { overflow-x: clip; }
+/* Keine Scrollleiste der Seite: kommt und geht sie (lange/kurze Seiten), rutscht alles. Platz freihalten (scrollbar-gutter) ließe
+   bei Verlauf, Clips und offenem Player rechts einen andersfarbigen Streifen stehen. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 ::selection { background: color-mix(in srgb, var(--accent) 45%, transparent); }
 :focus-visible { outline-color: var(--accent); }
 .scopes { overflow-x: auto; scrollbar-width: none; max-width: 100%; }

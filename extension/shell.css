@@ -3,6 +3,11 @@
    In der Android-App gibt es data-layout nicht – dort bleibt ui.css allein gültig. Farben und Bausteine: theme.css. */
 .vt, .vh, .libq, .av u, .noapp { display: none; }
 
+/* Fenster nie höher als 600 px werden lassen: Ragt beim Hereingleiten einer Seite (turn() in shell.js) auch nur kurz etwas unten heraus,
+   erzwingt der Browser eine Scrollleiste und alles springt. Gescrollt wird weiter innen, nur ohne sichtbare Leiste. */
+[data-layout], [data-layout] :is(body, #player) { scrollbar-width: none; }
+[data-layout]:has(> body.popup) { overflow: auto; }   /* eigener Wert, damit body selbst abschneidet; auto: auf kleinen Bildschirmen kommt man noch an den Knopf unten */
+
 [data-layout] {
   & body.popup { --side: 14px; position: relative; width: 400px; height: 600px; font-size: 14px; }
   & body.popup.window { width: 100%; height: 100vh; }

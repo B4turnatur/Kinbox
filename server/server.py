@@ -28,8 +28,8 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "4.4.4"
-EXT_VERSION = "4.4.4"      # = version in extension/manifest.json (Test prüft es); ältere Erweiterungen zeigen dann einen Hinweis
+APP_VERSION = "4.4.5"
+EXT_VERSION = "4.4.5"      # = version in extension/manifest.json (Test prüft es); ältere Erweiterungen zeigen dann einen Hinweis
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno

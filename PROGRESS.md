@@ -8,7 +8,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Aktueller Stand
 - Version **4.4.4** (Erweiterung 4.4.4) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.3: neuer Startton, Logo kommt dazu langsamer herein.
-- Auf Branch **`v4.4.5`**, noch nicht veröffentlicht: kein Springen mehr durch Scrollleisten (Erweiterung und Webseite). Noch kein PR.
+- Auf Branch **`v4.4.5`**, noch nicht veröffentlicht: kein Springen mehr durch Scrollleisten (Erweiterung und Webseite), dafür Zeitleiste am rechten Rand in langen Listen. Noch kein PR.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
@@ -127,6 +127,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-26 – 4.4.5 Zeitleiste mit Monat/Jahr am rechten Rand der Mediathek (Maus, Listen ab 12 Karten und 1,8 Fensterhöhen), klicken oder ziehen – library.html (`#times`, `drawTimes()`)
 - 2026-12-26 – 4.4.5 kein Springen beim Reiterwechsel: Erweiterungs-Fenster wird beim Hereingleiten nicht mehr höher als 600 px, keine Scrollleiste der Seite – shell.css, library.html
 - 2026-12-26 – 4.4.4 neuer Startton (Aufbau, Schlag, zwei Töne), Animation mit Ton 4,1 s statt 3,3 s – startton.mp3, intro.js (`kbTone`), branding/startton.py, tests/test_intro.mjs
 - 2026-12-24 – 4.4.3 Spaß: fünfmal schnell aufs Kinbox-Logo klicken spielt ein Furzgeräusch (Webseite, Erweiterung, App) – furz.js (identisch in extension/lib/ und server/static/), tests/test_furz.mjs
@@ -139,6 +140,5 @@ Siehe `CONTRIBUTING.md`.
 - 2026-12-24 – 4.2.1 Markierung gleitet beim Reiterwechsel, im Kino schiebt sich die ganze Seite nach links/rechts, Kino-Menü genau in der Seitenmitte, Kino mit Seite „Sammlungen“ – library.html (`markNav()`, `pageTurn()`, `showLib()`, `drawTiles()`), i18n.js
 - 2026-12-24 – 4.2.0 Webseite am PC mit drei Aufbauten zur Auswahl (Seitenleiste, Kino, Legacy) unter Profil → Design; Logo in Papier/Terminal sitzt wieder im Rahmen – library.html (`kbPlace()`, `drawColls()`), server.py (`LOOK_LAYOUTS`), intro.js, i18n.js, tests/test_hardening.py
 - 2026-12-24 – 4.1.1 App merkt sich je Seite Stelle, Bereich, Filter und Aufgeklapptes (`kbMem`), nochmal Antippen scrollt nach oben, Kopf der Mediathek bleibt stehen, Zurück-Taste aus Unterseiten zur Übersicht; Startanimation ohne Sprung bei anderer Android-Schriftgröße – intro.js, popup.js, library.html, app.js, nav.js, MainActivity.kt
-- 2026-12-24 – 4.1.0 Inhalt gleitet beim Seitenwechsel weich von unten herein, Kopf und Leiste bleiben stehen (`kbUp()`; nicht bei „weniger Bewegung“) – intro.js, theme.css, popup.js, app.js, library.html
 - 2026-12-24 – 4.1.0 Startton zur Startanimation, einzeln abschaltbar, still bei Stumm/Vibration oder laufender Musik (`kbIntroSound()`, `Bridge.quiet`); Symbole in runden Flächen vollständig – intro.js, theme.css, app.js, library.html, MainActivity.kt
-- 2026-09-27 bis 12-24 – 1.0–4.0.0 Design „Verlauf“, Statuspunkt am Profilbild, eigene Farbe und „Schlicht“ als OLED-Design, Auswahl vereint, runde Knöpfe im Player, Umbenennen vor dem Herunterladen (Option `name`), Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player
+- 2026-09-27 bis 12-24 – 1.0–4.1.0 Inhalt gleitet beim Seitenwechsel herein, Design „Verlauf“, Statuspunkt am Profilbild, eigene Farbe und „Schlicht“ als OLED-Design, Auswahl vereint, runde Knöpfe im Player, Umbenennen vor dem Herunterladen (Option `name`), Knöpfe als Pillen, Suchleiste mit Filter-Symbol, PIN-Eingabe, Leiste und Startanimation der App, Standardfarbe Blau, eigene Profilbilder, neues Logo, App-Update über den Server, Startseite, Clips, Mini-Player, automatische Sammlungen, Player mit Untertiteln, Server, Erweiterung, Mediathek, Profile, exe, Docker, Android-App, Bearbeiten, Sammlungen, Abos, Kapitel/Untertitel, TikTok-Sounds, Sicherheits-Prüfung, eigener Player

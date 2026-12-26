@@ -522,6 +522,28 @@ html, body { overflow-x: clip; }
    bei Verlauf, Clips und offenem Player rechts einen andersfarbigen Streifen stehen. */
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
+/* ---- Zeitleiste: Ersatz für die Scrollleiste in langen Listen (Maus). Zu sieht man nur den Strich, am rechten Rand klappt sie auf */
+#times { position: fixed; z-index: 4; top: var(--tt, 84px); right: 0; bottom: 20px; width: 24px; user-select: none; touch-action: none; }
+#times:is(:hover, .drag) { width: 104px; }
+.t-pill { position: absolute; inset: 0 8px 0 auto; width: 84px; border-radius: min(26px, var(--round)); border: 1px solid var(--line); background: color-mix(in srgb, var(--solid, var(--bg2)) 88%, transparent); backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0,0,0,.35); opacity: 0; transform: translateX(calc(100% + 12px)); transition: transform .45s cubic-bezier(.4, 0, .2, 1) .12s, opacity .3s .15s; pointer-events: none; }
+#times:is(:hover, .drag) .t-pill { opacity: 1; transform: none; transition-delay: 0s; }
+.t-in { position: absolute; inset: 18px 0; }
+.t-in > * { position: absolute; right: 26px; translate: 0 -50%; font-size: 11.5px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; opacity: 0; transform: translateX(16px); transition: opacity .2s, transform .2s, color .15s; }
+.t-in > b { font-size: 13px; color: var(--text); }
+.t-in > i { right: 12px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.t-in > i.y { width: 6px; height: 6px; right: 11px; color: var(--text); }
+#times:is(:hover, .drag) .t-in > * { opacity: 1; transform: none; transition: opacity .3s, transform .45s cubic-bezier(.2, .8, .2, 1), color .15s; transition-delay: calc(.06s + var(--p) * .22s), calc(.06s + var(--p) * .22s), 0s; }
+#times .t-in > .at { color: var(--accent2); }
+.t-now { position: absolute; right: 4px; top: 18px; width: 4px; height: 34px; margin-top: -17px; border-radius: 4px; background: var(--accent); opacity: .4; transition: width .4s cubic-bezier(.4, 0, .2, 1), height .3s, margin .3s, right .3s, opacity .4s; pointer-events: none; }
+#times.move .t-now { opacity: 1; }
+#times:is(:hover, .drag) .t-now { right: 70px; width: 22px; height: 4px; margin-top: -2px; opacity: 1; }   /* links im Feld, damit er nicht durch die Schrift läuft */
+.t-tip { position: absolute; right: 104px; top: 0; translate: 10px -50%; padding: 9px 16px; border-radius: min(20px, var(--round)); background: var(--grad); color: var(--on); font-size: 14px; font-weight: 650; line-height: 1.2; white-space: nowrap; opacity: 0;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35); transition: opacity .2s, translate .25s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+#times:is(:hover, .drag) .t-tip:not(:empty) { opacity: 1; translate: 0 -50%; }
+body:has(#playerDlg.mini[open]) #times { bottom: 280px; }
+@media (hover: none), (max-width: 760px) { #times { display: none; } }
+@media (prefers-reduced-motion: reduce) { #times * { transition: none !important; } }
 ::selection { background: color-mix(in srgb, var(--accent) 45%, transparent); }
 :focus-visible { outline-color: var(--accent); }
 .scopes { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
@@ -1376,6 +1398,7 @@ if (document.documentElement.classList.contains("in-app")) {
   </form>
 </dialog>
 
+<div id="times" aria-hidden="true" translate="no" hidden><div class="t-pill"><div class="t-in"></div></div><div class="t-now"></div><div class="t-tip"></div></div>
 <div class="toast" id="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 
 <script src="/static/i18n.js" data-auto></script>
@@ -1669,8 +1692,74 @@ function render() {
     : "Noch nichts heruntergeladen.<br>Tippe auf „＋ Link“ oder nutze die Browser-Erweiterung.";
   if (home) { $("#grid").innerHTML = ""; renderHome(); }
   else { stopHero(); $("#grid").innerHTML = cardsHtml(list); }
-  drawSel();
+  drawSel(); timesSoon();
   if (!$("dialog[open]:not(.mini)")) saveLib();
+}
+
+// ---- Zeitleiste: ganze Liste auf die Höhe des Fensters abgebildet. Marken nach Monat (bei kurzer Zeitspanne nach Tag), bei
+// Sortierung nach Name nach Buchstaben; bei Größe und Länge steht der Wert nur in der Blase an der Maus
+const times = $("#times"), timesIn = $(".t-in", times), timesNow = $(".t-now", times), timesTip = $(".t-tip", times);
+let timesRows = [], timesT, timesMoveT;                  // timesRows: [Anteil der Seitenhöhe, Text der Blase, Marke]
+const timesSoon = () => { clearTimeout(timesT); timesT = setTimeout(drawTimes, 60); };
+function drawTimes() {
+  const page = document.scrollingElement, H = page.scrollHeight, cards = [...$("#grid").children].filter((c) => c.matches(".card"));
+  const by = $("#sort").value, dated = by === "new" || by === "old";
+  times.hidden = inApp || cards.length < 12 || H < innerHeight * 1.8;
+  if (times.hidden) return;
+  const head = $("body > header"), fixed = /sticky|fixed/.test(getComputedStyle(head).position);
+  times.style.setProperty("--tt", (fixed ? head.offsetHeight : 0) + 12 + "px");
+  const known1 = new Map(items.map((x) => [x.id, x])), day = (e) => new Date(e.added * 1000);
+  const list = cards.map((c) => [(c.getBoundingClientRect().top + scrollY) / H, c.dataset.id ? known1.get(c.dataset.id) : albumItems(c.dataset.album)[0]]).filter((x) => x[1]);
+  const byDay = dated && new Set(list.map(([, e]) => day(e).getFullYear() * 12 + day(e).getMonth())).size < 3;
+  const text = (d, o) => d.toLocaleDateString(LANG, o);
+  timesRows = list.map(([y, e]) => {
+    if (by === "big") return [y, fmtBytes(e.size), null];
+    if (by === "long") return [y, fmtDur(e.duration), null];
+    if (by === "name") { const a = (shortTitle(e).match(/[\p{L}\p{N}]/u)?.[0] || "#").toUpperCase(); return [y, a, { key: a, big: a }]; }
+    const d = day(e), m = d.getFullYear() * 12 + d.getMonth();
+    return byDay ? [y, text(d, { day: "numeric", month: "long", year: "numeric" }), { key: m * 32 + d.getDate(), top: m, big: text(d, { month: "short" }), small: text(d, { day: "numeric" }) }]
+      : [y, text(d, { month: "long", year: "numeric" }), { key: m, top: d.getFullYear(), big: String(d.getFullYear()), small: text(d, { month: "short" }) }];
+  });
+  // Beschriftung nur, wo Platz ist: erst die großen (Jahr), dann die kleinen (Monat)
+  const h = times.clientHeight - 36, marks = [], used = [], free = (y, gap) => used.every((u) => Math.abs(u - y) >= gap);
+  let last = null, top = null;
+  for (const [y, , m] of timesRows) {
+    if (!m || m.key === last) continue;
+    marks.push({ y: y * h, m, big: m.top === undefined || m.top !== top }); last = m.key; top = m.top;
+  }
+  for (const k of marks) if (k.big && free(k.y, 17)) { used.push(k.y); k.label = 1; }
+  for (const k of marks) if (!k.big && k.m.small && free(k.y, 17)) { used.push(k.y); k.label = 1; }
+  let dot = -9;
+  timesIn.innerHTML = marks.map((k) => {
+    const at = `style="top:${k.y.toFixed(1)}px;--p:${(k.y / h).toFixed(2)}" data-k="${esc(k.m.key)}"`, d = k.big || k.y - dot >= 7;
+    if (d) dot = k.y;
+    return (k.label ? k.big ? `<b ${at}>${esc(k.m.big)}</b>` : `<span ${at}>${esc(k.m.small)}</span>` : "") + (d ? `<i class="${k.big ? "y" : ""}" ${at}></i>` : "");
+  }).join("");
+  moveTimes(); if (times.matches(":hover")) times.show?.();
+}
+const timesAt = (f) => { let a = 0, b = timesRows.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (timesRows[m][0] <= f) a = m; else b = m - 1; } return timesRows[a]; };
+function moveTimes() {
+  if (times.hidden) return;
+  const max = document.scrollingElement.scrollHeight - innerHeight, f = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+  timesNow.style.top = 18 + f * (times.clientHeight - 36) + "px";
+}
+addEventListener("scroll", () => {
+  moveTimes(); times.classList.add("move"); clearTimeout(timesMoveT); timesMoveT = setTimeout(() => times.classList.remove("move"), 900);
+}, { passive: true });
+addEventListener("resize", timesSoon);
+new ResizeObserver(timesSoon).observe($("#grid"));        // Karten bekommen ihre echte Höhe erst beim Hinscrollen
+{
+  const at = (ev) => { const r = times.getBoundingClientRect(); return Math.min(1, Math.max(0, (ev.clientY - r.top - 18) / (r.height - 36))); };
+  const go = (f, smooth) => { const to = f * (document.scrollingElement.scrollHeight - innerHeight); scrollTo({ top: to, behavior: smooth && !calm.matches && Math.abs(to - scrollY) < innerHeight * 4 ? "smooth" : "instant" }); };
+  let last = 0;
+  const show = times.show = (f = last) => {
+    const row = timesAt(last = f); if (!row) return;
+    timesTip.textContent = row[1]; timesTip.style.top = 18 + f * (times.clientHeight - 36) + "px";
+    for (const x of timesIn.children) x.classList.toggle("at", !!row[2] && x.dataset.k === String(row[2].key));
+  };
+  times.addEventListener("pointermove", (ev) => { const f = at(ev); show(f); if (times.classList.contains("drag")) go(f); });
+  times.addEventListener("pointerdown", (ev) => { if (ev.button) return; ev.preventDefault(); times.setPointerCapture(ev.pointerId); times.classList.add("drag"); show(at(ev)); go(at(ev), true); });
+  for (const n of ["pointerup", "pointercancel"]) times.addEventListener(n, () => times.classList.remove("drag"));
 }
 // Foto-Beiträge mit mehreren Dateien als eine Album-Karte
 function cardsHtml(list, max = Infinity) {

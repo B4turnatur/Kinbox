@@ -98,6 +98,7 @@ Runs on your PC, no cloud, no account. Just this PC or your whole home network.
 - **Your look**: five styles (Classic, Clean = pure black for OLED, Paper, Terminal, Gradient with one or two colours), eight accent colors plus **your own** from a colour wheel or hex code, clean line icons – in the extension under *Settings → Appearance*, in the library per profile under *your profile → Design*
 - **Home screen:** a large stage with the video you last started or the newest one (plays briefly on mute) plus rows to browse – continue watching, new for you, clips, from the family, favourites, your collections, music. **Surprise me** starts a random video
 - **Clips:** portrait videos (up to 10 minutes) full screen, swipe to the next. Tap = pause, double tap = favourite, ↑/↓ on a PC; optional autoplay
+- **Timeline:** in long lists on a PC, move the mouse to the right edge – a bar with months and years slides out; click or drag to jump there (sorted by name: letters)
 - **Delete with one click:** the "Delete" button in the player, no questions asked – for six seconds "Undo" brings the file back
 - **Mini player:** the ⌄ button in the player (key O) keeps video or music running in the corner while you browse
 - **Card preview:** move the mouse across a card to scrub through the video. **Ambient light:** the area behind the player picks up the colours of the picture (can be turned off under ⚙ in the player)

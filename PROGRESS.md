@@ -8,7 +8,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Aktueller Stand
 - Version **4.4.4** (Erweiterung 4.4.4) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.3: neuer Startton, Logo kommt dazu langsamer herein.
-- Auf Branch **`v4.4.5`**, noch nicht veröffentlicht: kein Springen mehr durch Scrollleisten (Erweiterung und Webseite), dafür Zeitleiste am rechten Rand in langen Listen. Noch kein PR.
+- Auf Branch **`v4.4.5`**, noch nicht veröffentlicht: kein Springen mehr durch Scrollleisten (Erweiterung und Webseite), dafür Zeitleiste am rechten Rand in langen Listen. Klick aufs Logo führt zu Start. Noch kein PR.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
@@ -102,7 +102,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 - App-Leiste unten (`NavBar.kt`) ist nativ, nicht Teil der Seiten – bleibt beim Seitenwechsel stehen und ist auch unter Dialogen der Mediathek sichtbar, funktioniert auch mit älteren Servern. `assets/nav.js` läuft in jeder eigenen Seite und meldet Bereich, Vollbild, Auftragszahl und Farben. Erweiterungs-Popup am PC bewusst unverändert (Kopfzeile nur per CSS in `app.js` umgebaut).
 - Android-App = WebView mit der Erweiterungs-Oberfläche (eine Codebasis). Docker: Prozess beendet sich nach Update, `restart: unless-stopped` startet neu.
 - Löschen im Player ohne Nachfrage, dafür 6 s rückgängig: Die Seite blendet die Datei aus und schickt `DELETE` erst danach (oder beim Schließen der Seite). Mehrfachauswahl fragt weiter nach.
-- VERWORFEN: Furzgeräusch künstlich erzeugen oder aus einem YouTube-Video nehmen – gewünscht war ein echter Sound; der von YouTube ist nur für privaten Gebrauch frei, das Repo verteilt aber an alle.
+- VERWORFEN: Geräusch bei fünf Klicks aufs Logo (4.4.3–4.4.4) – wieder entfernt; ein Klick aufs Logo führt jetzt zu Start.
 - Webseite und Erweiterung ohne sichtbare Scrollleiste der Seite. VERWORFEN: Platz mit `scrollbar-gutter` freihalten – bei Verlauf, Clips und offenem Player bleibt rechts ein andersfarbiger Streifen. VERWORFEN: `overflow: hidden` auf `<html>` der Erweiterung – auf kleinen Bildschirmen wäre der Download-Knopf unerreichbar.
 
 ## Wichtige Dateien
@@ -117,7 +117,6 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Testen
 Siehe `CONTRIBUTING.md`.
-- `furz.js` + `furz.mp3` (identisch in `extension/lib/` und `server/static/`) – Spaß beim Logo; Tonaufnahme CC BY 3.0, Quelle steht in beiden READMEs und muss bleiben
 
 ## Offene Probleme / Bugs
 - **Brave** hat die Ordnerauswahl (`showDirectoryPicker`) ab Werk abgeschaltet; seit 4.4.3 erklärt die Seite „Aktualisierung“ den Schalter (`brave://flags/#file-system-access-api`) und öffnet ihn. In leerem Brave-Testprofil geprüft, mit und ohne Schalter.
@@ -127,10 +126,10 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
+- 2026-12-26 – 4.4.5 Klick aufs Logo führt zu Start (Erweiterung: Download) – library.html, popup.js, shell.css
 - 2026-12-26 – 4.4.5 Zeitleiste mit Monat/Jahr am rechten Rand der Mediathek (Maus, Listen ab 12 Karten und 1,8 Fensterhöhen), klicken oder ziehen – library.html (`#times`, `drawTimes()`)
 - 2026-12-26 – 4.4.5 kein Springen beim Reiterwechsel: Erweiterungs-Fenster wird beim Hereingleiten nicht mehr höher als 600 px, keine Scrollleiste der Seite – shell.css, library.html
 - 2026-12-26 – 4.4.4 neuer Startton (Aufbau, Schlag, zwei Töne), Animation mit Ton 4,1 s statt 3,3 s – startton.mp3, intro.js (`kbTone`), branding/startton.py, tests/test_intro.mjs
-- 2026-12-24 – 4.4.3 Spaß: fünfmal schnell aufs Kinbox-Logo klicken spielt ein Furzgeräusch (Webseite, Erweiterung, App) – furz.js (identisch in extension/lib/ und server/static/), tests/test_furz.mjs
 - 2026-12-24 – 4.4.3 Player: Löschen-Taste in der Knopfreihe statt unter „Mehr“, ein Klick ohne Nachfrage, 6 s „Rückgängig“ – library.html (`#pDelete`, `gone`, `toast()`), i18n.js
 - 2026-12-24 – 4.4.3 Brave: Seite „Aktualisierung“ erklärt die abgeschaltete Ordnerauswahl und öffnet den Schalter – options.html, options.js (`selfPanel()`), i18n.js, READMEs
 - 2026-12-24 – 4.4.2 Erweiterung aktualisiert sich per Klick (oder von selbst), auch wenn Kinbox auf dem NAS läuft – lib/selfup.js, options.* (Seite „Aktualisierung“), background.js (`fetchUpdate()`), shell.js, tests/test_selfup.mjs

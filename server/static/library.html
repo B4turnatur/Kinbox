@@ -9,7 +9,6 @@
 <link rel="apple-touch-icon" href="/static/icon.png">
 <link rel="stylesheet" href="/static/theme.css">
 <script src="/static/intro.js"></script>
-<script src="/static/furz.js"></script>
 <script src="/static/colorpick.js" defer></script>
 <script>
 // Aussehen sofort setzen (sonst blitzt kurz das Standard-Design auf); gespeichert wird es im Profil
@@ -55,6 +54,7 @@ input:focus, select:focus { border-color: var(--accent); }
 header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .bar { max-width: 1280px; margin: 0 auto; padding: 12px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; margin-right: auto; }
+:is(body > header, #side) .brand :is(.logo, .appname) { cursor: pointer; user-select: none; }
 .logo { width: 30px; height: 30px; border-radius: 20%; display: grid; grid-template: 100% / 100%; place-items: center; background: url(/static/logo.svg) center / cover; }
 .names { display: flex; align-items: baseline; gap: 4px 10px; min-width: 0; }
 .stats { color: var(--muted); font-weight: 500; font-size: 13px; }
@@ -1825,6 +1825,11 @@ async function goScope(to, k = "") {
   if (document.documentElement.dataset.layout !== "kino" || scope === shown) scrollTo({ top: 0 });   // im Kino schiebt sich die alte Seite von ihrer Stelle aus hinaus
   load();
 }
+// Klick auf Logo oder Name: zurück zu Start (ist man schon dort: nach oben)
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(":is(body > header, #side) .brand :is(.logo, .appname)")) return;
+  if (scope === "home" && document.body.classList.contains("at-home")) scrollTo({ top: 0, behavior: calm.matches ? "instant" : "smooth" }); else goScope("home");
+});
 async function fillOwners() {
   if ($("#ownerFilter").options.length < 2) {
     try { const us = await api("/api/users"); $("#ownerFilter").innerHTML = `<option value="">Alle Personen</option>` + us.map((u) => `<option value="${esc(u.id)}">${esc(u.avatar + " " + u.name)}</option>`).join(""); } catch {}

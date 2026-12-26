@@ -195,6 +195,7 @@ function bindControls() {
     changed();
   });
   for (const tb of $$(".tab")) tb.addEventListener("click", () => showView(tb.dataset.view));
+  if (!globalThis.KinboxApp) for (const x of $$(".brand :is(.logo, .appname)")) x.addEventListener("click", () => showView("download"));   // Logo führt zur ersten Seite
 }
 
 function changed() {

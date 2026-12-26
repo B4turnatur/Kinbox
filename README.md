@@ -283,4 +283,4 @@ Contributing guide (German): [CONTRIBUTING.md](CONTRIBUTING.md) · current state
 
 ## License
 
-[MIT](LICENSE). Kinbox uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://github.com/mikf/gallery-dl), [ffmpeg](https://ffmpeg.org) and [deno](https://deno.com). They are installed separately and come with their own licenses. The "Kinbox" name is set in [Unbounded](https://github.com/googlefonts/unbounded) (SIL Open Font License 1.1). The hidden sound (`furz.mp3`) is a shortened, louder excerpt of ["farts, pieruja"](https://freesound.org/people/YleArkisto/sounds/425594/) by Yle Arkisto / Zache ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)).
+[MIT](LICENSE). Kinbox uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://github.com/mikf/gallery-dl), [ffmpeg](https://ffmpeg.org) and [deno](https://deno.com). They are installed separately and come with their own licenses. The "Kinbox" name is set in [Unbounded](https://github.com/googlefonts/unbounded) (SIL Open Font License 1.1).

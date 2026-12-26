@@ -22,6 +22,7 @@
   & .status > i { position: absolute; right: -2px; bottom: -2px; width: 13px; height: 13px; border: 2px solid var(--solid, var(--bg)); box-sizing: border-box; box-shadow: none !important; }
   & .logo { width: 34px; height: 34px; grid-template: 100% / 100%; }
   & .brand { gap: 10px; font-size: 18px; }
+  & .brand :is(.logo, .appname) { cursor: pointer; user-select: none; }
   & #linkBtn { display: none; margin: 0; }
 
   /* Reiter mit gleitender Markierung */

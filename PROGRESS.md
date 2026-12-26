@@ -8,6 +8,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 
 ## Aktueller Stand
 - Version **4.4.5** (Erweiterung 4.4.5) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.4: Zeitleiste in langen Listen, kein Springen mehr durch Scrollleisten, Klick aufs Logo führt zu Start.
+- In Arbeit auf Branch **`v4.4.6`** (noch kein PR): neues Menü am Kinbox-Knopf. Details in der PROGRESS.md dort.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.

@@ -203,7 +203,7 @@ summary.prow::-webkit-details-marker { display: none; }
 .cp-hex.invalid { border-color: var(--err) !important; }
 .cp-dark[hidden] { display: none !important; }
 .cp-rgb { flex: none; font-variant-numeric: tabular-nums; }
-.ownc { position: relative; background: conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; }
+.ownc { position: relative; background: conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) border-box !important; }   /* border-box: sonst wiederholt sich der Farbkreis unter dem durchsichtigen Rand */
 .ownc::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--ownc, var(--bg2)); }
 /* Vorschau der Designs: kleine Seite mit Zeile, ausgewählter Pille und großem Knopf */
 .look { gap: 6px !important; padding: 11px !important; }

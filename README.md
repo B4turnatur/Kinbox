@@ -99,6 +99,7 @@ Runs on your PC, no cloud, no account. Just this PC or your whole home network.
 - **Home screen:** a large stage with the video you last started or the newest one (plays briefly on mute) plus rows to browse – continue watching, new for you, clips, from the family, favourites, your collections, music. **Surprise me** starts a random video
 - **Clips:** portrait videos (up to 10 minutes) full screen, swipe to the next. Tap = pause, double tap = favourite, ↑/↓ on a PC; optional autoplay
 - **Timeline:** in long lists on a PC, move the mouse to the right edge – a bar with months and years slides out; click or drag to jump there (sorted by name: letters)
+- **Month dividers:** when sorted by date, every month gets its own heading with a line (“December”, “November” …; earlier years with the year)
 - **Delete with one click:** the "Delete" button in the player, no questions asked – for six seconds "Undo" brings the file back
 - **Mini player:** the ⌄ button in the player (key O) keeps video or music running in the corner while you browse
 - **Card preview:** move the mouse across a card to scrub through the video. **Ambient light:** the area behind the player picks up the colours of the picture (can be turned off under ⚙ in the player)

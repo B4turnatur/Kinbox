@@ -98,6 +98,10 @@ main { max-width: 1280px; margin: 0 auto; padding: 16px; }
 /* Große Mediatheken: Karten außerhalb des Bildschirms nicht layouten/zeichnen */
 .grid > .card { content-visibility: auto; contain-intrinsic-size: auto 200px; }   /* ≈ echte Kartenhöhe, sonst springt der Scrollbalken */
 @media (max-width: 560px) { .grid > .card { contain-intrinsic-size: auto 155px; } }
+/* Trennlinie je Monat (monthLine) */
+.month { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 16px 0 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.month:first-child { margin-top: 0; }
+.month::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 #pipHold { position: fixed; width: 1px; height: 1px; left: 0; bottom: 0; opacity: 0; pointer-events: none; overflow: hidden; }
 .thumb .badge { position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,.78); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 5px; }
 .thumb .kind { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,.65); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 5px; font-weight: 600; }
@@ -734,6 +738,8 @@ body:has(#playerDlg.mini) main { padding-bottom: 260px; }   /* letzte Reihe nich
   & .row-s { margin-top: 38px; }
   & .row-h { margin-bottom: 14px; }
   & .row-h h2 { font-size: 23px; letter-spacing: -.016em; }
+  & .month { font-size: 21px; letter-spacing: -.012em; margin-top: 14px; }
+  & .month:first-child { margin-top: 0; }
   & .notice { margin-top: 4px; }
   & .selbar { width: max-content; max-width: calc(100vw - var(--side, 0px) - 20px); border-radius: min(32px, var(--round)); }
 
@@ -1691,7 +1697,7 @@ function render() {
     : inApp ? "Noch nichts heruntergeladen.<br>Tippe unten auf „Download“ und füge einen Link ein."
     : "Noch nichts heruntergeladen.<br>Tippe auf „＋ Link“ oder nutze die Browser-Erweiterung.";
   if (home) { $("#grid").innerHTML = ""; renderHome(); }
-  else { stopHero(); $("#grid").innerHTML = cardsHtml(list); }
+  else { stopHero(); $("#grid").innerHTML = cardsHtml(list, Infinity, !inApp && !q && (s === "new" || s === "old") ? monthLine() : undefined); }
   drawSel(); timesSoon();
   if (!$("dialog[open]:not(.mini)")) saveLib();
 }
@@ -1761,12 +1767,23 @@ new ResizeObserver(timesSoon).observe($("#grid"));        // Karten bekommen ihr
   times.addEventListener("pointerdown", (ev) => { if (ev.button) return; ev.preventDefault(); times.setPointerCapture(ev.pointerId); times.classList.add("drag"); show(at(ev)); go(at(ev), true); });
   for (const n of ["pointerup", "pointercancel"]) times.addEventListener(n, () => times.classList.remove("drag"));
 }
+// Trennlinie vor der ersten Karte jedes Monats; das Jahr steht nur dabei, wenn es nicht das laufende ist.
+// Nicht bei der Suche: wenige Treffer aus vielen Monaten würden das Raster zerreißen
+function monthLine() {
+  let last = "";
+  return (e) => {
+    const d = new Date(e.added * 1000), key = d.getFullYear() + "-" + d.getMonth();
+    if (key === last) return "";
+    last = key;
+    return `<h2 class="month" translate="no">${esc(d.toLocaleDateString(LANG, { month: "long", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }))}</h2>`;
+  };
+}
 // Foto-Beiträge mit mehreren Dateien als eine Album-Karte
-function cardsHtml(list, max = Infinity) {
+function cardsHtml(list, max = Infinity, before = () => "") {
   const groups = {}, seen = new Set();
   for (const e of list) if (e.album) (groups[e.album] ||= []).push(e);
   return list.filter((e) => !e.album || groups[e.album].length < 2 || (!seen.has(e.album) && seen.add(e.album))).slice(0, max)
-    .map((e) => e.album && groups[e.album].length > 1 ? albumCard(e) : cardHtml(e)).join("");
+    .map((e) => before(e) + (e.album && groups[e.album].length > 1 ? albumCard(e) : cardHtml(e))).join("");
 }
 // Angehängte Hashtags stören als Titel auf Karten („Katze im Schnee #cat #fyp“) – gesucht wird weiter auch danach
 const TAGS_END = /(?:\s*#[\p{N}_]*\p{L}[\p{L}\p{N}_]*)+\s*$/u;

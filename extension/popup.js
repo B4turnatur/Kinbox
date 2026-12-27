@@ -10,9 +10,11 @@ const isWindow = params.get("window") === "1";
 if (isWindow) document.body.classList.add("window");
 const inApp = !!globalThis.KinboxApp;          // läuft in der Android-App (android/)
 const DEVICE = inApp ? "Aufs Handy" : "Auf PC";
+const logins = inApp ? null : await import("./lib/logins.js");   // Anmeldung für Instagram & Co. mitgeben
 const shell = inApp ? null : await import("./lib/shell.js");   // Rahmen am PC: Reiter, kleine Mediathek, Profil
 
 let settings;
+let server = null;           // laufende Anfrage „wer bin ich?“ (checkServer)
 let opts;                    // aktuelle Optionen (werden an den Server geschickt)
 let info = null;             // Antwort von /api/info
 let tabId = null;
@@ -64,7 +66,7 @@ async function init() {
   bindPlaylist();
   bindQueue();
   render();
-  checkServer();
+  server = checkServer();
   if ($("#url").value) loadInfo();
   else showEmpty();
   if (params.has("cut")) startCut(Number(params.get("cut")));
@@ -72,6 +74,7 @@ async function init() {
   bindClipboard();
   bindPlace();
   if (["queue", "library", "profile"].includes(params.get("view"))) showView(params.get("view")); else { globalThis.kbUp?.($("#view-download"), $("#actionbar")); pollJobs(); }
+  if (params.get("open") === "logins") server.then(() => shell?.openLogins());
   document.body.classList.add("kbready");
   shell?.onView(currentView);
 }
@@ -544,6 +547,7 @@ async function loadInfo() {
   updateTrimUi();
   render();
   try {
+    if (logins?.loginSite(url)) await chrome.runtime.sendMessage({ type: "loginSync", url }).catch(() => {});   // eingeschaltet: erst auffrischen
     const data = await api("/api/info", { method: "POST", body: { url }, timeout: 90000, settings });
     if (seq !== infoSeq) return;
     // Profil ohne abrufbare Videos: nur das Profilbild anbieten · Foto-Beitrag: keine Video-Infos (Qualität, Kapitel …)
@@ -571,6 +575,18 @@ async function loadInfo() {
   } catch (e) {
     if (seq !== infoSeq) return;
     showMedia({ title: prefill.title || url, sub: new URL(url).hostname, thumb: prefill.thumbnail, error: e.message });
+    if (logins?.wantsLogin(url, e.message)) {
+      await server;                                        // wer verbunden ist, weiß erst /api/ping
+      const site = logins.loginSite(url);
+      if (seq === infoSeq && shell.canGiveLogin() && !await shell.loginGiven(site)) {
+        $("#infoError").textContent = logins.plainError(url, splitError(e.message).short);
+        const b = document.createElement("button");
+        b.className = "link";
+        b.textContent = `${logins.LOGIN_SITES[site].name}-Anmeldung mitgeben`;
+        b.onclick = async () => { if (await shell.giveLogin(site)) loadInfo(); };
+        $("#infoError").append(" ", b);
+      }
+    }
     if (e.status === 0 || e.status === 401) {   // Server weg oder Token falsch: direkt zu den Einstellungen
       const b = document.createElement("button");
       b.className = "link";
@@ -892,6 +908,8 @@ async function checkServer() {
     const look = await syncLook(p.user);
     if (look) Object.assign(settings, look);
     shell?.setUser(p.user || null);
+    shell?.setLogins(p);
+    lastJobsJson = "";                                     // Knopf „Anmeldung mitgeben“ hängt davon ab
     shell?.updateHint(p);
     if (p.user && shell) st.title = `${p.user.name} · ` + st.title;
     else if (p.user) {
@@ -967,7 +985,13 @@ async function renderJobs(jobs) {
   for (const id of openLogs) {
     try { logs[id] = (await api("/api/jobs/" + id, { settings })).log; } catch { openLogs.delete(id); }
   }
-  const json = JSON.stringify([jobs, logs, [...confirmDelete], [...openMenus]]);
+  const offer = {};                                        // Auftrag → Seite, deren Anmeldung noch fehlt
+  if (shell?.canGiveLogin()) for (const j of jobs) {
+    if (j.status !== "error" || !shell.canGiveLogin(j.owner) || !logins.wantsLogin(j.url, j.error)) continue;
+    const site = logins.loginSite(j.url);
+    if (!await shell.loginGiven(site)) offer[j.id] = site;
+  }
+  const json = JSON.stringify([jobs, logs, offer, [...confirmDelete], [...openMenus]]);
   if (json === lastJobsJson) return;
   lastJobsJson = json;
   $("#noJobs").hidden = jobs.length > 0;
@@ -991,9 +1015,11 @@ async function renderJobs(jobs) {
     meta.push(escapeHtml(o.mode === "audio" ? (o.audioFormat || "").toUpperCase() : o.mode === "thumbnail" ? "Bild"
       : o.convert?.type === "gif" ? "GIF" : o.convert?.type === "small" ? `≤ ${o.convert.targetMB} MB` : (!o.quality || o.quality === "best" ? "Beste" : qualityLabel(+o.quality))));
     const acts = [], extra = [], err = splitError(j.error);
+    if (shell?.canGiveLogin()) err.short = logins.plainError(j.url, err.short);
     if (j.status === "scheduled") acts.push(`<button class="act" data-act="start">${icon("play")} Jetzt starten</button>`);
     if (["running", "queued", "scheduled"].includes(j.status)) acts.push(`<button class="act" data-act="cancel">Abbrechen</button>`);
     if (j.status === "finished" && j.files.some((f) => f.exists)) acts.push(`<button class="act" data-act="save">${icon("download")} ${DEVICE}${j.files.length > 1 ? ` (${j.files.length})` : ""}</button>`);
+    if (offer[j.id]) acts.push(`<button class="act" data-act="login" data-site="${offer[j.id]}">${icon("key")} ${logins.LOGIN_SITES[offer[j.id]].name}-Anmeldung mitgeben</button>`);
     if (j.status === "error" || j.status === "cancelled") acts.push(`<button class="act" data-act="retry">${icon("refresh")} Nochmal</button>`);
     if (!["running", "queued", "scheduled"].includes(j.status)) {
       extra.push(`<button class="act" data-act="remove">Aus der Liste</button>`);
@@ -1039,7 +1065,7 @@ function bindQueue() {
     try {
       if (act === "cancel") await api(`/api/jobs/${id}/cancel`, { method: "POST", settings });
       if (act === "start") await api(`/api/jobs/${id}/start`, { method: "POST", settings });
-      if (act === "retry") {
+      if (act === "retry" || (act === "login" && await shell.giveLogin(b.dataset.site))) {
         const j = await api(`/api/jobs/${id}/retry`, { method: "POST", settings });
         chrome.runtime.sendMessage({ type: "track", id: j.id, saveToPc: !!j.options?.saveToPc, title: j.title });
       }

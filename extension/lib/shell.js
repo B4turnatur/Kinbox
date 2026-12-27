@@ -4,6 +4,7 @@
 import {
   api, getSettings, saveSettings, serverBase, libraryUrl, escapeHtml, userPic, icon, fmtTime, fmtBytes, ACCENTS, newer, folderVersion,
 } from "./common.js";
+import { LOGIN_SITES, loginStates, loginOn, loginOff } from "./logins.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -90,6 +91,9 @@ export async function setUser(user, text = "") {
   $("#whoami").innerHTML = user ? avatarHtml(user, base) : `<span class="av none">${icon("user")}</span>`;
   drawProfile(base);
 }
+/** Kennt der Server die Anmeldungen (ab 4.5)? Sonst bleibt die Zeile im Profil weg. */
+let canLogin = false;
+export function setLogins(ping) { canLogin = Array.isArray(ping?.logins); drawLogins(); }
 /** Neue Version der Erweiterung? Liegt sie schon im Ordner, genügt ein Neustart; sonst (anderer PC) Download anbieten */
 export async function updateHint(ping) {
   const have = chrome.runtime.getManifest().version, disk = await folderVersion(), box = $("#updHint");
@@ -267,17 +271,61 @@ function bindProfile() {
   $("#profRows").innerHTML = fold("pSwitch", "swap", "Profil wechseln", `<div id="pList"></div>`)
     + fold("pLook", "palette", "Design", `<div id="pDesign"></div>`)
     + fold("pSites", "video", "Knöpfe auf Webseiten", sw("showYoutubeButton", "Unter YouTube-Videos") + sw("showSocialButtons", "Auf TikTok, Instagram, X und Reddit"))
+    + fold("pLogins", "key", "Anmeldungen", `<div class="sub">Manche Seiten zeigen Bilder und Videos nur, wenn man angemeldet ist. Hier gibst du Kinbox deine Anmeldung aus diesem Browser mit. Sie bleibt von selbst aktuell.</div>
+      ${Object.entries(LOGIN_SITES).map(([k, s]) => `<label class="switch"><input type="checkbox" data-login="${k}"><span></span><div><b translate="no">${s.name}</b><small></small></div></label>`).join("")}
+      <div class="sub">Die Anmeldung liegt nur auf deinem Kinbox-Server und gilt nur für dein Profil. Ausschalten oder im Browser abmelden löscht sie dort wieder.</div>`)
     + sw("notify", "Benachrichtigen, wenn fertig", "chat")
     + row("pKeys", "bolt", "Tastenkürzel") + row("pAll", "settings", "Server und alle Einstellungen");
   $("#pAll").onclick = () => chrome.runtime.openOptionsPage();
   $("#pKeys").onclick = () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
   look = designUi($("#pDesign"), ctx.settings);
   $("#pSwitch").addEventListener("toggle", () => { if ($("#pSwitch").open) listProfiles(); });
+  chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.logins) drawLogins(); });
   $("#profRows").addEventListener("change", (e) => {
+    if (e.target.dataset.login) return toggleLogin(e.target);
     const k = e.target.dataset.set; if (!k) return;
     ctx.settings()[k] = e.target.checked; saveSettings({ [k]: e.target.checked }); drawProfile();
   });
 }
+/** Anmeldung einer Seite einschalten – aus einem Klick heraus aufrufen. true = Kinbox hat sie jetzt */
+export async function giveLogin(site) {
+  const user = who?.user?.id, name = LOGIN_SITES[site].name;
+  if (!user || !canLogin) { ctx.toast(user ? "Dafür braucht dein Kinbox-Server erst ein Update" : "Nicht mit Kinbox verbunden", true); return false; }
+  try {
+    const r = await loginOn(user, site, ctx.settings());
+    if (r === "ok") ctx.toast(globalThis.t(`${name}-Anmeldung übernommen`));
+    else if (r === "out") { ctx.toast(globalThis.t(`Melde dich im Browser bei ${name} an – Kinbox übernimmt es dann von selbst`)); chrome.tabs.create({ url: `https://www.${LOGIN_SITES[site].domains[0]}/`, active: false }); }
+    else ctx.toast("Server nicht erreichbar. Läuft er und stimmt die Adresse?", true);
+    return r === "ok";
+  } catch (e) { ctx.toast(e.message, true); return false; } finally { drawLogins(); }
+}
+export const loginGiven = async (site) => !!who?.user && !!(await loginStates(who.user.id))[site];
+/** owner: Besitzer eines Auftrags – der Admin sieht auch die der anderen, mitgeben kann er nur seine eigene Anmeldung */
+export const canGiveLogin = (owner) => canLogin && !!who?.user && (!owner || owner === who.user.id);
+async function toggleLogin(box) {
+  const site = box.dataset.login;
+  box.disabled = true;
+  try {
+    if (box.checked) await giveLogin(site);
+    else { await loginOff(who.user.id, site, ctx.settings()); ctx.toast("Anmeldung gelöscht"); }
+  } catch (e) { ctx.toast(e.message, true); }
+  box.disabled = false;
+  drawLogins();
+}
+const LOGIN_TEXT = { ok: "Aktuell", out: "Im Browser nicht angemeldet", wait: "Wird übergeben, sobald der Server erreichbar ist" };
+async function drawLogins() {
+  const card = $("#pLogins"); if (!card) return;
+  card.hidden = !canGiveLogin();
+  if (card.hidden) return;
+  const st = await loginStates(who.user.id), on = Object.keys(st).filter((k) => st[k]);
+  for (const box of $$("[data-login]", card)) {
+    const s = st[box.dataset.login], small = $("small", box.parentElement);
+    box.checked = !!s; small.textContent = LOGIN_TEXT[s] || ""; small.hidden = !s;
+  }
+  $("summary em", card).textContent = on.length ? on.map((k) => LOGIN_SITES[k].name).join(", ") : "keine";
+}
+/** Fenster mit ?open=logins (aus einer Benachrichtigung): die Zeile gleich aufklappen */
+export function openLogins() { $("#pLogins").open = true; $("#pLogins").scrollIntoView({ block: "start" }); }
 async function drawProfile(b) {
   const s = ctx.settings(), u = who?.user, at = b ?? await serverBase(s);
   $("#profHead").innerHTML = `<span class="avdot ${u ? "on" : "off"}">${u ? avatarHtml(u, at, "xl") : `<span class="av xl none">${icon("user")}</span>`}</span>
@@ -289,6 +337,7 @@ async function drawProfile(b) {
   $("#pSites summary em").textContent = s.showYoutubeButton || s.showSocialButtons ? "an" : "aus";
   $("#pLook summary em").textContent = `${LAYOUTS.find(([k]) => k === s.layout)?.[1] || "Seitenleiste"}`;
   look.draw();
+  drawLogins();
 }
 async function listProfiles() {
   const box = $("#pList");

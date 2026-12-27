@@ -28,8 +28,8 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, request, send_file
 
-APP_VERSION = "4.4.8"
-EXT_VERSION = "4.4.8"      # = version in extension/manifest.json (Test prüft es); ältere Erweiterungen zeigen dann einen Hinweis
+APP_VERSION = "4.5.0"
+EXT_VERSION = "4.5.0"      # = version in extension/manifest.json (Test prüft es); ältere Erweiterungen zeigen dann einen Hinweis
 FROZEN = getattr(sys, "frozen", False)   # Kinbox.exe (PyInstaller)
 BASE_DIR = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"            # nur Kinbox.exe: yt-dlp, ffmpeg, deno
@@ -497,24 +497,123 @@ def cookies_for(user: dict | None) -> bool:
     return user is None or user.get("role") == "admin" or SETTINGS.get("cookies_all_profiles", True) is not False
 
 
-def cookie_args(work: Path, url: str = "", user: dict | None = None) -> list[str]:
-    """Kopiert cookies_file nach work/ – yt-dlp schreibt Cookies am Ende zurück; bei schreibgeschützter
-    oder gleichzeitig genutzter Originaldatei gab das „Errno 13 Permission denied“."""
-    check_private_url(url, user)
-    if not cookies_for(user):
-        return []
+def shared_cookies(user: dict | None) -> Path | None:
+    """Die gemeinsame cookies.txt (vom Admin hochgeladen), wenn dieses Profil sie nutzen darf."""
     src = Path(SETTINGS.get("cookies_file") or "")
-    if not str(src).strip() or str(src) == ".":
-        return []
+    if not cookies_for(user) or not str(src).strip() or str(src) == ".":
+        return None
     if src.is_dir():
         src = src / "cookies.txt"
     if not src.is_file():
         print(f"[Kinbox] cookies_file nicht gefunden: {src}", flush=True)
+        return None
+    return src
+
+
+# ---- Anmeldungen, die die Browser-Erweiterung übergibt (extension/lib/logins.js): je Profil eine eigene Datei,
+# gilt nur für dessen Downloads. YouTube fehlt absichtlich: dort riskiert man mit dem eigenen Konto eine Sperre.
+LOGIN_SITES = {          # Seite → (Domains, Cookie, an dem man die Anmeldung erkennt)
+    "instagram": (("instagram.com",), "sessionid"), "tiktok": (("tiktok.com",), "sessionid"),
+    "x": (("x.com", "twitter.com"), "auth_token"), "reddit": (("reddit.com",), "reddit_session"),
+    "facebook": (("facebook.com",), "xs"),
+}
+LOGINS_LOCK = threading.Lock()
+
+
+def login_file(uid: str) -> Path:
+    return DATA_DIR / f"cookies-{uid}.txt"
+
+
+def cookie_rows(text: str) -> dict[tuple, str]:
+    """cookies.txt (Netscape-Format) → {(Domain, Pfad, Name): Zeile}. „#HttpOnly_“ davor macht kein anderes Cookie daraus."""
+    rows = {}
+    for line in text.replace("\r", "").split("\n"):
+        f = line.split("\t")
+        if len(f) == 7 and not (line.startswith("#") and not line.startswith("#HttpOnly_")):
+            rows[(f[0].removeprefix("#HttpOnly_"), f[2], f[5])] = line
+    return rows
+
+
+def cookie_text(rows) -> str:
+    return "# Netscape HTTP Cookie File\n" + "\n".join(rows) + "\n"
+
+
+def _domain_site(domain: str) -> str:
+    d = domain.lower().lstrip(".")
+    return next((k for k, (doms, _) in LOGIN_SITES.items() if any(d == x or d.endswith("." + x) for x in doms)), "")
+
+
+def cookie_site(row: str) -> str:
+    return _domain_site(row.split("\t")[0].removeprefix("#HttpOnly_"))
+
+
+def login_rows(user: dict | None) -> list[str]:
+    if not user:
+        return []
+    try:
+        return list(cookie_rows(login_file(user["id"]).read_text(encoding="utf-8")).values())
+    except OSError:
+        return []
+
+
+def login_sites(user: dict) -> list[str]:
+    return sorted({cookie_site(r) for r in login_rows(user)})
+
+
+def cookie_state(user: dict | None) -> str:
+    """Für den Info-Cache: andere Anmeldung, andere Antwort der Seite."""
+    try:
+        own = f"{user['id']}@{login_file(user['id']).stat().st_mtime_ns}" if user else ""
+    except OSError:
+        own = ""
+    return f"{cookies_for(user)}|{own}"
+
+
+def login_save(user: dict, site: str, cookies: list | None):
+    """Anmeldung einer Seite komplett ersetzen (cookies = Liste aus chrome.cookies) bzw. mit None vergessen."""
+    new = []
+    if cookies is not None:
+        for c in cookies[:300]:
+            c = c if isinstance(c, dict) else {}
+            name, value, domain, path = (c.get(k) if isinstance(c.get(k), str) else "" for k in ("name", "value", "domain", "path"))
+            if not name or len(name) + len(value) > 8192 or re.search(r"[\x00-\x1f\x7f]", name + value + domain + path):
+                continue
+            if _domain_site(domain) != site or not re.fullmatch(r"\.?[A-Za-z0-9.-]+", domain) or not path.startswith("/"):
+                continue
+            exp = c.get("expirationDate")
+            exp = int(exp) if isinstance(exp, (int, float)) and 0 < exp < 1e11 else 0
+            host = bool(c.get("hostOnly"))
+            new.append("\t".join((domain.lstrip(".") if host else "." + domain.lstrip("."), "FALSE" if host else "TRUE", path,
+                                  "TRUE" if c.get("secure") else "FALSE", str(exp), name, value)))
+        if not any(r.split("\t")[5] == LOGIN_SITES[site][1] and r.split("\t")[6] for r in new):
+            raise OptionError("Du bist auf dieser Seite im Browser nicht angemeldet")
+    with LOGINS_LOCK:
+        rows = [r for r in login_rows(user) if cookie_site(r) != site] + new
+        f = login_file(user["id"])
+        if not rows:
+            return f.unlink(missing_ok=True)
+        tmp = f.with_name(f"{f.name}.{uuid.uuid4().hex[:8]}.tmp")
+        with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8", newline="\n") as out:
+            out.write(cookie_text(rows))
+        replace_file(tmp, f)
+
+
+def cookie_args(work: Path, url: str = "", user: dict | None = None) -> list[str]:
+    """Kopiert cookies_file nach work/ – yt-dlp schreibt Cookies am Ende zurück; bei schreibgeschützter
+    oder gleichzeitig genutzter Originaldatei gab das „Errno 13 Permission denied“."""
+    check_private_url(url, user)
+    src, own = shared_cookies(user), login_rows(user)
+    if not src and not own:
         return []
     work.mkdir(parents=True, exist_ok=True)
     dst = work / "cookies.txt"
     try:
-        shutil.copyfile(src, dst)
+        if own:          # eigene Anmeldung schlägt die gemeinsame Datei – je Seite ganz, nie zwei Konten gemischt
+            sites = {cookie_site(r) for r in own}
+            shared = cookie_rows(src.read_text(encoding="utf-8", errors="replace")).values() if src else ()
+            dst.write_text(cookie_text([r for r in shared if cookie_site(r) not in sites] + own), encoding="utf-8")
+        else:
+            shutil.copyfile(src, dst)
     except OSError as e:
         raise OptionError(f"Cookie-Datei nicht lesbar: {e}")
     return ["--cookies", str(dst)]
@@ -562,16 +661,10 @@ def run_tool(cmd: list[str], timeout: float, **kw) -> subprocess.CompletedProces
 def merge_cookies(old: str, new: str) -> str:
     """Fügt eine neue cookies.txt (Netscape-Format) in die bisherige ein – so können Instagram und
     YouTube nacheinander hochgeladen werden. Gleiche Cookies (Domain, Pfad, Name) ersetzt die neue Datei."""
-    def rows(text):
-        for line in text.replace("\r", "").split("\n"):
-            f = line.split("\t")
-            if len(f) == 7 and not (line.startswith("#") and not line.startswith("#HttpOnly_")):
-                yield (f[0], f[2], f[5]), line
-    new_rows = dict(rows(new))
+    new_rows = cookie_rows(new)
     if not new_rows:
         raise OptionError("Das ist keine cookies.txt – bitte mit „Get cookies.txt LOCALLY“ exportieren")
-    merged = {**dict(rows(old)), **new_rows}
-    return "# Netscape HTTP Cookie File\n" + "\n".join(merged.values()) + "\n"
+    return cookie_text({**cookie_rows(old), **new_rows}.values())
 
 
 # --------------------------------------------------------------------------- #
@@ -798,10 +891,12 @@ ERR_KINDS = (     # Reihenfolge zählt – die erste passende Zeile gewinnt
     ("post", r"postprocess|ffmpeg|ffprobe"),         # Umwandeln scheitert beim zweiten Mal genauso
     ("novideo", r"unsupported url|there is no video|no video (could be|formats) found|no video in this|no media found"),
     ("extractor", r"please report this issue|you are on the latest version|requested format is not available"),
+    ("expired", r"redirect to (home|challenge) page|cookies are no longer valid"),
     ("disk", r"no space left|errno 28|disk quota|permission denied|errno 13"),
     ("geo", r"geo[- ]?(restrict|block)|not available (in|from) your (country|region|location)|in your country"),
     ("login", r"\blog ?in\b|\bsign ?in\b|login required|private|members[- ]only|--cookies|age[- ]restricted|confirm your age"
-              r"|not a bot|subscribers?[- ]only|premium|requires payment|registered users"),
+              r"|not a bot|subscribers?[- ]only|premium|requires payment|registered users|redirect to login page|401 unauthorized|http error 401"
+              r"|authenticat|needed to access|insufficient privileges|credentials required"),
     ("rate", r"http error 429|too many requests|rate[- ]?limit"),
     ("gone", r"unavailable|removed|deleted|does(n't| not) exist|no longer|terminated|http error 40[04]|(video|page) not found"
              r"|copyright|\bdrm\b"),
@@ -810,12 +905,13 @@ ERR_KINDS = (     # Reihenfolge zählt – die erste passende Zeile gewinnt
                 r"|reset by peer|remote end closed|http error 5\d\d|unable to download"),
 )
 ERR_KINDS = tuple((k, re.compile(rx, re.I)) for k, rx in ERR_KINDS)
-ERR_FINAL = ("post", "novideo", "disk", "geo", "login", "gone")    # Wiederholen bringt hier nichts
+ERR_FINAL = ("post", "novideo", "disk", "geo", "expired", "login", "gone")    # Wiederholen bringt hier nichts
 ERR_TEXT = {
     "novideo": "Hier wurde nichts zum Herunterladen gefunden",
     "extractor": "Die Seite hat etwas geändert – yt-dlp kommt damit gerade nicht klar",
     "disk": "Kein Speicherplatz mehr oder kein Schreibzugriff auf den Download-Ordner",
     "geo": "In deinem Land nicht verfügbar",
+    "expired": "Die Anmeldung für diese Seite gilt nicht mehr – melde dich dort im Browser neu an",
     "login": "Privat oder nur mit Anmeldung sichtbar – Cookies hochladen hilft meistens",
     "rate": "Die Seite bremst gerade (zu viele Anfragen) – später nochmal versuchen",
     "gone": "Nicht (mehr) verfügbar – gelöscht, gesperrt oder der Link stimmt nicht",
@@ -1377,8 +1473,10 @@ def run_photos(job: "Job", job_dir: Path, ytdlp_error: str = "", url: str = "", 
         return _cancelled(job, job_dir)
     if not media:
         job.status, job.stage = "error", "Fehler"
-        job.error = ytdlp_error or last_error or "Keine Fotos gefunden"
-        if url and "instagram" in url:
+        login = ("expired", "login")
+        needs_login = error_kind(last_error) in login     # sagt mehr als „hier ist kein Video“ von yt-dlp
+        job.error = explain(last_error) if needs_login and error_kind(ytdlp_error) not in login else ytdlp_error or last_error or "Keine Fotos gefunden"
+        if url and "instagram" in url and not needs_login:
             job.error += " – Instagram-Profilbilder gehen nur mit Instagram-Cookies"
         return
     metas = []
@@ -2620,7 +2718,7 @@ INFO_CACHE: dict[str, tuple[float, dict]] = {}
 
 def fetch_info(url: str, playlist: bool, user: dict | None = None) -> dict:
     check_private_url(url, user)
-    key = f"{playlist}|{cookies_for(user)}|{url}"     # mit/ohne Cookies können unterschiedliche Infos liefern
+    key = f"{playlist}|{cookie_state(user)}|{url}"     # mit/ohne Cookies können unterschiedliche Infos liefern
     hit = INFO_CACHE.get(key)
     if hit and time.time() - hit[0] < 600:
         return hit[1]
@@ -2645,10 +2743,19 @@ def fetch_info(url: str, playlist: bool, user: dict | None = None) -> dict:
     return out
 
 
-def photo_info(url: str, user: dict | None = None) -> dict | None:
+def _gallery_error(msgs, stderr: str) -> str:
+    """Fehlertext aus „gallery-dl -j“: neuere Versionen schreiben ihn ins JSON ([-1, {error, message}]), ältere nach stderr."""
+    for m in msgs if isinstance(msgs, list) else []:
+        if isinstance(m, list) and len(m) == 2 and m[0] == -1 and isinstance(m[1], dict):
+            return str(m[1].get("message") or m[1].get("error") or "")
+    return next((l.split("[error]", 1)[1].strip() for l in stderr.splitlines() if "[error]" in l), "")
+
+
+def photo_info(url: str, user: dict | None = None, tell: bool = False) -> dict | None:
     """Foto-Beitrag schon in der Vorschau erkennen (gallery-dl listet nur auf, lädt nichts):
-    {type: photos, title, uploader, count, audio, thumbnail} – oder None, wenn dort keine Bilder sind."""
-    key = f"photos|{cookies_for(user)}|{url}"
+    {type: photos, title, uploader, count, audio, thumbnail} – oder None, wenn dort keine Bilder sind.
+    tell: verlangt die Seite eine (gültige) Anmeldung, das als OptionError sagen."""
+    key = f"photos|{cookie_state(user)}|{url}"
     hit = INFO_CACHE.get(key)
     if hit and time.time() - hit[0] < 600:
         return hit[1]
@@ -2665,6 +2772,9 @@ def photo_info(url: str, user: dict | None = None) -> dict | None:
     kinds = [kind_of("x." + str(m[2].get("extension") or "")) for m in files]
     images = [m for m, k in zip(files, kinds) if k == "image"]
     if not images:
+        msg = _gallery_error(msgs, r.stderr.decode("utf-8", "replace"))
+        if tell and error_kind(msg) in ("expired", "login"):
+            raise OptionError(explain(msg))
         return None
     meta = next((pm for pm in map(_photo_meta, (m[2] for m in files)) if pm["title"]), None) or _photo_meta(images[0][2])
     out = {"type": "photos", "title": meta["title"] or meta["uploader"] or "Foto-Beitrag", "uploader": meta["uploader"],
@@ -2958,7 +3068,7 @@ def ping():
                    free=cached("free", free_space, 30),
                    cookies=bool(SETTINGS.get("cookies_file")),
                    cookies_all=SETTINGS.get("cookies_all_profiles", True) is not False,
-                   user=user_public(u, private=True), is_admin=is_admin(),
+                   user=user_public(u, private=True), is_admin=is_admin(), logins=login_sites(u),
                    cleanup=u.get("cleanup"), night=SETTINGS.get("night"), night_active=in_night_window(),
                    library=lib_stats(u["id"]), usage=user_usage(u["id"]), quota_gb=u.get("quota_gb", 0),
                    cleanup_log=_my_log(8))
@@ -3192,6 +3302,8 @@ def delete_user(uid):
     with USERS_LOCK:
         USERS.pop(uid, None)
         avatar_drop(u)
+    with LOGINS_LOCK:
+        login_file(uid).unlink(missing_ok=True)
     users_save()
     save_jobs_soon()
     return jsonify(ok=True, removed_files=removed)
@@ -3235,8 +3347,11 @@ def info():
     except OptionError as e:
         if profile:            # Videos des Profils nicht abrufbar (z. B. Instagram) – das Profilbild geht trotzdem
             return jsonify(type="profile", profile=True, title=profile.rstrip("/").split("/")[-2], error=str(e))
-        if photo_site(url) and (photos := photo_info(url, me())):    # kein Video, aber Bilder → als Foto-Beitrag zeigen
-            return jsonify(photos)
+        try:
+            if photo_site(url) and (photos := photo_info(url, me(), tell=True)):    # kein Video, aber Bilder → als Foto-Beitrag zeigen
+                return jsonify(photos)
+        except OptionError as e2:
+            return err(str(e2), 422)
         return err(str(e), 422)
     except subprocess.TimeoutExpired:
         return err("Zeitüberschreitung beim Abrufen der Infos", 504)
@@ -4366,6 +4481,34 @@ def delete_cookies():
         save_settings(SETTINGS)
     return jsonify(sites=[])
 
+
+
+# Eigene Anmeldungen (Erweiterung → Profil → Anmeldungen). Der Inhalt geht nie wieder hinaus, nur die Namen der Seiten.
+@app.get("/api/logins")
+def get_logins():
+    return jsonify(sites=login_sites(me()))
+
+
+@app.post("/api/logins/<site>")
+def set_login(site):
+    b = json_body()
+    if site not in LOGIN_SITES or not isinstance(b.get("cookies"), list):
+        return err("Diese Seite kennt Kinbox nicht")
+    if b.get("user") and b["user"] != me()["id"]:       # in der Erweiterung wurde das Profil gewechselt: nie beim Falschen ablegen
+        return err("Diese Anmeldung gehört zu einem anderen Profil", 409)
+    try:
+        login_save(me(), site, b["cookies"])
+    except OptionError as e:
+        return err(str(e))
+    return jsonify(sites=login_sites(me()))
+
+
+@app.delete("/api/logins/<site>")
+def drop_login(site):
+    if site not in LOGIN_SITES:
+        return err("Diese Seite kennt Kinbox nicht")
+    login_save(me(), site, None)
+    return jsonify(sites=login_sites(me()))
 
 
 # ---- Kinbox selbst aktualisieren ---------------------------------------------

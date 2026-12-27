@@ -1280,6 +1280,7 @@ if (document.documentElement.classList.contains("in-app")) {
     <div class="hint">Zum Verbinden von Hand:</div>
     <div class="copy"><input id="extUrl" readonly aria-label="Server-Adresse"><button type="button" class="btn" data-copy="extUrl">Kopieren</button></div>
     <div class="copy"><input id="extToken" readonly type="password" aria-label="Token"><button type="button" class="btn" data-copy="extToken">Kopieren</button></div>
+    <div class="row" id="myLogins" hidden><span class="hint"></span><button type="button" class="btn">Anmeldungen löschen</button></div>
     <h2><svg class="i"><use href="/static/icons.svg#phone"/></svg> Android-App einrichten</h2>
     <div class="hint">1. „Kinbox.apk“ aus dem <a href="https://github.com/B4turnatur/Kinbox/releases/latest" target="_blank" rel="noopener">neuesten Release</a> aufs Handy laden und installieren.</div>
     <div class="hint">2. Hier am Handy auf „Mit der App verbinden“ tippen.</div>
@@ -1366,7 +1367,7 @@ if (document.documentElement.classList.contains("in-app")) {
     <div class="row"><button class="btn primary">Speichern</button></div>
   </form>
   <div class="form" data-p="cookies" hidden>
-    <div class="hint">Für Instagram, altersbeschränkte Videos und den YouTube-Bot-Check: im Browser einloggen, mit der Erweiterung „Get cookies.txt LOCALLY“ exportieren und hier hochladen. Mehrere Seiten nacheinander hochladen geht.</div>
+    <div class="hint">Für Instagram, TikTok, X, Reddit und Facebook geht es einfacher: in der Kinbox-Erweiterung unter Profil → Anmeldungen einschalten. Sonst (z. B. YouTube-Bot-Check, altersbeschränkte Videos): im Browser einloggen, mit der Erweiterung „Get cookies.txt LOCALLY“ exportieren und hier hochladen. Mehrere Seiten nacheinander hochladen geht.</div>
     <div class="row"><span class="hint" id="cookieInfo"></span><label class="btn">cookies.txt hochladen<input type="file" id="cookieFile" accept=".txt,text/plain" hidden></label><button type="button" class="btn" id="cookieDel" hidden>Entfernen</button></div>
     <label class="switch"><input type="checkbox" id="cookiesAll"><span></span>Cookies auch für die anderen Profile nutzen</label>
     <div class="hint">Aus: nur Admin-Aufträge laden mit deinen Cookies. YouTube-Verlauf, „Später ansehen“ und „Mag ich“ sind für andere Profile immer gesperrt.</div>
@@ -3775,6 +3776,7 @@ async function openSettings(tab = "home", restore = false) {
     $("#profPinOffBox").hidden = !me.has_pin;
     $("#profPin").placeholder = me.has_pin ? "unverändert" : "keine PIN";
     $("#profInfo").innerHTML = `${isAdmin ? "Admin · " : ""}${fmtBytes(p.usage) || "0 B"} genutzt${p.quota_gb ? ` von ${p.quota_gb} GB` : ""} · Ordner: <code>${esc(me.folder || "(Hauptordner)")}</code>`;
+    showLogins(p.logins);
     $("#extUrl").value = location.origin; $("#extToken").value = m.token;
     api("/api/extension").then((x) => {
       $("#extHere").hidden = !x.folder; $("#extThere").hidden = !!x.folder;
@@ -3907,6 +3909,16 @@ $("#refBtn").addEventListener("click", async () => {
   try { await api("/api/library/refresh-meta", { method: refRunning ? "DELETE" : "POST" }); } catch (err) { toast(err.message, true); }
   setTimeout(refPoll, 300);
 });
+// Was die Erweiterung unter „Anmeldungen“ mitgegeben hat – hier nur zum Nachsehen und Löschen
+const LOGIN_NAMES = { instagram: "Instagram", tiktok: "TikTok", x: "X", reddit: "Reddit", facebook: "Facebook" };
+function showLogins(sites = []) {
+  const box = $("#myLogins");
+  box.hidden = !sites.length;
+  $("span", box).textContent = t(`Eigene Anmeldungen aus der Erweiterung: ${sites.map((k) => LOGIN_NAMES[k] || k).join(", ")}. Dauerhaft ausschalten kannst du sie dort im Profil.`);
+  $("button", box).onclick = async () => {
+    try { for (const k of sites) await api(`/api/logins/${encodeURIComponent(k)}`, { method: "DELETE" }); showLogins(); toast("Anmeldung gelöscht"); } catch (err) { toast(err.message, true); }
+  };
+}
 function showCookies(r) {
   $("#cookieInfo").textContent = r.sites.length ? t(`Eingerichtet für: ${r.sites.join(", ")}`) : t("Keine Cookies eingerichtet");
   $("#cookieDel").hidden = !r.sites.length;

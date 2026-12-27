@@ -224,6 +224,7 @@ yt-dlp supports 1,000+ sites, and the extension window and right-click menu work
 
 - **One-click buttons** on YouTube, TikTok, Instagram, X and Reddit, right-click menu, keyboard shortcuts, notifications with "Save to this PC". The floating button can be moved to any corner of the video or hidden per site (button menu ▾ or *Settings → Behavior*)
 - **Extension window** with four pages: Download, Queue, a small **Library** (search and play recent downloads) and **Profile** (switch with PIN, design, buttons on websites); put a download straight **into a collection**; **subscribe** to a channel or playlist with one switch; the buttons on YouTube, TikTok & co. share the same look and know the collection too; layout, style and colour come from your profile on the server
+- **Sign-ins without fiddling:** Instagram & co. show many posts only when you're signed in. Flip one switch in the extension (Profile → Sign-ins, or the button right on a failed download) and Kinbox uses your sign-in from this browser and keeps it up to date. For Instagram, TikTok, X, Reddit and Facebook; stored on your own server only, per profile, off by default
 - **Android app:** Share → Kinbox from YouTube, TikTok & co., with every option of the extension (including trimming) – iPhone via the Shortcuts app
 
 </details>
@@ -324,7 +325,9 @@ This file is created on first start. Restart the server after editing it.
 | `auto_update_ytdlp` | `true` (default): update yt-dlp automatically when an error looks like the site has changed |
 | `allowed_hosts` | extra host names the library may be opened under (e.g. a DynDNS name). IP addresses, `localhost`, `*.local`, `*.ts.net` and names without a dot always work; other names are learned automatically once used with a valid token |
 
-**Cookies:** log in in your browser, export a `cookies.txt` with an extension like "Get cookies.txt LOCALLY" and pick it in the library under Profile → Server settings → **Upload cookies.txt** – that's it. You can upload several sites (e.g. Instagram and YouTube) one after another; they get merged. Alternatively put the file on the server yourself and set `cookies_file`. Kinbox then uses them automatically for every download (phone shortcuts included). You may also point it at the folder containing `cookies.txt`.
+**Sign-ins the easy way:** for Instagram, TikTok, X, Reddit and Facebook just switch the site on in the extension under **Profile → Sign-ins**. The extension passes your browser's sign-in to your Kinbox server and updates it whenever it changes; signing out in the browser or switching it off deletes it there. It only applies to your own profile's downloads (phone included) and takes precedence over the shared `cookies.txt`. YouTube is left out on purpose: using your account for downloads can get it blocked.
+
+**Cookies by hand:** log in in your browser, export a `cookies.txt` with an extension like "Get cookies.txt LOCALLY" and pick it in the library under Profile → Server settings → **Upload cookies.txt** – that's it. You can upload several sites (e.g. Instagram and YouTube) one after another; they get merged. Alternatively put the file on the server yourself and set `cookies_file`. Kinbox then uses them automatically for every download (phone shortcuts included). You may also point it at the folder containing `cookies.txt`.
 
 </details>
 
@@ -333,7 +336,7 @@ This file is created on first start. Restart the server after editing it.
 - **"Server not reachable":** is `start.bat` running? Is the IP right? Did you run `install.bat` as admin (firewall)? Open `http://IP:8765` in a browser. On Windows the network must be set to **private**.
 - **YouTube downloads suddenly fail:** Settings → "Update yt-dlp".
 - **Windows Defender reports `Kinbox.exe` as a trojan (e.g. `Bearfoos!ml`):** a false positive of the AI heuristic – unsigned tools that download programs and start with Windows look suspicious to it. Versions before 3.5.1 triggered it more often (hidden PowerShell); please update. You can report the file to Microsoft as a false positive: [microsoft.com/wdsi/filesubmission](https://www.microsoft.com/wdsi/filesubmission). The source code is all in `server/server.py`.
-- **"Sign in to confirm you're not a bot" / Instagram "login required":** set up cookies (see above).
+- **"Sign in to confirm you're not a bot" / Instagram "login required":** for Instagram & co. switch on the site in the extension under Profile → Sign-ins; for YouTube set up cookies (see above).
 - **No "Kinbox" button on TikTok etc.:** reload the page and check *Settings → Buttons and notifications → Show on*. The right-click menu and the popup always work.
 - **The floating button covers something:** button menu ▾ → "Move" or "Hide".
 - **A video won't play in the library:** the browser can't play that format (e.g. MKV/H.265). Download it to the device instead, or choose MP4.

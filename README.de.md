@@ -232,6 +232,7 @@ yt-dlp kann über 1.000 Seiten, und das Fenster der Erweiterung und das Rechtskl
 
 - **Schnellzugriff:** „Kinbox"-Button unter YouTube-Videos, schwebender Button auf TikTok, Instagram, X und Reddit (Ecke wählbar, pro Seite abschaltbar: Menü ▾ am Knopf oder *Einstellungen → Verhalten*), Rechtsklick, Tastenkürzel
 - **Erweiterungs-Fenster:** vier Seiten: Download, Warteschlange, kleine **Mediathek** (zuletzt Geladenes suchen und abspielen) und **Profil** (mit PIN wechseln, Design, Knöpfe auf Webseiten); beim Herunterladen gleich **in eine Sammlung** einsortieren; Kanal oder Playlist mit einem Schalter **abonnieren**; die Knöpfe auf YouTube, TikTok & Co. haben dasselbe Aussehen und kennen die Sammlung auch; Aufbau, Stil und Farbe kommen aus deinem Profil auf dem Server
+- **Anmeldungen ohne Gefummel:** Instagram & Co. zeigen viele Beiträge nur, wenn man angemeldet ist. Ein Schalter in der Erweiterung genügt (Profil → Anmeldungen, oder der Knopf direkt am fehlgeschlagenen Download), dann nutzt Kinbox deine Anmeldung aus diesem Browser und hält sie aktuell. Für Instagram, TikTok, X, Reddit und Facebook; liegt nur auf deinem eigenen Server, je Profil, ab Werk aus
 - **Benachrichtigung:** wenn fertig – mit Knopf „Auf diesen PC speichern"
 
 </details>
@@ -357,7 +358,9 @@ Wird beim ersten Start angelegt. Nach Änderungen den Server neu starten.
 | `auto_update_ytdlp` | `true` (Standard): yt-dlp von selbst aktualisieren, wenn ein Fehler nach „Seite hat sich geändert“ aussieht |
 | `allowed_hosts` | Zusätzliche Adressnamen, unter denen die Mediathek geöffnet werden darf (z. B. DynDNS). IP-Adressen, `localhost`, `*.local`, `*.ts.net` und Namen ohne Punkt gehen immer; andere Namen werden automatisch gelernt, sobald sie einmal mit gültigem Token benutzt wurden |
 
-**Cookies (für Instagram und den YouTube-Bot-Check):** Im Browser einloggen, mit einer Erweiterung wie „Get cookies.txt LOCALLY" eine `cookies.txt` exportieren und in der Mediathek unter Profil → Server-Einstellungen → **cookies.txt hochladen** auswählen – fertig. Mehrere Seiten (z. B. Instagram und YouTube) nacheinander hochladen geht, sie werden zusammengeführt. Alternativ die Datei selbst auf den Server legen und den Pfad in `cookies_file` eintragen. Kinbox nutzt sie dann automatisch für alle Downloads (auch vom Handy). Statt der Datei darf auch ihr Ordner angegeben werden.
+**Anmeldungen, der einfache Weg:** Für Instagram, TikTok, X, Reddit und Facebook die Seite einfach in der Erweiterung unter **Profil → Anmeldungen** einschalten. Die Erweiterung gibt die Anmeldung aus deinem Browser an deinen Kinbox-Server und erneuert sie bei jeder Änderung; im Browser abmelden oder ausschalten löscht sie dort. Sie gilt nur für die Downloads deines eigenen Profils (auch vom Handy) und geht vor der gemeinsamen `cookies.txt`. YouTube fehlt absichtlich: Wer mit seinem Konto herunterlädt, riskiert dort eine Sperre.
+
+**Cookies von Hand (z. B. für den YouTube-Bot-Check):** Im Browser einloggen, mit einer Erweiterung wie „Get cookies.txt LOCALLY" eine `cookies.txt` exportieren und in der Mediathek unter Profil → Server-Einstellungen → **cookies.txt hochladen** auswählen – fertig. Mehrere Seiten (z. B. Instagram und YouTube) nacheinander hochladen geht, sie werden zusammengeführt. Alternativ die Datei selbst auf den Server legen und den Pfad in `cookies_file` eintragen. Kinbox nutzt sie dann automatisch für alle Downloads (auch vom Handy). Statt der Datei darf auch ihr Ordner angegeben werden.
 
 </details>
 
@@ -367,7 +370,7 @@ Wird beim ersten Start angelegt. Nach Änderungen den Server neu starten.
 - **„Falscher Token"** – Token aus dem Server-Fenster bzw. `settings.json` kopieren.
 - **YouTube-Downloads scheitern plötzlich** – Einstellungen → „yt-dlp aktualisieren".
 - **Windows Defender meldet `Kinbox.exe` als Trojaner (z. B. `Bearfoos!ml`)** – Fehlalarm der KI-Erkennung: Unsignierte Programme, die andere Programme herunterladen und mit Windows starten, wirken auf sie verdächtig. Versionen vor 3.5.1 lösten das häufiger aus (unsichtbares PowerShell); bitte aktualisieren. Die Datei kannst du bei Microsoft als Fehlalarm melden: [microsoft.com/wdsi/filesubmission](https://www.microsoft.com/wdsi/filesubmission). Der komplette Quellcode steht in `server/server.py`.
-- **„Sign in to confirm you're not a bot" / Instagram „login required"** – Cookies einrichten (siehe oben).
+- **„Sign in to confirm you're not a bot" / Instagram „login required"** – für Instagram & Co. die Seite in der Erweiterung unter Profil → Anmeldungen einschalten; für YouTube Cookies einrichten (siehe oben).
 - **Kein „Kinbox"-Button auf TikTok & Co.** – Seite neu laden und *Einstellungen → Knöpfe und Hinweise → Anzeigen auf* prüfen. Rechtsklick → „Mit Kinbox herunterladen" und das Popup funktionieren immer.
 - **Der schwebende Knopf verdeckt etwas** – Menü ▾ am Knopf → „Andere Ecke“ oder „Ausblenden“.
 - **Video spielt in der Mediathek nicht** – Format (z. B. MKV/H.265) kann der Browser nicht; „Auf dieses Gerät" laden oder MP4 wählen.

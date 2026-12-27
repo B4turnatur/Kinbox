@@ -1,5 +1,6 @@
 import "./lib/i18n.js";
 import { savedDir, mayWrite, install } from "./lib/selfup.js";
+import { LOGIN_SITES, loginSite, loginStates, loginSync, wantsLogin, watchLogins } from "./lib/logins.js";
 import { api, getSettings, allPresets, presetOptions, shortSummary, fileUrl, libraryUrl, youtubeId, isSocial, mediaUrlForTab, injectContent, newer, folderVersion, normalizeUrl, saveSettings } from "./lib/common.js";
 
 // ------------------------------------------------------------------------
@@ -35,7 +36,8 @@ chrome.runtime.onInstalled.addListener(async (d) => {
     }
   }
 });
-chrome.runtime.onStartup.addListener(() => { buildMenus(); poll(); selfUpdate(); });
+chrome.runtime.onStartup.addListener(() => { buildMenus(); poll(); selfUpdate(); loginSync(); });
+watchLogins();
 
 /** Kinbox legt seine Adresse in den Ordner der Erweiterung (kinbox-server.json, ext_sync() in server.py) */
 async function knownServer() {
@@ -139,6 +141,8 @@ function cleanTitle(title) {
 }
 
 export async function queueJob(options) {
+  // Anmeldung vor dem Laden auffrischen; hängt der Server, trotzdem nach 5 s weiter
+  if (loginSite(options.url)) await Promise.race([loginSync({ site: loginSite(options.url) }).catch(() => {}), new Promise((r) => setTimeout(r, 5000))]);
   const job = await api("/api/jobs", { method: "POST", body: options });
   await track(job.id, { saveToPc: !!options.saveToPc, title: job.title });
   poll();
@@ -271,11 +275,15 @@ async function pollOnce() {
       continue;
     }
     if (j.status === "finished") {
-      if (s.notify) notify("done-" + id, t("Download fertig ✓"), j.title, j.files.length && !tk.saveToPc);
+      if (s.notify) notify("done-" + id, t("Download fertig ✓"), j.title, j.files.length && !tk.saveToPc && t("Auf diesen PC speichern"));
       if (tk.saveToPc) await saveToPc(j);
       gone.push(id);
     } else if (j.status === "error") {
-      if (s.notify) notify("err-" + id, t("Download fehlgeschlagen"), `${j.title}\n${t(j.error)}`);
+      if (s.notify) {
+        const offer = wantsLogin(j.url, j.error) && !(await loginStates(j.owner))[loginSite(j.url)];
+        notify((offer ? "login-" : "err-") + id, t("Download fehlgeschlagen"), `${j.title}\n${t(j.error)}`,
+          offer && t(`${LOGIN_SITES[loginSite(j.url)].name}-Anmeldung mitgeben`));
+      }
       gone.push(id);
     } else if (j.status === "cancelled") {
       gone.push(id);
@@ -306,15 +314,16 @@ async function saveToPc(job) {
   }
 }
 
-function notify(id, title, message, withSaveButton = false) {
+function notify(id, title, message, button = "") {
   chrome.notifications.create(id, {
     type: "basic", iconUrl: "icons/icon128.png", title, message: message || "",
-    buttons: withSaveButton ? [{ title: t("Auf diesen PC speichern") }] : [],
+    buttons: button ? [{ title: button }] : [],
     priority: 0,
   });
 }
 
 chrome.notifications.onButtonClicked.addListener(async (nid) => {
+  if (nid.startsWith("login-")) { chrome.notifications.clear(nid); return openWindow({ view: "profile", open: "logins" }); }
   if (!nid.startsWith("done-")) return;
   try {
     const job = await api("/api/jobs/" + nid.slice(5));
@@ -327,10 +336,11 @@ chrome.notifications.onButtonClicked.addListener(async (nid) => {
 chrome.notifications.onClicked.addListener(async (nid) => {
   chrome.notifications.clear(nid);
   if (nid.startsWith("done-")) chrome.tabs.create({ url: await libraryUrl() });
+  if (nid.startsWith("login-")) openWindow({ view: "profile", open: "logins" });
 });
 
 chrome.alarms.get("poll").then((a) => a || chrome.alarms.create("poll", { periodInMinutes: 5 })).catch(() => {});
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === "poll") { poll(); selfUpdate(); } });
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === "poll") { poll(); selfUpdate(); loginSync({ onlyWaiting: true }); } });
 
 // ------------------------------------------------------------------------
 // Nachrichten von Popup und YouTube-Skript
@@ -362,6 +372,9 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         case "track":
           await track(msg.id, { saveToPc: !!msg.saveToPc, title: msg.title });
           poll();
+          return reply({ ok: true });
+        case "loginSync":
+          await loginSync({ site: loginSite(msg.url) || "-" });
           return reply({ ok: true });
         case "selfUpdate":
           return reply({ ok: await selfUpdate(true) });

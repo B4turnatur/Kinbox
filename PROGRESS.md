@@ -119,6 +119,7 @@ yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediat
 Siehe `CONTRIBUTING.md`.
 
 ## Offene Probleme / Bugs
+- **Abgelaufene Instagram-Anmeldung wird falsch gemeldet:** Fotos zeigen „Hier wurde nichts zum Herunterladen gefunden“, obwohl nur die gespeicherten Cookies ungültig sind. Erkennungszeichen: gallery-dl „HTTP redirect to home page“ (ganz ohne Anmeldung kommt „401 Unauthorized“); mit ungültiger `sessionid` nachgestellt. Abhilfe: Cookies neu hochladen. Noch offen: verständliche Meldung statt `ytdlp_error` in `run_photos()`, Muster in `ERR_KINDS`.
 - **Brave** hat die Ordnerauswahl (`showDirectoryPicker`) ab Werk abgeschaltet; seit 4.4.3 erklärt die Seite „Aktualisierung“ den Schalter (`brave://flags/#file-system-access-api`) und öffnet ihn. In leerem Brave-Testprofil geprüft, mit und ohne Schalter.
 - Player: Untertitel-Stil pro Gerät statt auf dem Server; Standbild in der Android-App evtl. ohne Download (blob-Link); iPhone-Vollbild zeigt Untertitel ohne Stil.
 - Auto-Sammlungen: Bearbeiten-Ergebnis verliert `tags`/`desc` (`run_edit`); TikTok-Sound erbt Tags des Quellvideos; users.json wird bei großen Playlists pro Datei geschrieben (`coll_auto`); Umbenennen prüft Auto-Sammlungen nicht neu; `.chip.on` ohne CSS; Automatik aus + an holt entfernte Videos zurück.

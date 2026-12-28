@@ -7,22 +7,21 @@
 yt-dlp auf einem PC/Server zu Hause, bedient per Browser-Erweiterung, Web-Mediathek und Handy-Teilen – mit eigenem Bereich für jedes Familienmitglied.
 
 ## Aktueller Stand
-- Version **4.4.8** (Erweiterung 4.4.8) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu gegenüber 4.4.6: Trennlinie je Monat in der Mediathek (4.4.7), Knopf „Eigene Farbe“ ohne Farbstreifen am Rand (4.4.8).
-- **In Arbeit: 4.5.0** auf Branch `v4.5.0` (noch kein PR, nicht veröffentlicht): Anmeldungen mitgeben – die Erweiterung gibt auf Wunsch die Anmeldung bei Instagram, TikTok, X, Reddit und Facebook an den Server und hält sie aktuell.
+- Version **4.5.0** (Erweiterung 4.5.0) ist veröffentlicht: exe, Erweiterungs-Zip, apk und Docker-Image. `main` = Stand des Releases plus Doku. Neu: Anmeldungen mitgeben – die Erweiterung gibt auf Wunsch die Anmeldung bei Instagram, TikTok, X, Reddit und Facebook an den Server und hält sie aktuell; abgelaufene Anmeldungen werden verständlich gemeldet.
 - Fertig und in Benutzung: Server, Mediathek, Erweiterung, Android-App, Docker-Paket, Windows-exe mit Einrichtungsfenster, Selbstupdate.
 - 4.1.1 am echten Handy, in der installierten Erweiterung und mit echten YouTube-/TikTok-Links geprüft: passt.
 - Alle Tests in `tests/` sind grün.
 - Funktionsübersicht: `README.de.md`. Was wann kam: Changelog unten + `git log`.
 
 ## Nächste Schritte
-0. **4.5.0 veröffentlichen** (nur auf ausdrücklichen Wunsch). Danach am echten Konto prüfen: Schalter „Instagram“ an, privates bzw. geschütztes Bild laden, neu anmelden, nochmal laden (bisher nur mit erfundener Anmeldung in Chrome geprüft; Brave nicht).
+0. **Anmeldungen mit echtem Konto prüfen** (4.5.0 auf Server und Erweiterung): Schalter „Instagram“ an, Bild laden, das nur Angemeldete sehen, im Browser neu anmelden, nochmal laden. Auch in Brave (bisher nur mit erfundener Anmeldung in Chrome geprüft).
 0. **Neues Menü auf echtem TikTok/Instagram/X/Reddit prüfen** (bisher echtes YouTube, die anderen nur nachgestellt).
 0. **Startton am echten Handy anhören** (bisher Emulator: spielt beim Kaltstart, Logo landet auf dem Schlag; der tiefe Schlag kann auf kleinen Lautsprechern schwach sein).
-0. **Erweiterungs-Update mit Server auf einem NAS prüfen:** Server auf 4.4.8 bringen, dann muss die ältere Erweiterung (ab 4.4.2) sich per „Aktualisieren“ selbst erneuern (erster echter Durchlauf). Fragt der Browser wirklich nach „bei jedem Besuch“? In Brave vorher den Schalter für die Ordnerauswahl einschalten.
+0. **Erweiterungs-Update mit Server auf einem NAS prüfen:** Server auf 4.5.0 bringen, dann muss die ältere Erweiterung (ab 4.4.2) sich per „Aktualisieren“ selbst erneuern (erster echter Durchlauf). Fragt der Browser wirklich nach „bei jedem Besuch“? In Brave vorher den Schalter für die Ordnerauswahl einschalten.
 0. **An der echten Kinbox.exe prüfen:** Ordner `Erweiterung` erscheint (seit 4.4.0), Erweiterung einmal daraus laden, beim nächsten Update kommt sie von selbst mit (bisher in Chrome mit nachgestelltem Ordner geprüft; Inhalt der veröffentlichten exe geprüft, nicht gestartet). Außerdem „Nur ein Stück laden …“ auf echtem YouTube anklicken.
 0. **Neue Erweiterung im Alltag prüfen** (Nutzer wollte vor dem Release nicht testen): Knöpfe auf echtem TikTok/Instagram/X/Reddit, Abo und Sammlung mit der echten Mediathek. YouTube-Seite wurde in Chrome angesehen.
 0. **Rückmeldung zur neuen Webseite** mit der echten Mediathek am PC abwarten (bisher nur Testdaten).
-1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.4.8 selbst anbieten, sobald der Server auf 4.4.8 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
+1. **App-Update auf echtem Handy prüfen:** mit installierter 3.26.0 muss die App 4.5.0 selbst anbieten, sobald der Server auf 4.5.0 ist (bisher Emulator mit Debug-Schlüssel; Server liefert die echte APK aus, Signatur wie 3.25.1).
 2. **GitHub-Seite:** Vorschaubild für geteilte Links (Social Preview) und Kurzbeschreibung/Themen des Repos kann nur der Besitzer in den Einstellungen setzen (Bild liegt fertig vor).
 3. **Am echten Gerät prüfen** (bisher nur im Browser/Emulator): Profilbild hochladen, Clips wischen, Mini-Player, Leiste unten, Profil-Seite, Download-Seite mit Link-Vorschlag, PIN-Tastatur und Startanimation (auch älteres Android), Zwei-Finger-Zoom, Vollbild, Untertitel-Menü – im Handy-Browser und in der Android-App; dazu Firefox/Safari.
 4. **Mit echten Seiten prüfen:** liefert yt-dlp bei YouTube/TikTok Hashtags (`tags`/`desc`)? Online-Untertitel bei YouTube? Knöpfe der Erweiterung auf echtem YouTube/TikTok/Instagram?
@@ -130,7 +129,7 @@ Siehe `CONTRIBUTING.md`.
 - Läuft ein Video gerade im Player, kann das Ersetzen der Datei unter Windows scheitern (nicht geprüft).
 
 ## Changelog (neueste oben, max. 15 Zeilen – Älteres zu 1 Zeile zusammenfassen)
-- 2026-12-28 – 4.5.0 (Branch) Anmeldungen mitgeben, abgelaufene Anmeldung verständlich gemeldet, `merge_cookies()` behält keine alte Anmeldung mehr – extension/lib/logins.js (neu), background.js, shell.js, popup.js, manifest.json, server.py (`login_save()`, `cookie_args()`, `ERR_KINDS`), library.html, i18n.js, READMEs, tests/test_logins.py + .mjs
+- 2026-12-28 – 4.5.0 Anmeldungen mitgeben, abgelaufene Anmeldung verständlich gemeldet, `merge_cookies()` behält keine alte Anmeldung mehr – extension/lib/logins.js (neu), background.js, shell.js, popup.js, manifest.json, server.py (`login_save()`, `cookie_args()`, `ERR_KINDS`), library.html, i18n.js, READMEs, tests/test_logins.py + .mjs
 - 2026-12-26 – GitHub-Seite neu: beide READMEs neu aufgebaut (erst zeigen, dann einrichten, Details zum Aufklappen), 10 neue Bilder je Sprache, neues Video ohne Ton – README.md, README.de.md, docs/images, Branch `media`
 - 2026-12-26 – 4.4.8 Knopf „Eigene Farbe“: Farbkreis wiederholte sich unter dem durchsichtigen Rand, jetzt `border-box` – theme.css (`.ownc`)
 - 2026-12-26 – 4.4.7 Trennlinie je Monat in den Listen (Sortierung Neueste/Älteste, nicht bei der Suche, nicht in der App) – library.html (`monthLine()`, `cardsHtml()`), READMEs
